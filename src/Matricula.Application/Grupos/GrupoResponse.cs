@@ -3,7 +3,8 @@ using Matricula.Domain.Enums;
 namespace Matricula.Application.Grupos;
 
 /// <summary>
-/// Un grupo en los listados (RF-43). El detalle agrega los horarios (<see cref="GrupoDetailResponse"/>).
+/// Un grupo en los listados (RF-27, RF-34, RF-43), con sus bloques de horario (COR-05). El detalle agrega la fecha de
+/// creación (<see cref="GrupoDetailResponse"/>).
 /// </summary>
 public record GrupoResponse(
     int Id,
@@ -21,4 +22,5 @@ public record GrupoResponse(
     int CuposOcupados,
     int CuposDisponibles,
     Modalidad Modalidad,
-    EstadoGrupo Estado);
+    EstadoGrupo Estado,
+    IReadOnlyList<HorarioResponse> Horarios);

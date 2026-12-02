@@ -86,7 +86,7 @@ public class GrupoService(IAppDbContext db, ICurrentUser currentUser, ILocalCloc
     }
 
     // Filtros comunes de los listados; la visibilidad por rol ya viene aplicada en los parámetros.
-    private Task<PagedResult<GrupoResponse>> QueryPageAsync(
+    private async Task<PagedResult<GrupoResponse>> QueryPageAsync(
         PageRequest request,
         int? cursoId,
         int? profesorId,
@@ -129,13 +129,16 @@ public class GrupoService(IAppDbContext db, ICurrentUser currentUser, ILocalCloc
             query = query.Where(g => g.Nrc.Contains(termino));
         }
 
-        return query
+        var pagina = await query
             .OrderByDescending(g => g.Periodo.InicioClases)
             .ThenBy(g => g.Curso.Nombre)
             .ThenBy(g => g.Nrc)
             .ThenBy(g => g.Id)
             .Select(GrupoProjections.ToResponseExpression)
             .ToPagedResultAsync(request, cancellationToken);
+
+        // El día se guarda como texto: los bloques se ordenan en memoria, como en el detalle (COR-05).
+        return pagina with { Items = [.. pagina.Items.Select(g => g.SortHorarios())] };
     }
 
     /// <summary>

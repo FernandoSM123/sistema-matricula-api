@@ -68,7 +68,7 @@ public class OfertaAcademicaService(IAppDbContext db, PeriodoService periodoServ
         {
             Items = [.. pagina.Items.Select(o => o with
             {
-                Horarios = [.. o.Horarios.OrderBy(h => h.Dia).ThenBy(h => h.HoraInicio)]
+                Horarios = GrupoProjections.SortHorarios(o.Horarios)
             })]
         };
     }

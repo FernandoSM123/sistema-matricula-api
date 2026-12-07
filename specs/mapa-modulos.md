@@ -117,6 +117,8 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
 
     [COR-05](../correcciones/COR-05-horarios-listados-grupos.md) (2026-11-30): `GrupoResponse` trae los bloques de horario de cada grupo, así que los cuatro listados de grupos los devuelven (brecha B-08 del frontend). El orden de los bloques (de lunes a domingo y por hora de inicio) vive en un solo helper, `GrupoProjections.SortHorarios`, que comparten el detalle, los listados y la oferta.
 
+    [COR-06](../correcciones/COR-06-busqueda-grupos-curso.md) (2026-12-07): `search` de los cuatro listados de grupos busca también en el código y el nombre del curso, como la oferta (brecha B-09 del frontend).
+
 15. **Idioma de los nombres** (2026-11-26, corrección `nombres`). El dominio del instituto se nombra en español (entidades y sus propiedades, enums y sus valores, rutas, controllers, carpetas de funcionalidad, mensajes y comentarios) y todo lo técnico en inglés (clases técnicas, métodos, constantes, carpetas técnicas, opciones y sus claves). Los nombres combinados van primero con el dominio (`CursoService`, `CreateCursoRequest`) y los verbos en inglés (`EnrollAsync`). La regla está en `docs/arquitectura.md` §8.1 y las tablas completas de los renombres en [SPEC-nombres](SPEC-nombres.md). No cambian las tablas, el JSON ni las rutas; sí los nombres de los esquemas del OpenAPI y las claves de configuración (ver el README).
 
     **Los documentos históricos conservan los nombres viejos:** las specs, planes y tareas de los módulos ya cerrados y las correcciones COR-01 a COR-03 describen el código como era cuando se escribieron y no se reescriben. Para el nombre actual de algo, ver las tablas de SPEC-nombres.

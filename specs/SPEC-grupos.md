@@ -12,6 +12,7 @@ Módulo `grupos` del [mapa de módulos](mapa-modulos.md). Depende de `catalogos`
 - 2026-11-05: plan y lista de tareas aprobados; la implementación empezará por T1.
 - 2026-11-05: módulo completado (13/13 tareas), sin cambios de alcance. Detalles de implementación que la spec no fijaba: los filtros de los listados viven en `GrupoService.ConsultarAsync` y las guardas de RN-37 y RN-09 en `GuardasGrupos`; `PeriodoService.ObtenerIdVigenteAsync` da el periodo vigente a la oferta y al horario; `GlobalExceptionHandler` responde `409 RN-34` ante una violación de llave foránea, como red de seguridad del borrado. Quedan para `matriculas` RN-12 al cancelar, RF-46, `/me/horario` para estudiantes y dos verificaciones heredadas (oferta con grupos llenos y la prueba del cupo contra `CuposOcupados`).
 - 2026-11-30: [COR-05](../correcciones/COR-05-horarios-listados-grupos.md) (brecha B-08 del frontend). `GrupoResponse` agrega `Horarios`, después de `Estado`, así que `GET /grupos`, `GET /cursos/{id}/grupos`, `GET /profesores/{id}/grupos` y `GET /me/grupos` devuelven los bloques de cada grupo, de lunes a domingo y por hora de inicio. No cambian sus filtros, su orden ni lo que ve cada rol. El orden de los bloques queda en un solo helper, `GrupoProjections.SortHorarios`, para el detalle, los listados y la oferta.
+- 2026-12-07: [COR-06](../correcciones/COR-06-busqueda-grupos-curso.md) (brecha B-09 del frontend). `search` de los cuatro listados de grupos busca en el NRC y en el código o el nombre del curso, como la oferta. No cambian los demás filtros, el orden ni lo que ve cada rol.
 
 ## Objetivo
 
@@ -71,7 +72,7 @@ Cubre RF-27, RF-28, RF-34, RF-41 a RF-45, RF-47, RF-48 y RF-50; las reglas RN-07
    | Método y ruta | Acceso | RF / RN | Respuesta |
    |---|---|---|---|
    | `POST /api/v1/grupos` | Administrador | RF-42, RN-09, RN-13, RN-17 | `201` + `Location` · `400` · `404` (curso, profesor, periodo o aula) · `409` |
-   | `GET /api/v1/grupos` | Con sesión | RF-43, RN-18 | `200` paginado; filtros `cursoId`, `profesorId`, `periodoId`, `estado`, `modalidad`, `search` (NRC) |
+   | `GET /api/v1/grupos` | Con sesión | RF-43, RN-18 | `200` paginado; filtros `cursoId`, `profesorId`, `periodoId`, `estado`, `modalidad`, `search` (NRC, o código o nombre del curso, COR-06) |
    | `GET /api/v1/grupos/{id}` | Con sesión | RF-44, RN-18 | `200` con horarios, cupo, ocupados y disponibles · `403 RN-18` · `404` |
    | `PUT /api/v1/grupos/{id}` | Administrador | RF-45, RN-07, RN-08, RN-09, RN-13, RN-17 | `200` · `400` · `404` · `409` |
    | `POST /api/v1/grupos/{id}/estado` | Administrador | RF-47 | `204` · `400` · `404` · `409 RF-47` |

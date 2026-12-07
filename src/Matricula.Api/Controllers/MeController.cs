@@ -56,7 +56,8 @@ public class MeController(
     }
 
     /// <summary>
-    /// Grupos del profesor de la sesión en todos los estados (RF-27), con filtro por periodo; search busca en el NRC.
+    /// Grupos del profesor de la sesión en todos los estados (RF-27), con filtro por periodo; search busca en el NRC
+    /// y en el código o el nombre del curso (COR-06).
     /// </summary>
     [HttpGet("grupos")]
     [Authorize(Policy = Policies.Profesor)]

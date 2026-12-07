@@ -2,7 +2,7 @@
 
 | Estado | Fecha | Origen | Módulos afectados |
 |---|---|---|---|
-| **Abierto** | 2026-12-07 | Brecha B-09, detectada en la spec de `matricula` del frontend (pregunta abierta 2) | `grupos` |
+| **Cerrado** | 2026-12-07 | Brecha B-09, detectada en la spec de `matricula` del frontend (pregunta abierta 2) | `grupos` |
 
 ## Contexto
 
@@ -12,7 +12,7 @@ La oferta académica (`GET /oferta-academica`) ya busca "en el nombre o código 
 
 | Punto | Brecha | Decisión | Estado |
 |---|---|---|---|
-| C-01 (B-09) | `search` de los listados de grupos solo busca en el NRC | Resolver: buscar también en el código y el nombre del curso, como la oferta | Implementado |
+| C-01 (B-09) | `search` de los listados de grupos solo busca en el NRC | Resolver: buscar también en el código y el nombre del curso, como la oferta | Completado |
 
 ---
 
@@ -37,11 +37,12 @@ La oferta académica (`GET /oferta-academica`) ya busca "en el nombre o código 
 - El filtro de `QueryPageAsync` compara el término, sin distinguir mayúsculas, con el NRC, el código del curso y su nombre: el mismo criterio de la oferta.
 - Rige en los cuatro listados, porque comparten la consulta. En `GET /cursos/{id}/grupos` buscar por curso no agrega nada (todos son del mismo), pero tampoco quita: un NRC se sigue encontrando igual. Separar el filtro solo para `GET /grupos` dejaría dos significados para el mismo parámetro.
 - **No cambian** los demás filtros, el orden, la paginación ni lo que ve cada rol (RN-18): la búsqueda se aplica sobre los grupos que el rol ya puede listar.
-- **Compatibilidad:** el parámetro y el contrato del OpenAPI no cambian. Una búsqueda por NRC devuelve los mismos grupos que antes, más los de un curso cuyo código o nombre contenga el término (por ejemplo, `search=10` también encuentra el curso `ING-101`).
+- **Tildes:** la comparación distingue tildes, como la oferta y los demás buscadores (`lower()` no las quita): `search=inglés` encuentra "Inglés conversacional", `search=ingles` no. Ignorarlas (`unaccent` o una collation) cambiaría el esquema y todos los buscadores; queda fuera de esta corrección.
+- **Compatibilidad:** el parámetro y el contrato del OpenAPI no cambian; solo cambian las descripciones de los cuatro endpoints, que dicen qué busca `search`. Una búsqueda por NRC devuelve los mismos grupos que antes, más los de un curso cuyo código o nombre contenga el término (por ejemplo, `search=10` también encuentra el curso `ING-101`).
 
-**Documentos afectados:** `GrupoService.cs`, los comentarios XML de `ListGruposRequest`, `ListGruposCursoRequest` y `ListGruposProfesorRequest`, `specs/SPEC-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
+**Documentos afectados:** `GrupoService.cs`, los comentarios XML de `ListGruposRequest`, `ListGruposCursoRequest` y `ListGruposProfesorRequest`, los comentarios XML de los endpoints en `GruposController`, `CursosController`, `ProfesoresController` y `MeController`, `specs/SPEC-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
 
-**Estado:** Implementado; falta la verificación manual con sesión.
+**Estado:** Completado.
 
 ---
 
@@ -53,25 +54,27 @@ El filtro es una consulta de EF sobre la BD, y las pruebas de servicio o de inte
 
 | Caso | Resultado esperado |
 |---|---|
-| `openapi/v1.json` | Sin cambios en `GET /grupos` ni en los demás listados |
+| `openapi/v1.json` | Parámetros y esquemas sin cambios; solo la descripción de los cuatro listados de grupos |
 | `GET /grupos?search=1001` como administrador | El grupo 1001, como antes |
-| `GET /grupos?search=ING-101` y `?search=ingles` como administrador | Los grupos de ING-101, sin distinguir mayúsculas |
-| `GET /grupos?search=ingles&periodoId=<id>` | Solo los de ese periodo |
-| `GET /grupos?search=ingles` como estudiante | Solo los `Abierto`, como antes (RN-18) |
-| `GET /me/grupos?search=ingles` como profesor | Solo sus grupos de ese curso |
+| `GET /grupos?search=ING-101` y `?search=INGLÉS` como administrador | Los grupos del curso, sin distinguir mayúsculas |
+| `GET /grupos?search=ingles` como administrador | Sin los grupos de "Inglés …": la búsqueda distingue tildes, como la oferta |
+| `GET /grupos?search=inglés&periodoId=<id>` | Solo los de ese periodo |
+| `GET /grupos?search=inglés` como estudiante | Solo los `Abierto`, como antes (RN-18) |
+| `GET /me/grupos?search=inglés` como profesor | Solo sus grupos de ese curso |
 | `totalCount` y la paginación | Coinciden con los grupos encontrados |
 
 ## Implementación (2026-12-07)
 
 - `GrupoService.QueryPageAsync`: el término, en minúsculas, se compara con `Nrc`, `Curso.Codigo` y `Curso.Nombre`, como en `OfertaAcademicaService.ListAsync`.
 - `ListGruposRequest`, `ListGruposCursoRequest` y `ListGruposProfesorRequest`: los comentarios XML dicen qué busca `Search`.
+- `GruposController`, `CursosController`, `ProfesoresController` y `MeController`: los comentarios XML de los listados de grupos (la descripción en Scalar y el OpenAPI).
 - Documentación: `specs/SPEC-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
 
 ## Resultado de la verificación
 
-`dotnet build src/Matricula.Application` sin warnings y 1123 pruebas unitarias en verde. La compilación completa no pudo copiar los DLL a `Matricula.Api`, porque la API en marcha en `:5022` los bloquea.
+`dotnet build` de la solución completa sin warnings ni errores (con la API detenida) y 1123 pruebas unitarias en verde.
 
-Pendiente: la verificación manual con sesión, sobre la API reiniciada.
+**Verificado por el usuario** (con sesión, sobre la API reiniciada en `:5022`): ✅ los casos de la tabla de verificación manual.
 
 ## Fuera de la API
 
@@ -84,3 +87,5 @@ Cuando se cierre este documento, el SPA:
 ## Historial
 
 - 2026-12-07: documento creado a partir de la brecha B-09 del frontend, con la opción a aprobada por el usuario. C-01 queda implementado; falta la verificación manual con sesión.
+- 2026-12-07: se actualizan los comentarios XML de los cuatro endpoints, que seguían diciendo "busca en el NRC". Se aclara que la búsqueda distingue tildes y se ajustan los casos de la verificación manual.
+- 2026-12-07: el usuario verifica los listados con sesión y aprueba el cierre. C-01 queda completado. **Documento cerrado.**

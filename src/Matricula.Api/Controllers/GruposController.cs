@@ -107,7 +107,8 @@ public class GruposController(GrupoService grupoService, MatriculaService matric
     }
 
     /// <summary>
-    /// Lista los grupos (RF-43) con filtros por curso, profesor, periodo, estado y modalidad; search busca en el NRC.
+    /// Lista los grupos (RF-43) con filtros por curso, profesor, periodo, estado y modalidad; search busca en el NRC
+    /// y en el código o el nombre del curso (COR-06).
     /// Un profesor solo ve los suyos y un estudiante solo los Abierto, aunque envíen otro filtro (RN-18).
     /// </summary>
     [HttpGet]

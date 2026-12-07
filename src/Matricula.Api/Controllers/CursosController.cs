@@ -117,8 +117,9 @@ public class CursosController(CursoService cursoService, GrupoService grupoServi
         Ok(await cursoService.GetAsync(id, cancellationToken));
 
     /// <summary>
-    /// Grupos de un curso (RF-34), con filtros por periodo y estado; search busca en el NRC. El administrador ve
-    /// cualquier estado; profesores y estudiantes solo los Abierto. Curso inexistente → 404.
+    /// Grupos de un curso (RF-34), con filtros por periodo y estado; search busca en el NRC y en el código o el nombre
+    /// del curso (COR-06). El administrador ve cualquier estado; profesores y estudiantes solo los Abierto. Curso
+    /// inexistente → 404.
     /// </summary>
     [HttpGet("{id:int}/grupos")]
     [Authorize]

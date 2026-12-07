@@ -29,4 +29,4 @@ Si un ajuste cambia el alcance de un módulo, también se anota en el historial 
 | [COR-03](COR-03-contrato-openapi.md) | El OpenAPI declara mal los números y los enums | 2026-11-24 | Cerrado | 3 completados |
 | [COR-04](COR-04-nombres-pruebas.md) | Nombres de las pruebas unitarias en inglés, con descripción en español | 2026-11-26 | Cerrado | 2 completados |
 | [COR-05](COR-05-horarios-listados-grupos.md) | Los listados de grupos no traen los horarios | 2026-11-30 | Cerrado | 2 completados |
-| [COR-06](COR-06-busqueda-grupos-curso.md) | La búsqueda de los listados de grupos no encuentra por curso | 2026-12-07 | Abierto | 1 implementado |
+| [COR-06](COR-06-busqueda-grupos-curso.md) | La búsqueda de los listados de grupos no encuentra por curso | 2026-12-07 | Cerrado | 1 completado |

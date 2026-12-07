@@ -101,7 +101,8 @@ public class ProfesoresController(
     }
 
     /// <summary>
-    /// Grupos de un profesor en todos los estados (RF-27), con filtro por periodo; search busca en el NRC.
+    /// Grupos de un profesor en todos los estados (RF-27), con filtro por periodo; search busca en el NRC y en el
+    /// código o el nombre del curso (COR-06).
     /// </summary>
     [HttpGet("{id:int}/grupos")]
     [ProducesResponseType<PagedResult<GrupoResponse>>(StatusCodes.Status200OK)]

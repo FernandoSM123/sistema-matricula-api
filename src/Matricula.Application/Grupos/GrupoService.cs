@@ -124,9 +124,13 @@ public class GrupoService(IAppDbContext db, ICurrentUser currentUser, ILocalCloc
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
-            // El NRC se guarda en mayúsculas (Grupo.NormalizeNrc).
-            var termino = request.Search.Trim().ToUpperInvariant();
-            query = query.Where(g => g.Nrc.Contains(termino));
+            // NRC, código o nombre del curso, como la oferta (COR-06).
+#pragma warning disable CA1304, CA1311, CA1862 // ToLower se traduce a lower() en SQL; la cultura no aplica.
+            var termino = request.Search.Trim().ToLower();
+            query = query.Where(g => g.Nrc.ToLower().Contains(termino)
+                || g.Curso.Codigo.ToLower().Contains(termino)
+                || g.Curso.Nombre.ToLower().Contains(termino));
+#pragma warning restore CA1304, CA1311, CA1862
         }
 
         var pagina = await query

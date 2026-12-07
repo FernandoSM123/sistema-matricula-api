@@ -4,8 +4,8 @@ using Matricula.Domain.Enums;
 namespace Matricula.Application.Grupos;
 
 /// <summary>
-/// <see cref="PageRequest.Search"/> busca en el NRC. Para un profesor se ignora <see cref="ProfesorId"/> y para un
-/// estudiante <see cref="Estado"/> (RN-18).
+/// <see cref="PageRequest.Search"/> busca en el NRC y en el código o el nombre del curso (COR-06). Para un profesor
+/// se ignora <see cref="ProfesorId"/> y para un estudiante <see cref="Estado"/> (RN-18).
 /// </summary>
 public class ListGruposRequest : PageRequest
 {

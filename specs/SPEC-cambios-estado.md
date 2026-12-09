@@ -4,7 +4,7 @@ Módulo `cambios-estado` del [mapa de módulos](mapa-modulos.md): cambios de est
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 2/4 tareas |
+| **Aprobada** | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 3/4 tareas |
 
 **Historial:**
 - 2026-12-09: v1 en revisión. El usuario preguntó si los grupos pasan solos a En curso y Finalizado. Hoy no: los cambios de estado son manuales, uno por grupo (supuesto 5 de `SPEC-grupos`). Antes de redactar, el usuario decidió:
@@ -19,6 +19,7 @@ Módulo `cambios-estado` del [mapa de módulos](mapa-modulos.md): cambios de est
 - 2026-12-09: plan y tareas aprobados. Las tareas empiezan después de implementar COR-07, en la misma rama.
 - 2026-12-09: T1 completada: `ProcesoCambioEstado`, `CambioEstadoDecision` y `CambioEstadoRules`, con 34 casos en `CambioEstadoRulesTests`. Sin cambios de alcance. `Motivo` lanza `ArgumentOutOfRangeException` para `Change` y `Cancel`, que no tienen motivo.
 - 2026-12-09: T2 completada: `CambioEstadoService.PreviewAsync`, `CambioEstadoPreviewResponse`, `CambioEstadoGrupoResponse` y la acción `PreviewCambioEstado` en `PeriodosController`. **Desviación menor:** el model binding acepta un número que sea un valor válido del enum (`/cambios-estado/1` sería `Cierre`), así que la ruta usa la restricción `{proceso:alpha}` y un número responde `404` en lugar de `400`; un texto desconocido sigue dando `400`. Verificado sobre la BD sembrada: apertura del periodo futuro (4 en `aCambiar`, 1 sin horarios en `excluidos`, aviso), inicio del vigente (1 con matrículas en `aCambiar` y el grupo 9, llevado a Cerrado sin matrículas con `POST /grupos/9/estado`, en `aCancelar`, aviso), cierre del pasado (listas vacías), `APERTURA` igual que `apertura`, `otro` → `400`, periodo inexistente → `404`, profesor y estudiante → `403`, sin token → `401`, ningún registro nuevo de auditoría y el OpenAPI con la ruta, el enum y los dos esquemas.
+- 2026-12-09: T3 completada: `ExecuteAsync`, `ExecuteCambioEstadoRequest` y su validador, `CambioEstadoResultResponse`, `CambioEstadoGrupoResultResponse`, `CambioEstadoOmitidoResponse` y la acción `ExecuteCambioEstado`. Sin cambios de alcance. Verificado sobre la BD sembrada: cierre del vigente con los ids de la vista previa menos uno (solo cambia el enviado; repetirlo lo omite por estado); `inicio` con el grupo 9 de `aCancelar` matriculado antes por el administrador (pasa a En curso, no se cancela); apertura del futuro con un grupo sin horarios, uno de otro periodo y uno inexistente (los tres en `omitidos` con su motivo); el mismo grupo llevado por cierre e inicio se cancela sin matrículas; la finalización pasa a Finalizado; `400` con lista vacía, ausente, repetidos, un `0` o 501 ids; `404` con periodo inexistente; `403` para profesor y estudiante; la auditoría registra un `Modificacion` por grupo, con el administrador como autor y el mismo `operacionId` en todo el lote. **No reproducido:** el `409` por concurrencia; dos ejecuciones simultáneas sobre el mismo grupo se serializaron (una lo cambió y la otra lo omitió por estado), que también es correcto.
 
 ## Objetivo
 

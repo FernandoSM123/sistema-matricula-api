@@ -895,3 +895,17 @@ GET {{host}}/api/v1/periodos/2/cambios-estado/inicio
 Authorization: Bearer {{token}}
 
 ###
+
+# Ejecutar un cambio de estado en lote (RF-61), solo administrador, con los grupoIds confirmados en la vista previa
+# (de 1 a 500, sin repetidos). Cada grupo se reevalúa: inexistente, de otro periodo o que ya no está en el estado de
+# origen → omitidos con su motivo. En el inicio, sin matrículas → cancelados. Todo o nada; un grupo modificado mientras
+# tanto → 409 CONCURRENCIA. Lista vacía, repetidos o ids ≤ 0 → 400.
+POST {{host}}/api/v1/periodos/2/cambios-estado/cierre
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "grupoIds": [6, 7]
+}
+
+###

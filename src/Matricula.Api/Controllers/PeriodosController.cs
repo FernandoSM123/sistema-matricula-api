@@ -114,4 +114,22 @@ public class PeriodosController(PeriodoService periodoService, CambioEstadoServi
     public async Task<ActionResult<CambioEstadoPreviewResponse>> PreviewCambioEstado(
         int id, ProcesoCambioEstado proceso, CancellationToken cancellationToken) =>
         Ok(await cambioEstadoService.PreviewAsync(id, proceso, cancellationToken));
+
+    /// <summary>
+    /// Ejecuta un cambio de estado en lote (RF-61) sobre los grupoIds que el administrador confirmó en la vista previa.
+    /// Cada grupo se reevalúa: los que no existen, son de otro periodo o ya no cumplen salen en omitidos con su motivo.
+    /// En el inicio, los grupos sin matrículas se cancelan. Todo se guarda junto; si otro usuario modificó un grupo
+    /// mientras tanto, responde 409 CONCURRENCIA sin cambios.
+    /// </summary>
+    [HttpPost("{id:int}/cambios-estado/{proceso:alpha}")]
+    [Authorize(Policy = Policies.Administrador)]
+    [ProducesResponseType<CambioEstadoResultResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<CambioEstadoResultResponse>> ExecuteCambioEstado(
+        int id, ProcesoCambioEstado proceso, ExecuteCambioEstadoRequest request, CancellationToken cancellationToken) =>
+        Ok(await cambioEstadoService.ExecuteAsync(id, proceso, request, cancellationToken));
 }

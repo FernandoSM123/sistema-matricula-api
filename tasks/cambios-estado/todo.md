@@ -13,7 +13,7 @@ Cada tarea termina con `dotnet build` sin warnings, `dotnet test tests/Matricula
 | T1. Dominio: procesos, aviso y clasificación | Completada | ✅ | ✅ | ➖ | ✅ |
 | T2. Vista previa `GET …/cambios-estado/{proceso}` | Completada | ✅ | ➖ | ✅ | ✅ |
 | T3. Ejecución `POST …/cambios-estado/{proceso}` | Completada | ✅ | ➖ | ✅ | ✅ |
-| T4. Cierre del módulo | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T4. Cierre del módulo | Completada | ✅ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.

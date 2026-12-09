@@ -34,7 +34,7 @@
 | `errores` | [Aprobada](SPEC-errores.md) | [Aprobado](../tasks/errores/plan.md) | [Aprobadas](../tasks/errores/todo.md) | 6/6 | Completado |
 | `datos-prueba` | [Aprobada](SPEC-datos-prueba.md) | [Aprobado](../tasks/datos-prueba/plan.md) | [Aprobadas](../tasks/datos-prueba/todo.md) | 6/6 | Completado |
 | `sesiones` | [Aprobada](SPEC-sesiones.md) | [Aprobado](../tasks/sesiones/plan.md) | [Aprobadas](../tasks/sesiones/todo.md) | 6/6 | Completado |
-| `cambios-estado` | [Aprobada](SPEC-cambios-estado.md) | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 3/4 | En implementación |
+| `cambios-estado` | [Aprobada](SPEC-cambios-estado.md) | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 4/4 | Completado |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 
@@ -132,3 +132,8 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
     - Rotación en cada renovación y anulación de la familia ante un reuso, sin margen de gracia. Todos los rechazos dan el mismo `401` con `code: "RF-60"`.
     - El fin de las sesiones se apoya en el `SecurityStamp`: logout (cierra todas las sesiones de la cuenta), cambio de contraseña y desactivación. Eliminar a un estudiante o profesor borra sus sesiones en el mismo guardado; las vencidas se limpian al iniciar sesión.
     - La ruta `POST /api/v1/auth/refresh` es anónima y aparece en el OpenAPI con el candado de Bearer, como las demás rutas anónimas, porque el esquema se declara para todo el documento (decisión del usuario).
+17. **Cambios de estado en lote** (2026-12-09, módulo [`cambios-estado`](SPEC-cambios-estado.md), RF-61). El usuario preguntó si los grupos pasan solos a En curso y Finalizado; hoy no, y se decidió que **siga sin haber cambios automáticos** (ni `BackgroundService` ni Hangfire). En su lugar:
+    - Cuatro procesos por periodo, que el administrador ejecuta por separado desde el SPA: apertura, cierre, inicio y finalización. Cada uno avanza un solo paso de RF-47; los estados intermedios se respetan.
+    - Una **vista previa** (`GET /api/v1/periodos/{id}/cambios-estado/{proceso}`) con los grupos que cambian, los que se cancelan y los excluidos con su motivo, y un aviso (que no bloquea) si todavía no llegó la fecha del periodo.
+    - Una **ejecución** (`POST` en la misma ruta) con los grupos que el administrador confirmó; cada uno se reevalúa y los que ya no cumplen se omiten. Un solo guardado, auditado con el mismo identificador de operación.
+    - En la apertura se excluyen los grupos sin horarios; en el inicio, los grupos sin matrículas se cancelan.

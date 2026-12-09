@@ -97,6 +97,7 @@ Infrastructure implementa las interfaces definidas en Application (inversión de
 - **Subrecursos para las relaciones:** `GET /api/grupos/{id}/estudiantes`, `GET /api/estudiantes/{id}/matriculas?periodoId=`, `GET /api/profesores/{id}/horario`, `POST /api/grupos/{id}/horarios`, `DELETE /api/grupos/{id}/horarios/{horarioId}`.
 - **Acciones de negocio** que no son un CRUD se modelan como sub-recurso con POST:
   - `POST /api/grupos/{id}/estado` con body `{ "estado": "Abierto" }`
+  - `GET` y `POST /api/periodos/{id}/cambios-estado/{proceso}` (RF-61): vista previa y ejecución de un cambio de estado en lote de los grupos del periodo
   - `POST /api/estudiantes/{id}/desactivar` y `.../reactivar`
   - `POST /api/matriculas` (matricular), `POST /api/matriculas/{id}/retiro`, `POST /api/matriculas/{id}/cambio-grupo`
   - `POST /api/auth/login`, `/api/auth/refresh` (RF-60), `/api/auth/olvido-contrasena`, `/api/auth/cambio-obligatorio` (RF-07), `/api/auth/cambiar-contrasena` (RF-09), `/api/auth/logout`, `GET /api/auth/perfil` (o `/api/me`)

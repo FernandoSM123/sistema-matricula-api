@@ -13,9 +13,9 @@ Tres ajustes que pidió el usuario para trabajar el frontend:
 
 | Punto | Tema | Decisión | Estado |
 |---|---|---|---|
-| C-01 | `incluirInactivos` no permite ver solo los inactivos | Reemplazarlo por `estado` = `Activos` \| `Inactivos` \| `Todos` | Implementado |
+| C-01 | `incluirInactivos` no permite ver solo los inactivos | Reemplazarlo por `estado` = `Activos` \| `Inactivos` \| `Todos` | Completado |
 | C-02 | Los periodos de prueba se llaman `2026-T3` | Formato `<año> - <romano> ciclo`, máximo III por año, solo en los datos de prueba | Implementado |
-| C-03 | `registro_error` queda vacío en desarrollo | Sembrar errores de prueba, marcados como tales | Implementado |
+| C-03 | `registro_error` queda vacío en desarrollo | Sembrar errores de prueba, marcados como tales | Completado |
 
 ---
 
@@ -51,7 +51,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 - `docs/arquitectura.md`: §3 (`incluirInactivos=false` → `estado=Activos`) y el ejemplo de §8.1.
 - Historial de `SPEC-acceso`, `SPEC-estudiantes`, `SPEC-profesores` y `SPEC-catalogos`, y la decisión 14 del mapa.
 
-**Estado:** Implementado; falta la verificación manual.
+**Estado:** Completado.
 
 ---
 
@@ -70,7 +70,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 
 **Documentos afectados:** `TestDates.cs`, `TestDatesTests.cs` (el `[Theory]` del nombre, con casos en los límites de cada cuatrimestre), `specs/SPEC-datos-prueba.md` (punto 5 e historial) y el README si muestra un nombre de ejemplo.
 
-**Estado:** Implementado; falta la verificación manual (BD recreada con la siembra).
+**Estado:** Implementado y verificado; pendiente de la decisión del usuario sobre las mayúsculas (ver "Resultado de la verificación").
 
 ---
 
@@ -103,7 +103,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 - `appsettings.Development.json` (la cantidad, sin secretos).
 - `specs/SPEC-datos-prueba.md` (punto 9 del alcance, la línea de "fuera del alcance" e historial), README, `AGENTS.md` (la regla de `IErrorRecorder` menciona esta excepción) y la decisión 14 del mapa.
 
-**Estado:** Implementado; falta la verificación manual (BD recreada con la siembra).
+**Estado:** Completado.
 
 ---
 
@@ -147,7 +147,18 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 
 `dotnet build -c Release` sin warnings ni errores y 1137 pruebas unitarias en verde. Se compiló en Release porque la API estaba en marcha en Debug y bloqueaba sus archivos.
 
-**Pendiente:** la verificación manual de la tabla, con la API reiniciada y la BD recreada con la siembra.
+**Verificación manual** (2026-12-09, con la BD de desarrollo recreada con `drop` + `update` y la siembra con la semilla 975024477, autorizada por el usuario):
+- **C-01:** ✅
+  - En los cinco listados, sin `estado` = `Activos`, y `Activos` + `Inactivos` = `Todos` (estudiantes 27 + 3 = 30, profesores 5 + 1 = 6, administradores 1 + 0 = 1). `estado=inactivos` da lo mismo que `Inactivos`.
+  - Cursos y aulas no tienen inactivos en la siembra: se desactivó el curso 3 (7 + 1 = 8) y se reactivó, y se creó, desactivó y eliminó el aula `TMP-COR07` (5 + 1 = 6), porque ninguna aula sembrada se puede desactivar (RN-37).
+  - `?estado=7`, `?estado=foo` y `?nivel=7` responden `400`. Observación: `?estado=7` lo rechaza ya el model binding ("El valor enviado no tiene el formato esperado"), antes del validador; un número válido (`?estado=1`) se acepta como `Inactivos`.
+  - OpenAPI: el parámetro `Estado` (en mayúscula, como `Search` y los demás del query) con el esquema `EstadoFilter` = `Activos`, `Inactivos`, `Todos`; ningún `incluirInactivos`.
+- **C-02:** ✅ con una observación. Los tres periodos tienen nombres distintos, pero se guardan **en mayúsculas**: `2026 - II CICLO`, `2026 - III CICLO` y `2027 - II CICLO`. `Periodo.NormalizeNombre` pasa el nombre a mayúsculas (supuesto 1 de `SPEC-catalogos`, para la unicidad), igual que con los periodos que crea el administrador. Pendiente de decisión del usuario.
+- **C-03:** ✅
+  - Log al arrancar: "Errores de prueba: 43, 3 de ellos vencidos para la depuración (RN-49)" y luego "Depuración de errores: 3 registros anteriores a 09/10/2026 … eliminados".
+  - `GET /errores`: 40 registros, todos con `[DATO DE PRUEBA]` en la descripción; 26 de petición y 14 de correo; del 18/09 al 09/12.
+  - Los filtros funcionan: `search=login` (4), `search=Npgsql` (9), los últimos 30 días (14) y un `traceId` (1). `GET /errores/{id}` trae el detalle con el stack trace.
+  - Los errores no pasan por la auditoría: `RegistroError` ni siquiera es una entidad auditada (`GET /auditoria?entidad=RegistroError` responde `400`).
 
 ## Fuera de la API
 
@@ -162,3 +173,4 @@ Cuando se cierre este documento, el SPA:
 - 2026-12-09: documento creado a partir de los pedidos del usuario. Decisiones aprobadas: el parámetro se llama `estado` (C-01) y el formato del nombre aplica solo a los datos de prueba (C-02). Quedan en revisión el nombre del enum (`EstadoFilter`) y el detalle de C-03.
 - 2026-12-09: el usuario aprueba el nombre `EstadoFilter`, el detalle de C-03 y que C-01 valide también `nivel` en el listado de cursos. Los tres puntos quedan pendientes de implementar.
 - 2026-12-09: C-01, C-02 y C-03 implementados, en tres commits de la rama `cambios-estado`. `SocketException` no se usa como excepción principal de los errores de prueba (su mensaje no se puede marcar), solo como interna de una `IOException`. Falta la verificación manual.
+- 2026-12-09: verificación manual con la BD recreada (autorizada por el usuario). C-01 y C-03 completados. C-02 funciona, pero los nombres se guardan en mayúsculas (`2026 - II CICLO`) por la normalización de `Periodo`; queda implementado hasta que el usuario decida.

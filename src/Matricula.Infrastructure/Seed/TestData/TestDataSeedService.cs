@@ -62,10 +62,12 @@ public partial class TestDataSeedService(
         var datos = await SeedCatalogsAndPeopleAsync(faker, hoy, cancellationToken);
         await SeedGruposAsync(faker, datos, cancellationToken);
         await SeedMatriculasAsync(faker, datos, hoy, cancellationToken);
+        var registrosError = await SeedRegistrosErrorAsync(faker, datos, cancellationToken);
 
         await transaccion.CommitAsync(cancellationToken);
 
         LogSummary(semilla, datos);
+        LogErrores(logger, registrosError, _options.Errores > 0 ? RegistroErrorSeeder.ExpiredCount : 0);
     }
 
     /// <summary>Segundo guardado: los grupos de los tres periodos con sus horarios.</summary>
@@ -86,6 +88,23 @@ public partial class TestDataSeedService(
 
         db.Matriculas.AddRange(datos.Matriculas.Select(m => m.Matricula));
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Cuarto guardado: errores de prueba para el listado de RF-59 (COR-07 C-03). RegistroError no hereda de
+    /// EntidadBase, así que la auditoría no los registra. Las cuentas son las de profesores y estudiantes de la siembra.
+    /// </summary>
+    private async Task<int> SeedRegistrosErrorAsync(Faker faker, SeededData datos, CancellationToken cancellationToken)
+    {
+        var cuentas = datos.Profesores.Select(p => p.Usuario)
+            .Concat(datos.Estudiantes.Select(e => e.Usuario))
+            .Select(u => new SeedAccount(u.Id, u.Rol, u.Correo))
+            .ToList();
+        var registros = new RegistroErrorSeeder(faker, cuentas, timeProvider.GetUtcNow()).Generate(_options.Errores);
+
+        db.Set<RegistroError>().AddRange(registros);
+        await db.SaveChangesAsync(cancellationToken);
+        return registros.Count;
     }
 
     private void LogSummary(int semilla, SeededData datos)
@@ -337,4 +356,8 @@ public partial class TestDataSeedService(
     [LoggerMessage(Level = LogLevel.Warning,
         Message = "No quedan franjas con profesor y aula libres en el periodo {Periodo}: un grupo de prueba no se creó")]
     private static partial void LogGrupoWithoutRoom(ILogger logger, string periodo);
+
+    [LoggerMessage(Level = LogLevel.Information,
+        Message = "Errores de prueba: {Total}, {Vencidos} de ellos vencidos para la depuración (RN-49)")]
+    private static partial void LogErrores(ILogger logger, int total, int vencidos);
 }

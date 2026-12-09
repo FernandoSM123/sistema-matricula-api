@@ -15,7 +15,7 @@ Tres ajustes que pidió el usuario para trabajar el frontend:
 |---|---|---|---|
 | C-01 | `incluirInactivos` no permite ver solo los inactivos | Reemplazarlo por `estado` = `Activos` \| `Inactivos` \| `Todos` | Implementado |
 | C-02 | Los periodos de prueba se llaman `2026-T3` | Formato `<año> - <romano> ciclo`, máximo III por año, solo en los datos de prueba | Implementado |
-| C-03 | `registro_error` queda vacío en desarrollo | Sembrar errores de prueba, marcados como tales | Pendiente |
+| C-03 | `registro_error` queda vacío en desarrollo | Sembrar errores de prueba, marcados como tales | Implementado |
 
 ---
 
@@ -92,7 +92,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
   - En los de petición: métodos y rutas reales de la API, sin query string (RN-47).
   - En los de correo: sin método ni ruta, con una descripción como la de `EmailDispatcher` y el correo de una cuenta de prueba.
   - Usuario y rol de una cuenta de prueba en la mayoría; sin usuario en algunos (peticiones anónimas).
-  - Tipos de excepción variados (`InvalidOperationException`, `TimeoutException`, `DbUpdateException`, `SocketException`, `SmtpCommandException`), lanzadas y capturadas para que el detalle traiga un stack trace.
+  - Tipos de excepción variados (`InvalidOperationException`, `TimeoutException`, `DbUpdateException` con una `NpgsqlException` interna, `NpgsqlException`, `SmtpCommandException`, `AuthenticationException` e `IOException` con una `SocketException` interna), lanzadas y capturadas para que el detalle traiga un stack trace. `SocketException` va solo como interna: su mensaje lo pone el sistema operativo y no se puede marcar como dato de prueba.
   - `traceId` de 32 caracteres hexadecimales, generado con el `Faker` para que la semilla los reproduzca. No coinciden con ninguna operación de la auditoría.
 - **Fechas:** repartidas en los últimos 85 días, dentro de la retención. Además, **3 con más de 90 días**, que la depuración borra al arrancar: así se verifica RN-49 en desarrollo.
 - **Se siembran con el resto de los datos de prueba**, en la misma transacción y solo sobre una BD sin datos de negocio. `registro_error` no cuenta como dato de negocio en la guarda: un error real ocurrido antes no impide sembrar.
@@ -101,9 +101,9 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 **Documentos afectados:**
 - Código: `TestDataOptions` (`Errores`, con su validación), un generador nuevo en `Seed/TestData/` (por ejemplo, `RegistroErrorSeeder`), `TestDataSeedService` y el log de resumen de la siembra.
 - `appsettings.Development.json` (la cantidad, sin secretos).
-- `specs/SPEC-datos-prueba.md` (alcance, la línea 172 de "fuera del alcance" e historial), README y la decisión 13 del mapa.
+- `specs/SPEC-datos-prueba.md` (punto 9 del alcance, la línea de "fuera del alcance" e historial), README, `AGENTS.md` (la regla de `IErrorRecorder` menciona esta excepción) y la decisión 14 del mapa.
 
-**Estado:** Pendiente.
+**Estado:** Implementado; falta la verificación manual (BD recreada con la siembra).
 
 ---
 
@@ -127,8 +127,27 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 | Lo mismo en administradores y aulas | Mismo comportamiento |
 | BD recreada con la siembra | Periodos `<año> - <romano> ciclo`, distintos entre sí |
 | `GET /errores` como administrador | `TestData:Errores` registros, todos con `[DATO DE PRUEBA]` |
-| Log al arrancar | La depuración borra los 3 errores de prueba vencidos |
+| Log al arrancar | "Errores de prueba: 43, 3 de ellos vencidos…" y luego "Depuración de errores: 3 registros … eliminados" |
 | Filtros de `GET /errores` (origen, fechas, `traceId`, `search`) y `GET /errores/{id}` | Funcionan sobre los errores sembrados; el detalle trae el stack trace |
+
+## Implementación (2026-12-09)
+
+- **C-01:**
+  - `EstadoFilter` y `EstadoFilterExtensions` en `Application/Common/Pagination/`: `WhereEstado(estado, activo)` arma el filtro de inactivos negando la misma expresión del activo, y `ValidEstado()` es la regla de FluentValidation compartida.
+  - Los cinco requests cambian `IncluirInactivos` por `Estado` y los cinco servicios usan `WhereEstado`. Un validador nuevo por request (`List…RequestValidator`); el de cursos valida también `Nivel`.
+  - Comentarios XML de los cinco endpoints, `Matricula.Api.http`, RN-41 en los requerimientos, §3 y §8.1 de la arquitectura, el historial de las cuatro specs y la decisión 14 del mapa.
+- **C-02:** `TestDates.PeriodoNombre` y su `[Theory]`, con los límites de los tres cuatrimestres. La prueba existente que recorre los 366 días de 2028 confirma que los tres nombres siempre son distintos. `SPEC-datos-prueba` (punto 5 e historial).
+- **C-03:**
+  - `RegistroErrorSeeder` (sin BD) y `SeedAccount` en `Seed/TestData/`. `TestDataSeedService` lo llama en un cuarto guardado con las cuentas de profesores y estudiantes, y escribe un resumen en el log.
+  - `TestDataOptions.Errores` (40, de 0 a 500), en `appsettings.json` y en el README.
+  - Pruebas unitarias: `RegistroErrorSeederTests` (marca de prueba, fechas, rutas sin query string, usuarios, `traceId`, stack trace y reproducibilidad con la semilla) y los casos de `Errores` en `TestDataOptionsTests`.
+  - `SPEC-datos-prueba` (punto 9 e historial), README y `AGENTS.md`.
+
+## Resultado de la verificación
+
+`dotnet build -c Release` sin warnings ni errores y 1137 pruebas unitarias en verde. Se compiló en Release porque la API estaba en marcha en Debug y bloqueaba sus archivos.
+
+**Pendiente:** la verificación manual de la tabla, con la API reiniciada y la BD recreada con la siembra.
 
 ## Fuera de la API
 
@@ -142,3 +161,4 @@ Cuando se cierre este documento, el SPA:
 
 - 2026-12-09: documento creado a partir de los pedidos del usuario. Decisiones aprobadas: el parámetro se llama `estado` (C-01) y el formato del nombre aplica solo a los datos de prueba (C-02). Quedan en revisión el nombre del enum (`EstadoFilter`) y el detalle de C-03.
 - 2026-12-09: el usuario aprueba el nombre `EstadoFilter`, el detalle de C-03 y que C-01 valide también `nivel` en el listado de cursos. Los tres puntos quedan pendientes de implementar.
+- 2026-12-09: C-01, C-02 y C-03 implementados, en tres commits de la rama `cambios-estado`. `SocketException` no se usa como excepción principal de los errores de prueba (su mensaje no se puede marcar), solo como interna de una `IOException`. Falta la verificación manual.

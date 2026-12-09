@@ -113,7 +113,7 @@ Como variable de entorno, cada clave usa `__` en lugar de `:` (por ejemplo `Jwt_
 | `ErrorLog:RetentionDays` | No | `90` | Días que se guarda el registro de errores |
 | `TestData:Enabled` | No | `false` | Activa la siembra de datos de prueba (solo Development) |
 | `TestData:Password` | **Sí** | — | Contraseña de las cuentas de prueba y del administrador inicial |
-| `TestData:Seed`, `Cursos`, `Aulas`, `Profesores`, `Estudiantes`, `GruposPerPeriodo`, `MaxMatriculasPerEstudiante` | No | Ver "Datos de prueba" | Cantidades de la siembra |
+| `TestData:Seed`, `Cursos`, `Aulas`, `Profesores`, `Estudiantes`, `GruposPerPeriodo`, `MaxMatriculasPerEstudiante`, `Errores` | No | Ver "Datos de prueba" | Cantidades de la siembra |
 | `ASPNETCORE_ENVIRONMENT` | No | `Development` con `dotnet run` | Entorno. User-secrets y datos de prueba solo funcionan en `Development` |
 
 ### CORS
@@ -230,6 +230,8 @@ dotnet run --project src/Matricula.Api
 
 Al arrancar, el log muestra un resumen con la semilla usada, los totales y los grupos y matrículas por estado.
 
+Los periodos se llaman `<año> - <romano> ciclo` (por ejemplo, `2026 - II ciclo`) según el cuatrimestre de su inicio de clases. La siembra también crea errores de prueba en `registro_error` para el listado de errores (`GET /api/v1/errores`): su descripción y su mensaje empiezan con `[DATO DE PRUEBA]` y no son errores reales.
+
 **Cuentas** (todas con `TestData:Password`):
 
 | Correo | Caso |
@@ -251,6 +253,7 @@ Al arrancar, el log muestra un resumen con la semilla usada, los totales y los g
 | `Estudiantes` | 30 | 0–5000 |
 | `GruposPerPeriodo` | 5 | 0–200 |
 | `MaxMatriculasPerEstudiante` | 2 | 0–6 |
+| `Errores` | 40 | 0–500. Errores de prueba para el listado de errores; con alguno, se agregan 3 vencidos que la depuración borra al arrancar |
 
 Si los profesores o las aulas no alcanzan para todos los grupos sin traslapes, se crean menos grupos y el log lo advierte. Con los valores por defecto, la siembra tarda alrededor de 1 segundo.
 

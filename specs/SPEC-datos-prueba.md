@@ -19,6 +19,7 @@ Módulo `datos-prueba` del [mapa de módulos](mapa-modulos.md). Siembra datos de
 - 2026-11-16: **cambio de alcance aprobado por el usuario.** La siembra también asigna `DatosPrueba:Contrasena` como contraseña definitiva del administrador inicial (punto 6), para usarlo de inmediato en desarrollo. Se descartó cambiar el `AdminSeed` general, porque los requerimientos piden que el administrador inicial nazca con una temporal y eso protege a producción. Se implementa en T5.
 - 2026-11-16: T5 (matrículas y estados finales) completada, con el cambio del administrador inicial. Se cumplió la verificación de RF-47 pendiente de T4. Ajuste menor: `profesor1` da el primer grupo de los periodos pasado y vigente, para garantizar la tabla de cuentas fijas del punto 6.
 - 2026-11-16: T6 (cierre) completada: README y AGENTS.md al día, tabla de verificación y criterios de éxito cumplidos. **Módulo completado.** La BD de desarrollo queda sembrada.
+- 2026-12-09: corrección posterior al cierre ([COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md)): los periodos se llaman `<año> - <romano> ciclo` (punto 5).
 
 ## Objetivo
 
@@ -95,7 +96,7 @@ No cubre ningún RF ni RN nuevo. Es una herramienta de desarrollo que **respeta*
    | Vigente | hoy−10 a hoy+10 | hoy+30 | hoy+15 a hoy+120 | Ver abajo |
    | Futuro | hoy+130 a hoy+145 | hoy+170 | hoy+150 a hoy+260 | `Planificado`; uno sin horarios |
 
-   - Nombre único con el formato `<año>-T<trimestre>` de su inicio de clases, por ejemplo `2027-T1`.
+   - Nombre único con el formato `<año> - <romano> ciclo` del cuatrimestre de su inicio de clases (I: enero-abril, II: mayo-agosto, III: septiembre-diciembre), por ejemplo `2027 - II ciclo` (COR-07; antes `<año>-T<trimestre>`).
    - **Grupos del periodo vigente**, en este orden de prioridad hasta agotar `GruposPorPeriodo`:
      1. `Abierto` con cupos;
      2. `Abierto` lleno (`CuposOcupados = Cupo`);

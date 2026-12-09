@@ -14,7 +14,7 @@ Tres ajustes que pidió el usuario para trabajar el frontend:
 | Punto | Tema | Decisión | Estado |
 |---|---|---|---|
 | C-01 | `incluirInactivos` no permite ver solo los inactivos | Reemplazarlo por `estado` = `Activos` \| `Inactivos` \| `Todos` | Implementado |
-| C-02 | Los periodos de prueba se llaman `2026-T3` | Formato `<año> - <romano> ciclo`, máximo III por año, solo en los datos de prueba | Pendiente |
+| C-02 | Los periodos de prueba se llaman `2026-T3` | Formato `<año> - <romano> ciclo`, máximo III por año, solo en los datos de prueba | Implementado |
 | C-03 | `registro_error` queda vacío en desarrollo | Sembrar errores de prueba, marcados como tales | Pendiente |
 
 ---
@@ -70,7 +70,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 
 **Documentos afectados:** `TestDates.cs`, `TestDatesTests.cs` (el `[Theory]` del nombre, con casos en los límites de cada cuatrimestre), `specs/SPEC-datos-prueba.md` (punto 5 e historial) y el README si muestra un nombre de ejemplo.
 
-**Estado:** Pendiente.
+**Estado:** Implementado; falta la verificación manual (BD recreada con la siembra).
 
 ---
 

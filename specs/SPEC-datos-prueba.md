@@ -96,7 +96,7 @@ No cubre ningún RF ni RN nuevo. Es una herramienta de desarrollo que **respeta*
    | Vigente | hoy−10 a hoy+10 | hoy+30 | hoy+15 a hoy+120 | Ver abajo |
    | Futuro | hoy+130 a hoy+145 | hoy+170 | hoy+150 a hoy+260 | `Planificado`; uno sin horarios |
 
-   - Nombre único con el formato `<año> - <romano> ciclo` del cuatrimestre de su inicio de clases (I: enero-abril, II: mayo-agosto, III: septiembre-diciembre), por ejemplo `2027 - II ciclo` (COR-07; antes `<año>-T<trimestre>`).
+   - Nombre único con el formato `<año> - <romano> ciclo` del cuatrimestre de su inicio de clases (I: enero-abril, II: mayo-agosto, III: septiembre-diciembre), por ejemplo `2027 - II ciclo` (COR-07; antes `<año>-T<trimestre>`). Al guardarse, `Periodo` lo pasa a mayúsculas: `2027 - II CICLO`.
    - **Grupos del periodo vigente**, en este orden de prioridad hasta agotar `GruposPorPeriodo`:
      1. `Abierto` con cupos;
      2. `Abierto` lleno (`CuposOcupados = Cupo`);

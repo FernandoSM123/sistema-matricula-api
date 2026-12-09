@@ -2,7 +2,7 @@
 
 | Estado | Fecha | Origen | Módulos afectados |
 |---|---|---|---|
-| **Abierto** | 2026-12-09 | Pedido del usuario, para el frontend | `acceso`, `estudiantes`, `profesores`, `catalogos`, `datos-prueba` |
+| **Cerrado** | 2026-12-09 | Pedido del usuario, para el frontend | `acceso`, `estudiantes`, `profesores`, `catalogos`, `datos-prueba` |
 
 ## Contexto
 
@@ -14,7 +14,7 @@ Tres ajustes que pidió el usuario para trabajar el frontend:
 | Punto | Tema | Decisión | Estado |
 |---|---|---|---|
 | C-01 | `incluirInactivos` no permite ver solo los inactivos | Reemplazarlo por `estado` = `Activos` \| `Inactivos` \| `Todos` | Completado |
-| C-02 | Los periodos de prueba se llaman `2026-T3` | Formato `<año> - <romano> ciclo`, máximo III por año, solo en los datos de prueba | Implementado |
+| C-02 | Los periodos de prueba se llaman `2026-T3` | Formato `<año> - <romano> ciclo`, máximo III por año, solo en los datos de prueba | Completado |
 | C-03 | `registro_error` queda vacío en desarrollo | Sembrar errores de prueba, marcados como tales | Completado |
 
 ---
@@ -70,7 +70,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 
 **Documentos afectados:** `TestDates.cs`, `TestDatesTests.cs` (el `[Theory]` del nombre, con casos en los límites de cada cuatrimestre), `specs/SPEC-datos-prueba.md` (punto 5 e historial) y el README si muestra un nombre de ejemplo.
 
-**Estado:** Implementado y verificado; pendiente de la decisión del usuario sobre las mayúsculas (ver "Resultado de la verificación").
+**Estado:** Completado. El nombre se guarda en mayúsculas (`2026 - II CICLO`) por la normalización de `Periodo`; el usuario lo aceptó (2026-12-09).
 
 ---
 
@@ -153,7 +153,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
   - Cursos y aulas no tienen inactivos en la siembra: se desactivó el curso 3 (7 + 1 = 8) y se reactivó, y se creó, desactivó y eliminó el aula `TMP-COR07` (5 + 1 = 6), porque ninguna aula sembrada se puede desactivar (RN-37).
   - `?estado=7`, `?estado=foo` y `?nivel=7` responden `400`. Observación: `?estado=7` lo rechaza ya el model binding ("El valor enviado no tiene el formato esperado"), antes del validador; un número válido (`?estado=1`) se acepta como `Inactivos`.
   - OpenAPI: el parámetro `Estado` (en mayúscula, como `Search` y los demás del query) con el esquema `EstadoFilter` = `Activos`, `Inactivos`, `Todos`; ningún `incluirInactivos`.
-- **C-02:** ✅ con una observación. Los tres periodos tienen nombres distintos, pero se guardan **en mayúsculas**: `2026 - II CICLO`, `2026 - III CICLO` y `2027 - II CICLO`. `Periodo.NormalizeNombre` pasa el nombre a mayúsculas (supuesto 1 de `SPEC-catalogos`, para la unicidad), igual que con los periodos que crea el administrador. Pendiente de decisión del usuario.
+- **C-02:** ✅ con una observación. Los tres periodos tienen nombres distintos, pero se guardan **en mayúsculas**: `2026 - II CICLO`, `2026 - III CICLO` y `2027 - II CICLO`. `Periodo.NormalizeNombre` pasa el nombre a mayúsculas (supuesto 1 de `SPEC-catalogos`, para la unicidad), igual que con los periodos que crea el administrador. El usuario lo aceptó (opción a, 2026-12-09): no se cambia la normalización.
 - **C-03:** ✅
   - Log al arrancar: "Errores de prueba: 43, 3 de ellos vencidos para la depuración (RN-49)" y luego "Depuración de errores: 3 registros anteriores a 09/10/2026 … eliminados".
   - `GET /errores`: 40 registros, todos con `[DATO DE PRUEBA]` en la descripción; 26 de petición y 14 de correo; del 18/09 al 09/12.
@@ -174,3 +174,4 @@ Cuando se cierre este documento, el SPA:
 - 2026-12-09: el usuario aprueba el nombre `EstadoFilter`, el detalle de C-03 y que C-01 valide también `nivel` en el listado de cursos. Los tres puntos quedan pendientes de implementar.
 - 2026-12-09: C-01, C-02 y C-03 implementados, en tres commits de la rama `cambios-estado`. `SocketException` no se usa como excepción principal de los errores de prueba (su mensaje no se puede marcar), solo como interna de una `IOException`. Falta la verificación manual.
 - 2026-12-09: verificación manual con la BD recreada (autorizada por el usuario). C-01 y C-03 completados. C-02 funciona, pero los nombres se guardan en mayúsculas (`2026 - II CICLO`) por la normalización de `Periodo`; queda implementado hasta que el usuario decida.
+- 2026-12-09: el usuario acepta que los periodos se guarden en mayúsculas (`2026 - II CICLO`), como los demás nombres de periodo. C-02 queda completado. **Documento cerrado.**

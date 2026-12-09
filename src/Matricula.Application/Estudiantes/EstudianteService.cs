@@ -81,7 +81,7 @@ public class EstudianteService(
     }
 
     /// <summary>
-    /// RF-16 y consulta 1: listado paginado, solo activos salvo que se pidan los inactivos (RN-41).
+    /// RF-16 y consulta 1: listado paginado, filtrado por estado: por defecto solo los activos (RN-41, COR-07).
     /// </summary>
     public Task<PagedResult<EstudianteResponse>> ListAsync(ListEstudiantesRequest request, CancellationToken cancellationToken)
     {
@@ -89,10 +89,7 @@ public class EstudianteService(
 
         var query = db.Estudiantes.AsNoTracking();
 
-        if (!request.IncluirInactivos)
-        {
-            query = query.Where(e => e.Usuario.Activo);
-        }
+        query = query.WhereEstado(request.Estado, e => e.Usuario.Activo);
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {

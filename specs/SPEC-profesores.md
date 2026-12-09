@@ -12,6 +12,7 @@ Módulo `profesores` del [mapa de módulos](mapa-modulos.md). Depende de `acceso
 - 2026-10-28: v1 aprobada. Plan y lista de 7 tareas en revisión.
 - 2026-10-28: plan y lista de tareas aprobados; la implementación empieza por T1.
 - 2026-11-02: módulo completado (7/7 tareas), sin desviaciones de la spec. En una carrera entre dos registros con la misma cédula, el segundo recibe `409 RN-13` desde la BD (riesgo aceptado en el plan).
+- 2026-12-09: corrección posterior al cierre ([COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md)): `incluirInactivos` del listado se reemplaza por `estado` (`Activos`, `Inactivos` o `Todos`, por defecto `Activos`), validado.
 
 ## Objetivo
 

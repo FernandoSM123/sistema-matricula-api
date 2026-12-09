@@ -368,7 +368,7 @@ Los registros de auditoría **no cuentan como datos relacionados**: no impiden e
 | RN-38 | Desactivar o reactivar a un estudiante o profesor también desactiva o reactiva su cuenta de usuario, y viceversa. |
 | RN-39 | Un registro inactivo se **reactiva**; no se vuelve a crear. Si se intenta registrar una cédula o un código que pertenece a un registro inactivo, el sistema lo indica y ofrece reactivarlo. Solo un administrador puede reactivar. |
 | RN-40 | Desactivar un registro no modifica su historial. Las matrículas, los grupos y los periodos pasados siguen mostrando sus datos. |
-| RN-41 | Los listados muestran solo los registros activos por defecto, con un filtro para incluir los inactivos. |
+| RN-41 | Los listados muestran solo los registros activos por defecto, con un filtro por estado: activos, inactivos o todos. |
 
 ### 4.3 Reglas de auditoría
 

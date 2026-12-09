@@ -7,6 +7,6 @@ namespace Matricula.Application.Aulas;
 /// </summary>
 public class ListAulasRequest : PageRequest
 {
-    /// <summary>RN-41: por defecto solo se listan las activas.</summary>
-    public bool IncluirInactivos { get; set; }
+    /// <summary>RN-41: por defecto solo las activas (COR-07).</summary>
+    public EstadoFilter Estado { get; set; } = EstadoFilter.Activos;
 }

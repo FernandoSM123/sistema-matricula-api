@@ -30,7 +30,8 @@ public class AulasController(AulaService aulaService, HorarioSemanalService hora
     }
 
     /// <summary>
-    /// Lista las aulas (RF-40). Por defecto solo las activas; search busca en código y ubicación.
+    /// Lista las aulas (RF-40). estado filtra por Activos (por defecto), Inactivos o Todos; search busca en código
+    /// y ubicación.
     /// </summary>
     [HttpGet]
     [Authorize(Policy = Policies.AdministradorOrProfesor)]

@@ -31,8 +31,8 @@ public class ProfesoresController(
     }
 
     /// <summary>
-    /// Lista los profesores (RF-23). Por defecto solo los activos; search busca en nombre, apellidos, cédula,
-    /// especialidad y correo.
+    /// Lista los profesores (RF-23). estado filtra por Activos (por defecto), Inactivos o Todos; search busca en
+    /// nombre, apellidos, cédula, especialidad y correo.
     /// </summary>
     [HttpGet]
     [ProducesResponseType<PagedResult<ProfesorResponse>>(StatusCodes.Status200OK)]

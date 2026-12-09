@@ -31,7 +31,7 @@ public class AdministradorService(IAppDbContext db, CuentaService cuentaService)
     }
 
     /// <summary>
-    /// RF-55: listado paginado, solo activos salvo que se pidan los inactivos (RN-41).
+    /// RF-55: listado paginado, filtrado por estado: por defecto solo los activos (RN-41, COR-07).
     /// </summary>
     public Task<PagedResult<AdministradorResponse>> ListAsync(ListAdministradoresRequest request, CancellationToken cancellationToken)
     {
@@ -39,10 +39,7 @@ public class AdministradorService(IAppDbContext db, CuentaService cuentaService)
 
         var query = db.Administradores.AsNoTracking();
 
-        if (!request.IncluirInactivos)
-        {
-            query = query.Where(a => a.Usuario.Activo);
-        }
+        query = query.WhereEstado(request.Estado, a => a.Usuario.Activo);
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {

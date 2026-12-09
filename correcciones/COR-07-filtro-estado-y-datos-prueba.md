@@ -13,7 +13,7 @@ Tres ajustes que pidió el usuario para trabajar el frontend:
 
 | Punto | Tema | Decisión | Estado |
 |---|---|---|---|
-| C-01 | `incluirInactivos` no permite ver solo los inactivos | Reemplazarlo por `estado` = `Activos` \| `Inactivos` \| `Todos` | Pendiente |
+| C-01 | `incluirInactivos` no permite ver solo los inactivos | Reemplazarlo por `estado` = `Activos` \| `Inactivos` \| `Todos` | Implementado |
 | C-02 | Los periodos de prueba se llaman `2026-T3` | Formato `<año> - <romano> ciclo`, máximo III por año, solo en los datos de prueba | Pendiente |
 | C-03 | `registro_error` queda vacío en desarrollo | Sembrar errores de prueba, marcados como tales | Pendiente |
 
@@ -51,7 +51,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 - `docs/arquitectura.md`: §3 (`incluirInactivos=false` → `estado=Activos`) y el ejemplo de §8.1.
 - Historial de `SPEC-acceso`, `SPEC-estudiantes`, `SPEC-profesores` y `SPEC-catalogos`, y la decisión 14 del mapa.
 
-**Estado:** Pendiente.
+**Estado:** Implementado; falta la verificación manual.
 
 ---
 

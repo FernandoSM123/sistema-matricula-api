@@ -30,7 +30,8 @@ public class CursosController(CursoService cursoService, GrupoService grupoServi
     }
 
     /// <summary>
-    /// Lista los cursos (RF-30). Por defecto solo los activos; search busca en nombre y código, y nivel filtra.
+    /// Lista los cursos (RF-30). estado filtra por Activos (por defecto), Inactivos o Todos; search busca en nombre
+    /// y código, y nivel filtra.
     /// </summary>
     [HttpGet]
     [Authorize]

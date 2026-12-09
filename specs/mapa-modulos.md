@@ -121,6 +121,8 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
 
     [COR-06](../correcciones/COR-06-busqueda-grupos-curso.md) (2026-12-07): `search` de los cuatro listados de grupos busca también en el código y el nombre del curso, como la oferta (brecha B-09 del frontend).
 
+    [COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md) (2026-12-09): `incluirInactivos` de los cinco listados con estado (administradores, estudiantes, profesores, cursos y aulas) se reemplaza por `estado` = `Activos` (por defecto), `Inactivos` o `Todos` (`EstadoFilter`), validado; el listado de cursos valida también `nivel`. Los periodos de prueba se llaman `<año> - <romano> ciclo` y la siembra agrega errores de prueba marcados como tales.
+
 15. **Idioma de los nombres** (2026-11-26, corrección `nombres`). El dominio del instituto se nombra en español (entidades y sus propiedades, enums y sus valores, rutas, controllers, carpetas de funcionalidad, mensajes y comentarios) y todo lo técnico en inglés (clases técnicas, métodos, constantes, carpetas técnicas, opciones y sus claves). Los nombres combinados van primero con el dominio (`CursoService`, `CreateCursoRequest`) y los verbos en inglés (`EnrollAsync`). La regla está en `docs/arquitectura.md` §8.1 y las tablas completas de los renombres en [SPEC-nombres](SPEC-nombres.md). No cambian las tablas, el JSON ni las rutas; sí los nombres de los esquemas del OpenAPI y las claves de configuración (ver el README).
 
     **Los documentos históricos conservan los nombres viejos:** las specs, planes y tareas de los módulos ya cerrados y las correcciones COR-01 a COR-03 describen el código como era cuando se escribieron y no se reescriben. Para el nombre actual de algo, ver las tablas de SPEC-nombres.

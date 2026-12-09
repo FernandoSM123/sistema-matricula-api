@@ -34,7 +34,7 @@
 | `errores` | [Aprobada](SPEC-errores.md) | [Aprobado](../tasks/errores/plan.md) | [Aprobadas](../tasks/errores/todo.md) | 6/6 | Completado |
 | `datos-prueba` | [Aprobada](SPEC-datos-prueba.md) | [Aprobado](../tasks/datos-prueba/plan.md) | [Aprobadas](../tasks/datos-prueba/todo.md) | 6/6 | Completado |
 | `sesiones` | [Aprobada](SPEC-sesiones.md) | [Aprobado](../tasks/sesiones/plan.md) | [Aprobadas](../tasks/sesiones/todo.md) | 6/6 | Completado |
-| `cambios-estado` | [Aprobada](SPEC-cambios-estado.md) | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 1/4 | En implementación |
+| `cambios-estado` | [Aprobada](SPEC-cambios-estado.md) | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 2/4 | En implementación |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 

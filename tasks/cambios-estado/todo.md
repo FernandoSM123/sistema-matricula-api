@@ -11,7 +11,7 @@ Cada tarea termina con `dotnet build` sin warnings, `dotnet test tests/Matricula
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Dominio: procesos, aviso y clasificación | Completada | ✅ | ✅ | ➖ | ✅ |
-| T2. Vista previa `GET …/cambios-estado/{proceso}` | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T2. Vista previa `GET …/cambios-estado/{proceso}` | Completada | ✅ | ➖ | ✅ | ✅ |
 | T3. Ejecución `POST …/cambios-estado/{proceso}` | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T4. Cierre del módulo | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
@@ -56,7 +56,7 @@ Ninguna.
   - `apertura` del periodo futuro: los Planificados con horario en `aCambiar`, los sin horario en `excluidos` con su motivo, y aviso.
   - `inicio` del periodo vigente: los Cerrados con matrículas en `aCambiar` y los sin matrículas en `aCancelar`, con aviso.
   - `cierre` del periodo pasado: las tres listas vacías.
-  - `/cambios-estado/APERTURA` funciona igual que `apertura`; `/cambios-estado/otro` y `/cambios-estado/1` responden `400`.
+  - `/cambios-estado/APERTURA` funciona igual que `apertura`; `/cambios-estado/otro` responde `400` y `/cambios-estado/1` responde `404` (la ruta usa `{proceso:alpha}`; ver el historial de la spec).
   - Periodo inexistente: `404`. Token de profesor o estudiante: `403`. Sin token: `401`.
   - Ningún registro nuevo en `GET /auditoria` (la vista previa no escribe).
   - OpenAPI: la ruta, el enum `ProcesoCambioEstado` con sus cuatro valores y los dos esquemas nuevos.

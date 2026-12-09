@@ -1,7 +1,9 @@
 using Matricula.Api.Common;
 using Matricula.Api.Security;
+using Matricula.Application.CambiosEstado;
 using Matricula.Application.Common.Pagination;
 using Matricula.Application.Periodos;
+using Matricula.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,7 +11,8 @@ namespace Matricula.Api.Controllers;
 
 // Las políticas van por acción: un atributo de clase se sumaría al de cada una y dejaría las lecturas solo para
 // administradores.
-public class PeriodosController(PeriodoService periodoService) : ApiControllerBase
+public class PeriodosController(PeriodoService periodoService, CambioEstadoService cambioEstadoService)
+    : ApiControllerBase
 {
     /// <summary>
     /// Registra un periodo (RF-35). Unas fechas incoherentes (RN-16) responden 400 en el campo correspondiente.
@@ -94,4 +97,21 @@ public class PeriodosController(PeriodoService periodoService) : ApiControllerBa
         await periodoService.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
+
+    /// <summary>
+    /// Vista previa de un cambio de estado en lote de los grupos del periodo (RF-61): proceso apertura, cierre, inicio
+    /// o finalizacion. Devuelve los grupos que cambiarían, los que se cancelarían (solo en el inicio, sin matrículas) y
+    /// los excluidos con su motivo, más un aviso si todavía no llegó la fecha del proceso. No cambia nada.
+    /// </summary>
+    // alpha: un número no se enlaza como valor del enum (/cambios-estado/1 no es Cierre); no coincide con la ruta.
+    [HttpGet("{id:int}/cambios-estado/{proceso:alpha}")]
+    [Authorize(Policy = Policies.Administrador)]
+    [ProducesResponseType<CambioEstadoPreviewResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CambioEstadoPreviewResponse>> PreviewCambioEstado(
+        int id, ProcesoCambioEstado proceso, CancellationToken cancellationToken) =>
+        Ok(await cambioEstadoService.PreviewAsync(id, proceso, cancellationToken));
 }

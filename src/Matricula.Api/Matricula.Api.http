@@ -879,3 +879,19 @@ GET {{host}}/api/v1/errores?traceId=abc&desde=2026-11-14&hasta=2026-11-13
 Authorization: Bearer {{token}}
 
 ###
+
+# --- Módulo cambios-estado ---
+
+# Vista previa de un cambio de estado en lote (RF-61), solo administrador: proceso apertura (Planificado → Abierto),
+# cierre (Abierto → Cerrado), inicio (Cerrado → EnCurso; sin matrículas → Cancelado) o finalizacion (EnCurso →
+# Finalizado). Devuelve aCambiar, aCancelar, excluidos (con motivo) y un aviso si todavía no llegó la fecha. No cambia
+# nada. Proceso desconocido → 400; un número (/cambios-estado/1) → 404; periodo inexistente → 404.
+GET {{host}}/api/v1/periodos/1/cambios-estado/apertura
+Authorization: Bearer {{token}}
+
+###
+
+GET {{host}}/api/v1/periodos/2/cambios-estado/inicio
+Authorization: Bearer {{token}}
+
+###

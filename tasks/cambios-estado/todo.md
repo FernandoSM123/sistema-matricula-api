@@ -10,7 +10,7 @@ Cada tarea termina con `dotnet build` sin warnings, `dotnet test tests/Matricula
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Dominio: procesos, aviso y clasificación | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T1. Dominio: procesos, aviso y clasificación | Completada | ✅ | ✅ | ➖ | ✅ |
 | T2. Vista previa `GET …/cambios-estado/{proceso}` | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T3. Ejecución `POST …/cambios-estado/{proceso}` | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T4. Cierre del módulo | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |

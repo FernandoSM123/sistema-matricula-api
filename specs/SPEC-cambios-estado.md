@@ -4,7 +4,7 @@ Módulo `cambios-estado` del [mapa de módulos](mapa-modulos.md): cambios de est
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 0/4 tareas |
+| **Aprobada** | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 1/4 tareas |
 
 **Historial:**
 - 2026-12-09: v1 en revisión. El usuario preguntó si los grupos pasan solos a En curso y Finalizado. Hoy no: los cambios de estado son manuales, uno por grupo (supuesto 5 de `SPEC-grupos`). Antes de redactar, el usuario decidió:
@@ -17,6 +17,7 @@ Módulo `cambios-estado` del [mapa de módulos](mapa-modulos.md): cambios de est
   - Rutas `GET` y `POST /api/v1/periodos/{id}/cambios-estado/{proceso}`, con `{proceso}` = `apertura`, `cierre`, `inicio` o `finalizacion`, y el id de módulo `cambios-estado`.
 - 2026-12-09: v1 aprobada por el usuario, con sus cinco supuestos. Plan y lista de 4 tareas en revisión.
 - 2026-12-09: plan y tareas aprobados. Las tareas empiezan después de implementar COR-07, en la misma rama.
+- 2026-12-09: T1 completada: `ProcesoCambioEstado`, `CambioEstadoDecision` y `CambioEstadoRules`, con 34 casos en `CambioEstadoRulesTests`. Sin cambios de alcance. `Motivo` lanza `ArgumentOutOfRangeException` para `Change` y `Cancel`, que no tienen motivo.
 
 ## Objetivo
 

@@ -15,8 +15,9 @@
 | `errores` | Registro automático de los errores inesperados (`registro_error`): los `500` del manejador global y los envíos de correo fallidos, en un guardado aparte que nunca afecta la respuesta; sin datos secretos ni contenido de las peticiones; depuración automática a los 90 días (configurable); consulta paginada y detalle solo para el administrador (`GET /api/v1/errores`, `GET /api/v1/errores/{id}`) | RF-58, RF-59 | RN-47…RN-49 | acceso, auditoria (comparte el identificador de operación) |
 | `datos-prueba` | Herramienta de desarrollo: al arrancar en `Development` con `DatosPrueba:Habilitado`, siembra en una BD vacía cursos, aulas, 3 periodos (pasado, vigente, futuro), profesores, estudiantes con sus cuentas, grupos con horarios y matrículas, con Bogus, cantidades configurables y una semilla opcional; respeta las reglas del dominio y pasa por la auditoría | — | Respeta RN-03…RN-16, RN-26, RN-42 | acceso, estudiantes, profesores, catalogos, grupos, matriculas |
 | `sesiones` | Renovación de la sesión con refresh token: access token de 15 minutos y sesión de 8 horas desde el ingreso, rotación del refresh token con detección de reuso (tabla `refresh_token`, solo hashes, sin auditoría), fin de las sesiones por el `SecurityStamp` (logout, cambio de contraseña, desactivación), borrado de las sesiones al eliminar a la persona y limpieza de las vencidas al iniciar sesión (`POST /api/v1/auth/refresh`) | RF-60 | RN-50…RN-52 (nuevas), RN-24, RN-29, RN-35, RN-46 | acceso, estudiantes, profesores (y la corrección `nombres`) |
+| `cambios-estado` | Cambios de estado de los grupos de un periodo en lote, ejecutados a mano por el administrador: un proceso por transición (apertura, cierre, inicio, finalización), con vista previa de los grupos que cambian, se cancelan (sin matrículas al iniciar) o se excluyen, y aviso si todavía no llegó la fecha del periodo; sin cambios automáticos (`GET` y `POST /api/v1/periodos/{id}/cambios-estado/{proceso}`) | RF-61 (nuevo) | RF-47, RN-12, RN-42 | grupos, matriculas |
 
-**Orden de construcción:** `fundacion` → `acceso` → (`estudiantes`, `profesores`, `catalogos` en cualquier orden) → `grupos` → `matriculas` → `auditoria` → `errores` → `datos-prueba` → corrección [`nombres`](SPEC-nombres.md) → `sesiones`
+**Orden de construcción:** `fundacion` → `acceso` → (`estudiantes`, `profesores`, `catalogos` en cualquier orden) → `grupos` → `matriculas` → `auditoria` → `errores` → `datos-prueba` → corrección [`nombres`](SPEC-nombres.md) → `sesiones` → `cambios-estado`
 
 ## Estado de los módulos
 
@@ -33,6 +34,7 @@
 | `errores` | [Aprobada](SPEC-errores.md) | [Aprobado](../tasks/errores/plan.md) | [Aprobadas](../tasks/errores/todo.md) | 6/6 | Completado |
 | `datos-prueba` | [Aprobada](SPEC-datos-prueba.md) | [Aprobado](../tasks/datos-prueba/plan.md) | [Aprobadas](../tasks/datos-prueba/todo.md) | 6/6 | Completado |
 | `sesiones` | [Aprobada](SPEC-sesiones.md) | [Aprobado](../tasks/sesiones/plan.md) | [Aprobadas](../tasks/sesiones/todo.md) | 6/6 | Completado |
+| `cambios-estado` | [Aprobada](SPEC-cambios-estado.md) | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 0/4 | Planificación |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 

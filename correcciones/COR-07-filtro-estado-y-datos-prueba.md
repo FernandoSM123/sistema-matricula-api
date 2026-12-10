@@ -49,7 +49,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 - `src/Matricula.Api/Matricula.Api.http` (líneas 163-164, 229-230, 338-340, 409-411 y 464-466).
 - `docs/requerimientos.md`, RN-41: "con un filtro para incluir los inactivos" → "con un filtro por estado: activos, inactivos o todos".
 - `docs/arquitectura.md`: §3 (`incluirInactivos=false` → `estado=Activos`) y el ejemplo de §8.1.
-- Historial de `SPEC-acceso`, `SPEC-estudiantes`, `SPEC-profesores` y `SPEC-catalogos`, y la decisión 14 del mapa.
+- Historial de `SPEC-02-acceso`, `SPEC-03-estudiantes`, `SPEC-04-profesores` y `SPEC-05-catalogos`, y la decisión 14 del mapa.
 
 **Estado:** Completado.
 
@@ -59,7 +59,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 
 **Problema.** Los periodos de prueba se llaman `<año>-T<trimestre>` (`2026-T3`). El instituto los nombra por ciclo: `2026 - II ciclo`.
 
-**Verificación en el código.** `TestDates.PeriodoNombre(inicioClases)` en `src/Matricula.Infrastructure/Seed/TestData/TestDates.cs`, probado en `tests/Matricula.UnitTests/Seed/TestDatesTests.cs` (línea 71). El formato está en el punto 5 de `SPEC-datos-prueba` (línea 98).
+**Verificación en el código.** `TestDates.PeriodoNombre(inicioClases)` en `src/Matricula.Infrastructure/Seed/TestData/TestDates.cs`, probado en `tests/Matricula.UnitTests/Seed/TestDatesTests.cs` (línea 71). El formato está en el punto 5 de `SPEC-10-datos-prueba` (línea 98).
 
 **Decisión (aprobada por el usuario, 2026-12-09):**
 - Formato **`<año> - <número romano> ciclo`**, por ejemplo `2026 - II ciclo`, con un máximo de tres ciclos por año.
@@ -68,7 +68,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 - **Sigue siendo único (RN-13):** los inicios de clases de los tres periodos de prueba están a −180, +15 y +150 días de hoy, separados por 135 días o más, y un cuatrimestre dura como mucho 123 días: dos inicios nunca caen en el mismo ciclo.
 - Largo máximo: 15 caracteres, dentro de los 50 de la columna.
 
-**Documentos afectados:** `TestDates.cs`, `TestDatesTests.cs` (el `[Theory]` del nombre, con casos en los límites de cada cuatrimestre), `specs/SPEC-datos-prueba.md` (punto 5 e historial) y el README si muestra un nombre de ejemplo.
+**Documentos afectados:** `TestDates.cs`, `TestDatesTests.cs` (el `[Theory]` del nombre, con casos en los límites de cada cuatrimestre), `specs/SPEC-10-datos-prueba.md` (punto 5 e historial) y el README si muestra un nombre de ejemplo.
 
 **Estado:** Completado. El nombre se guarda en mayúsculas (`2026 - II CICLO`) por la normalización de `Periodo`; el usuario lo aceptó (2026-12-09).
 
@@ -76,7 +76,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
 
 ## C-03: errores de prueba en la siembra
 
-**Problema.** `registro_error` solo se llena con errores reales, así que en desarrollo está vacío y el listado de errores del frontend (RF-59) no se puede probar. `SPEC-datos-prueba` lo deja fuera del alcance a propósito (línea 172: "Sembrar `registro_error`: solo se llena con errores reales").
+**Problema.** `registro_error` solo se llena con errores reales, así que en desarrollo está vacío y el listado de errores del frontend (RF-59) no se puede probar. `SPEC-10-datos-prueba` lo deja fuera del alcance a propósito (línea 172: "Sembrar `registro_error`: solo se llena con errores reales").
 
 **Verificación en el código:**
 - `TestDataSeedService` recibe el `AppDbContext` concreto, así que puede agregar `RegistroError` con `Set<RegistroError>()`. `IAppDbContext` solo los expone para leer (RN-49), y eso no cambia.
@@ -96,12 +96,12 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
   - `traceId` de 32 caracteres hexadecimales, generado con el `Faker` para que la semilla los reproduzca. No coinciden con ninguna operación de la auditoría.
 - **Fechas:** repartidas en los últimos 85 días, dentro de la retención. Además, **3 con más de 90 días**, que la depuración borra al arrancar: así se verifica RN-49 en desarrollo.
 - **Se siembran con el resto de los datos de prueba**, en la misma transacción y solo sobre una BD sin datos de negocio. `registro_error` no cuenta como dato de negocio en la guarda: un error real ocurrido antes no impide sembrar.
-- **Excepción acotada:** es la única forma de crear un `RegistroError` fuera de `IErrorRecorder`. Rige solo en `Development` con `TestData:Enabled`, como el resto de la siembra, y se registra como decisión en `SPEC-datos-prueba`.
+- **Excepción acotada:** es la única forma de crear un `RegistroError` fuera de `IErrorRecorder`. Rige solo en `Development` con `TestData:Enabled`, como el resto de la siembra, y se registra como decisión en `SPEC-10-datos-prueba`.
 
 **Documentos afectados:**
 - Código: `TestDataOptions` (`Errores`, con su validación), un generador nuevo en `Seed/TestData/` (por ejemplo, `RegistroErrorSeeder`), `TestDataSeedService` y el log de resumen de la siembra.
 - `appsettings.Development.json` (la cantidad, sin secretos).
-- `specs/SPEC-datos-prueba.md` (punto 9 del alcance, la línea de "fuera del alcance" e historial), README, `AGENTS.md` (la regla de `IErrorRecorder` menciona esta excepción) y la decisión 14 del mapa.
+- `specs/SPEC-10-datos-prueba.md` (punto 9 del alcance, la línea de "fuera del alcance" e historial), README, `AGENTS.md` (la regla de `IErrorRecorder` menciona esta excepción) y la decisión 14 del mapa.
 
 **Estado:** Completado.
 
@@ -136,12 +136,12 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
   - `EstadoFilter` y `EstadoFilterExtensions` en `Application/Common/Pagination/`: `WhereEstado(estado, activo)` arma el filtro de inactivos negando la misma expresión del activo, y `ValidEstado()` es la regla de FluentValidation compartida.
   - Los cinco requests cambian `IncluirInactivos` por `Estado` y los cinco servicios usan `WhereEstado`. Un validador nuevo por request (`List…RequestValidator`); el de cursos valida también `Nivel`.
   - Comentarios XML de los cinco endpoints, `Matricula.Api.http`, RN-41 en los requerimientos, §3 y §8.1 de la arquitectura, el historial de las cuatro specs y la decisión 14 del mapa.
-- **C-02:** `TestDates.PeriodoNombre` y su `[Theory]`, con los límites de los tres cuatrimestres. La prueba existente que recorre los 366 días de 2028 confirma que los tres nombres siempre son distintos. `SPEC-datos-prueba` (punto 5 e historial).
+- **C-02:** `TestDates.PeriodoNombre` y su `[Theory]`, con los límites de los tres cuatrimestres. La prueba existente que recorre los 366 días de 2028 confirma que los tres nombres siempre son distintos. `SPEC-10-datos-prueba` (punto 5 e historial).
 - **C-03:**
   - `RegistroErrorSeeder` (sin BD) y `SeedAccount` en `Seed/TestData/`. `TestDataSeedService` lo llama en un cuarto guardado con las cuentas de profesores y estudiantes, y escribe un resumen en el log.
   - `TestDataOptions.Errores` (40, de 0 a 500), en `appsettings.json` y en el README.
   - Pruebas unitarias: `RegistroErrorSeederTests` (marca de prueba, fechas, rutas sin query string, usuarios, `traceId`, stack trace y reproducibilidad con la semilla) y los casos de `Errores` en `TestDataOptionsTests`.
-  - `SPEC-datos-prueba` (punto 9 e historial), README y `AGENTS.md`.
+  - `SPEC-10-datos-prueba` (punto 9 e historial), README y `AGENTS.md`.
 
 ## Resultado de la verificación
 
@@ -153,7 +153,7 @@ Ninguno de los cinco tiene validador de listado (solo los tienen auditoría y er
   - Cursos y aulas no tienen inactivos en la siembra: se desactivó el curso 3 (7 + 1 = 8) y se reactivó, y se creó, desactivó y eliminó el aula `TMP-COR07` (5 + 1 = 6), porque ninguna aula sembrada se puede desactivar (RN-37).
   - `?estado=7`, `?estado=foo` y `?nivel=7` responden `400`. Observación: `?estado=7` lo rechaza ya el model binding ("El valor enviado no tiene el formato esperado"), antes del validador; un número válido (`?estado=1`) se acepta como `Inactivos`.
   - OpenAPI: el parámetro `Estado` (en mayúscula, como `Search` y los demás del query) con el esquema `EstadoFilter` = `Activos`, `Inactivos`, `Todos`; ningún `incluirInactivos`.
-- **C-02:** ✅ con una observación. Los tres periodos tienen nombres distintos, pero se guardan **en mayúsculas**: `2026 - II CICLO`, `2026 - III CICLO` y `2027 - II CICLO`. `Periodo.NormalizeNombre` pasa el nombre a mayúsculas (supuesto 1 de `SPEC-catalogos`, para la unicidad), igual que con los periodos que crea el administrador. El usuario lo aceptó (opción a, 2026-12-09): no se cambia la normalización.
+- **C-02:** ✅ con una observación. Los tres periodos tienen nombres distintos, pero se guardan **en mayúsculas**: `2026 - II CICLO`, `2026 - III CICLO` y `2027 - II CICLO`. `Periodo.NormalizeNombre` pasa el nombre a mayúsculas (supuesto 1 de `SPEC-05-catalogos`, para la unicidad), igual que con los periodos que crea el administrador. El usuario lo aceptó (opción a, 2026-12-09): no se cambia la normalización.
 - **C-03:** ✅
   - Log al arrancar: "Errores de prueba: 43, 3 de ellos vencidos para la depuración (RN-49)" y luego "Depuración de errores: 3 registros anteriores a 09/10/2026 … eliminados".
   - `GET /errores`: 40 registros, todos con `[DATO DE PRUEBA]` en la descripción; 26 de petición y 14 de correo; del 18/09 al 09/12.

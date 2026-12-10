@@ -6,7 +6,7 @@
 
 ## Contexto
 
-En la ventana "Matricular en un grupo" (`V-32`) del frontend, el administrador elige el grupo donde matricula a un estudiante. RFF-31 pide para eso "un buscador por NRC o curso", filtrado por periodo. El endpoint que usa es `GET /grupos`, cuyo `search` solo busca en el NRC (`SPEC-grupos`, alcance §2). Con la API actual, el administrador solo encuentra el grupo si ya conoce su NRC.
+En la ventana "Matricular en un grupo" (`V-32`) del frontend, el administrador elige el grupo donde matricula a un estudiante. RFF-31 pide para eso "un buscador por NRC o curso", filtrado por periodo. El endpoint que usa es `GET /grupos`, cuyo `search` solo busca en el NRC (`SPEC-06-grupos`, alcance §2). Con la API actual, el administrador solo encuentra el grupo si ya conoce su NRC.
 
 La oferta académica (`GET /oferta-academica`) ya busca "en el nombre o código del curso y en el NRC" (`ListOfertaRequest`, `OfertaAcademicaService`).
 
@@ -40,7 +40,7 @@ La oferta académica (`GET /oferta-academica`) ya busca "en el nombre o código 
 - **Tildes:** la comparación distingue tildes, como la oferta y los demás buscadores (`lower()` no las quita): `search=inglés` encuentra "Inglés conversacional", `search=ingles` no. Ignorarlas (`unaccent` o una collation) cambiaría el esquema y todos los buscadores; queda fuera de esta corrección.
 - **Compatibilidad:** el parámetro y el contrato del OpenAPI no cambian; solo cambian las descripciones de los cuatro endpoints, que dicen qué busca `search`. Una búsqueda por NRC devuelve los mismos grupos que antes, más los de un curso cuyo código o nombre contenga el término (por ejemplo, `search=10` también encuentra el curso `ING-101`).
 
-**Documentos afectados:** `GrupoService.cs`, los comentarios XML de `ListGruposRequest`, `ListGruposCursoRequest` y `ListGruposProfesorRequest`, los comentarios XML de los endpoints en `GruposController`, `CursosController`, `ProfesoresController` y `MeController`, `specs/SPEC-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
+**Documentos afectados:** `GrupoService.cs`, los comentarios XML de `ListGruposRequest`, `ListGruposCursoRequest` y `ListGruposProfesorRequest`, los comentarios XML de los endpoints en `GruposController`, `CursosController`, `ProfesoresController` y `MeController`, `specs/SPEC-06-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
 
 **Estado:** Completado.
 
@@ -68,7 +68,7 @@ El filtro es una consulta de EF sobre la BD, y las pruebas de servicio o de inte
 - `GrupoService.QueryPageAsync`: el término, en minúsculas, se compara con `Nrc`, `Curso.Codigo` y `Curso.Nombre`, como en `OfertaAcademicaService.ListAsync`.
 - `ListGruposRequest`, `ListGruposCursoRequest` y `ListGruposProfesorRequest`: los comentarios XML dicen qué busca `Search`.
 - `GruposController`, `CursosController`, `ProfesoresController` y `MeController`: los comentarios XML de los listados de grupos (la descripción en Scalar y el OpenAPI).
-- Documentación: `specs/SPEC-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
+- Documentación: `specs/SPEC-06-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
 
 ## Resultado de la verificación
 

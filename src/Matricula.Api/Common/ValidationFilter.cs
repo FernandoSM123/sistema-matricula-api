@@ -42,7 +42,14 @@ public class ValidationFilter(IServiceProvider serviceProvider, ProblemDetailsFa
             // La fábrica aplica los valores por defecto de ProblemDetails, entre ellos el traceId.
             var problem = problemDetailsFactory.CreateValidationProblemDetails(
                 context.HttpContext, errores, StatusCodes.Status400BadRequest, "Los datos enviados no son válidos");
-            context.Result = new BadRequestObjectResult(problem);
+            // JsonResult y no BadRequestObjectResult: [Produces("application/json")] de ApiControllerBase reescribe
+            // el tipo de las ObjectResult, y el 400 debe salir como application/problem+json, igual que el resto de
+            // los errores (RFC 9457, COR-09).
+            context.Result = new JsonResult(problem)
+            {
+                StatusCode = StatusCodes.Status400BadRequest,
+                ContentType = "application/problem+json"
+            };
             return;
         }
 

@@ -92,6 +92,7 @@ Para que un estudiante se pueda matricular en un grupo, se deben cumplir dos con
 | Ver los cursos matriculados de un estudiante | — | ✔ | — | Solo los suyos |
 | Ver los grupos asignados a un profesor | — | ✔ | Solo los suyos | — |
 | Consultar la auditoría de cambios | — | ✔ | — | — |
+| Consultar el registro de errores (RF-59) | — | ✔ | — | — |
 
 ---
 

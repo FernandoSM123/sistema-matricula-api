@@ -204,7 +204,7 @@ En Scalar, pega el `accessToken` en la autenticación Bearer. `src/Matricula.Api
 
 ### Datos de prueba (solo desarrollo)
 
-Para no crear datos a mano, la API puede sembrar al arrancar cursos, aulas, tres periodos (pasado, vigente y futuro), profesores, estudiantes, grupos con horarios y matrículas. Los datos se generan con [Bogus](https://github.com/bchavez/Bogus) y cumplen las reglas del sistema: sin traslapes, con cupos consistentes y con grupos y matrículas en todos sus estados. El detalle está en `specs/SPEC-datos-prueba.md`.
+Para no crear datos a mano, la API puede sembrar al arrancar cursos, aulas, tres periodos (pasado, vigente y futuro), profesores, estudiantes, grupos con horarios y matrículas. Los datos se generan con [Bogus](https://github.com/bchavez/Bogus) y cumplen las reglas del sistema: sin traslapes, con cupos consistentes y con grupos y matrículas en todos sus estados. El detalle está en `specs/SPEC-10-datos-prueba.md`.
 
 **Activarlo** en user-secrets. La contraseña de las cuentas de prueba debe cumplir la política (8 caracteres, una mayúscula y un número):
 
@@ -279,12 +279,23 @@ dotnet ef database update --project src/Matricula.Infrastructure --startup-proje
 ## Pruebas
 
 ```bash
-dotnet test tests/Matricula.UnitTests
+dotnet test tests/Matricula.UnitTests          # unitarias: reglas puras del dominio, sin BD ni configuración
+dotnet test tests/Matricula.IntegrationTests   # integración: los 79 endpoints por HTTP, sobre PostgreSQL local (~3 min)
 ```
 
-Por ahora solo hay pruebas unitarias de las reglas del dominio, que no usan base de datos ni necesitan configuración. Los endpoints se prueban manualmente con Scalar (http://localhost:5022/scalar) o con `src/Matricula.Api/Matricula.Api.http`, y los correos se revisan en smtp4dev (http://localhost:5080).
+**Preparar las pruebas de integración** (una vez por equipo):
 
-Las pruebas de integración están diferidas. Cuando se retomen, usarán una BD aparte, `matricula_tests`, en el mismo PostgreSQL local, recreada con las migraciones en cada ejecución, y nunca la BD de desarrollo.
+1. Tener PostgreSQL corriendo con un usuario que pueda crear bases de datos (`postgres` puede). No se usa Docker.
+2. Si la contraseña de `postgres` no es `postgres`, darle la cadena de conexión en los user-secrets de la API:
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:MatriculaTests" "Host=localhost;Port=5432;Database=matricula_tests;Username=postgres;Password=TU_CONTRASEÑA" --project src/Matricula.Api
+   ```
+   o en la variable de entorno `ConnectionStrings__MatriculaTests`, que tiene prioridad.
+3. No hace falta crear `matricula_tests`: cada corrida la borra y la vuelve a crear con las migraciones, y la vacía antes de cada prueba. El nombre de la BD debe terminar en `_tests`; si no, la corrida se detiene sin tocar nada, así que nunca borra la BD de desarrollo `matricula`.
+
+Cómo filtrar por regla, endpoint o tipo de caso, cómo está organizada la suite y la lista de verificación para agregar una prueba: [`tests/Matricula.IntegrationTests/README.md`](tests/Matricula.IntegrationTests/README.md). Qué casos cubre cada endpoint: [`tasks/14-pruebas-integracion/cobertura.md`](tasks/14-pruebas-integracion/cobertura.md).
+
+Las dos suites deben quedar en verde antes de cerrar una tarea. Para revisar a mano siguen disponibles Scalar (http://localhost:5022/scalar), `src/Matricula.Api/Matricula.Api.http` y smtp4dev (http://localhost:5080).
 
 ## Docker (opcional)
 

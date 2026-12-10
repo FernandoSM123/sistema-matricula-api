@@ -132,20 +132,20 @@ Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso,
 
 | # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 7 | `POST /usuarios/{id}/reenviar-temporal` | `200` con `correoEnviado` | ➖ | Cuenta inexistente | `409 RN-29` cuenta inactiva | ➖ | Correo con temporal de 72 h; la anterior deja de funcionar (RN-27); con el correo fallando, `correoEnviado = false` y un `registro_error` | `ResendTemporaryPasswordTests` | ⬜ |
-| 8 | `POST /usuarios/{id}/desactivar` | `204`; repetir responde igual | ➖ | Cuenta inexistente | `409 RN-30` último administrador; `409 RN-37` profesor con grupos activos; `409 RN-36` estudiante con matrículas en el periodo vigente | ➖ | La persona queda inactiva (RN-38); sus tokens dan `401` y no renueva | `DeactivateUsuarioTests` | ⬜ |
-| 9 | `POST /usuarios/{id}/reactivar` | `204`; repetir responde igual | ➖ | Cuenta inexistente | ➖ | ➖ | La persona queda activa y puede ingresar | `ReactivateUsuarioTests` | ⬜ |
-| 10 | `POST /administradores` | `201` con `Location`; sin la temporal en la respuesta | `CreateAdministradorRequest` | ➖ | `409 RN-13` cédula o correo repetidos; `409 RN-39` cédula de un administrador inactivo | ➖ | Correo con la temporal (RN-22, RN-23); con el correo fallando, cuenta creada, `correoEnviado = false` y `registro_error` (RN-48); auditoría de la creación | `CreateAdministradorTests` | ⬜ |
-| 11 | `GET /administradores` | Página con sus datos | `ListAdministradoresRequest` | ➖ | ➖ | Paginación, `search` (nombre, apellidos, cédula, correo), `estado` | ➖ | `ListAdministradoresTests` | ⬜ |
-| 12 | `PUT /administradores/{id}` | `200`, incluido el propio | `UpdateAdministradorRequest` | Inexistente | `409 RN-13` cédula o correo de otro | ➖ | El correo nuevo sirve para ingresar (RN-31) | `UpdateAdministradorTests` | ⬜ |
-| 13 | `GET /administradores/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetAdministradorTests` | ⬜ |
+| 7 | `POST /usuarios/{id}/reenviar-temporal` | `200` con `correoEnviado` | ➖ | Cuenta inexistente | `409 RN-29` cuenta inactiva | ➖ | Correo con temporal de 72 h; la anterior deja de funcionar (RN-27); con el correo fallando, `correoEnviado = false` y un `registro_error` | `ResendTemporaryPasswordTests` | ✅ |
+| 8 | `POST /usuarios/{id}/desactivar` | `204`; repetir responde igual | ➖ | Cuenta inexistente | `409 RN-30` último administrador; `409 RN-37` profesor con grupos activos; `409 RN-36` estudiante con matrículas en el periodo vigente | ➖ | La persona queda inactiva (RN-38); sus tokens dan `401` y no renueva | `DeactivateUsuarioTests` | ✅ |
+| 9 | `POST /usuarios/{id}/reactivar` | `204`; repetir responde igual | ➖ | Cuenta inexistente | ➖ | ➖ | La persona queda activa y puede ingresar | `ReactivateUsuarioTests` | ✅ |
+| 10 | `POST /administradores` | `201` con `Location`; sin la temporal en la respuesta | `CreateAdministradorRequest` | ➖ | `409 RN-13` cédula o correo repetidos; `409 RN-39` cédula de un administrador inactivo | ➖ | Correo con la temporal (RN-22, RN-23); con el correo fallando, cuenta creada, `correoEnviado = false` y `registro_error` (RN-48); auditoría de la creación | `CreateAdministradorTests` | ✅ |
+| 11 | `GET /administradores` | Página con sus datos | `ListAdministradoresRequest` | ➖ | ➖ | Paginación, `search` (nombre, apellidos, cédula, correo), `estado` | ➖ | `ListAdministradoresTests` | ✅ |
+| 12 | `PUT /administradores/{id}` | `200`, incluido el propio | `UpdateAdministradorRequest` | Inexistente | `409 RN-13` cédula o correo de otro | ➖ | El correo nuevo sirve para ingresar (RN-31) | `UpdateAdministradorTests` | ✅ |
+| 13 | `GET /administradores/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetAdministradorTests` | ✅ |
 
-### Perfil propio — `Me/`
+### Perfil propio — `Perfil/`
 
 | # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 14 | `GET /me` | Perfil de cada rol, con `personaId` (COR-01) | ➖ | ➖ | ➖ | ➖ | ➖ | `GetProfileTests` | ⬜ |
-| 15 | `PUT /me/datos-contacto` | Teléfono y dirección actualizados | `UpdateContactoRequest` | ➖ | ➖ | ➖ | No cambia el correo ni los demás datos | `UpdateContactoTests` | ⬜ |
+| 14 | `GET /me` | Perfil de cada rol, con `personaId` (COR-01) | ➖ | ➖ | ➖ | ➖ | ➖ | `GetProfileTests` | ✅ |
+| 15 | `PUT /me/datos-contacto` | Teléfono y dirección actualizados | `UpdateContactoRequest` | ➖ | ➖ | ➖ | No cambia el correo ni los demás datos | `UpdateContactoTests` | ✅ |
 | 16 | `GET /me/matriculas` | Sus matrículas, nunca las de otro | ➖ | ➖ | ➖ | Paginación, `estado=Activa` frente al historial, `periodoId`, `search` | ➖ | `ListMyMatriculasTests` | ⬜ |
 | 17 | `POST /me/matriculas` | `201` con `Location` a `/matriculas/{id}` | `EnrollMeRequest` | Grupo inexistente | `409` RN-02, RN-03, RN-04 (con el reloj), RN-05, RN-06, RN-11 | ➖ | `CuposOcupados` +1; auditoría | `EnrollMeTests` | ⬜ |
 | 18 | `GET /me/grupos` | Sus grupos en todos los estados | ➖ | ➖ | ➖ | Paginación, `periodoId`, `search` (NRC, curso) | ➖ | `ListMyGruposTests` | ⬜ |
@@ -283,3 +283,8 @@ Cambios a esta matriz durante la implementación, con su motivo.
   - El rate limiting no tiene código de regla en los requerimientos (viene de la arquitectura): `RateLimitTests` lleva `Case=SideEffect` y no lleva `Rule`.
   - Fila 2: el fin de la sesión se compara al microsegundo. El login devuelve la fecha calculada en memoria (100 ns) y el refresh la que leyó de PostgreSQL (µs); la diferencia es menor a 1 µs y no extiende la sesión. Antes del ajuste, la prueba fallaba de forma intermitente.
   - Extras en la fila 2: dos renovaciones simultáneas con el mismo refresh token (una `200`, otra `401`, por `xmin`). En la fila 4: el `403` sin cambio pendiente, que además no toca la contraseña.
+- T6 (2026-12-09):
+  - La carpeta del perfil propio es `Perfil/` y no `Me/`: el analizador rechaza el namespace `Me` (CA1716, palabra reservada de VB). Se actualizaron el título de esa sección, el `todo.md` y la estructura de la spec.
+  - Fila 8: además de los rechazos, se prueban los casos permitidos de cada regla: otro administrador activo (RN-30), un profesor con grupos solo finalizados o cancelados (RN-37) y un estudiante con matrículas solo en periodos terminados (RN-36).
+  - Filas 7 y 10: con el correo fallando, el `registro_error` tiene origen `Correo` y no guarda el cuerpo del correo (RN-47).
+  - Fila 11: el listado también rechaza con `400` un `estado` desconocido, tanto por nombre como por número.

@@ -29,11 +29,12 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
     /// <summary>Hoy en la zona del instituto (<c>ILocalClock</c>), según el reloj de la API.</summary>
     public DateOnly Today => factory.Services.GetRequiredService<ILocalClock>().Today();
 
-    public async Task<Administrador> CreateAdministradorAsync(bool activo = true, string? correo = null)
+    public async Task<Administrador> CreateAdministradorAsync(
+        bool activo = true, string? correo = null, string? nombre = null, string apellidos = "Prueba", string? cedula = null)
     {
         var n = Next();
         var usuario = await NewUsuarioAsync(correo ?? $"admin{n}@pruebas.local", Rol.Administrador, activo);
-        var administrador = new Administrador(usuario, $"A{n}", $"Admin{n}", "Prueba", "88880000");
+        var administrador = new Administrador(usuario, cedula ?? $"A{n}", nombre ?? $"Admin{n}", apellidos, "88880000");
         await SaveAsync(db => db.Administradores.Add(administrador));
         return administrador;
     }

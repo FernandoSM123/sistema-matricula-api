@@ -4,7 +4,7 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 5/13 tareas |
+| **Aprobada** | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 6/13 tareas |
 
 **Historial:**
 - 2026-12-09: v1 en revisión. El usuario preguntó si las pruebas de integración servirían para automatizar la prueba de los endpoints y si requerían Docker. Antes de redactar decidió:
@@ -21,6 +21,7 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 - 2026-12-09: T3 completada: helpers, contrato de errores y README, con 31 pruebas en verde. Las pruebas encontraron que los `400` de validación salían como `application/json`; el usuario aprobó corregirlo como [COR-09](../correcciones/COR-09-content-type-validacion.md). Es la única excepción a "sin cambios en `src/`" (criterio 9): cambia el encabezado de la respuesta, no el cuerpo ni las reglas.
 - 2026-12-09: T4 completada: matriz de acceso de los 79 endpoints (372 casos) y una prueba que la compara con los endpoints registrados. La API la cumple fila por fila. Traits: un `[Theory]` por tipo de caso (Ajustes de la matriz).
 - 2026-12-09: T5 completada: login, refresh, olvido, cambio obligatorio, cambio de contraseña, logout y rate limiting (57 pruebas). Sin bugs; notas en Ajustes de la matriz.
+- 2026-12-09: T6 completada: cuentas, administradores y perfil propio (69 pruebas). Sin bugs. La carpeta de pruebas del perfil es `Perfil/` en lugar de `Me/` (CA1716).
 - 2026-12-09: el usuario aprobó quitar `orden=nombre` de la arquitectura (C-03 de COR-08), porque nunca se implementó.
 
 ## Objetivo
@@ -148,7 +149,7 @@ tests/Matricula.IntegrationTests/
   Permisos/           AccessMatrix.cs, AuthorizationMatrixTests.cs (401, 403 y RN-24 de los 79 endpoints)
   Administradores/    una clase por caso de uso (CreateAdministradorTests.cs, ListAdministradoresTests.cs, ...)
   Usuarios/  Estudiantes/  Profesores/  Cursos/  Periodos/  Aulas/
-  Grupos/  OfertaAcademica/  Matriculas/  Me/  CambiosEstado/  Auditoria/  Errores/
+  Grupos/  OfertaAcademica/  Matriculas/  Perfil/  CambiosEstado/  Auditoria/  Errores/
 tasks/pruebas-integracion/cobertura.md   matriz endpoint × caso, con su estado
 ```
 

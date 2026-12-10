@@ -22,7 +22,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | T3. Helpers, contrato de errores y README | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Matriz de acceso | Completada | ✅ | ✅ | ➖ | ✅ |
 | T5. Auth, sesiones y rate limiting | Completada | ✅ | ✅ | ➖ | ✅ |
-| T6. Cuentas, administradores y perfil | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T6. Cuentas, administradores y perfil | Completada | ✅ | ✅ | ➖ | ✅ |
 | T7. Estudiantes y profesores | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T8. Catálogos: cursos, aulas y periodos | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T9. Grupos y oferta | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
@@ -120,7 +120,11 @@ Ninguna.
 ### T6. Cuentas, administradores y perfil
 - Acceptance: filas 7 a 15 de la sección B.
 - Verify: `--filter "Rule=RN-30"` encuentra la prueba del último administrador; el reenvío con el correo fallando deja `correoEnviado = false` y un `registro_error`.
-- Files: `Usuarios/*Tests.cs` (3), `Administradores/*Tests.cs` (4), `Me/GetProfileTests.cs`, `Me/UpdateContactoTests.cs`, `cobertura.md`.
+- Files: `Usuarios/*Tests.cs` (3), `Administradores/*Tests.cs` (4), `Perfil/GetProfileTests.cs`, `Perfil/UpdateContactoTests.cs`, `cobertura.md`.
+- Resultado (2026-12-09): 69 pruebas nuevas, en verde a la primera; suite completa de 529 en verde dos veces seguidas.
+  - `--filter "Rule=RN-30"` encuentra 2 pruebas (el rechazo y el caso permitido). El reenvío con el correo fallando responde `correoEnviado = false` y deja un `registro_error` de origen `Correo`, sin el cuerpo del correo.
+  - Sin bugs. **Ajustes:** la carpeta `Me/` pasa a `Perfil/` (CA1716). `TestDataBuilder.CreateAdministradorAsync` acepta nombre, apellidos y cédula para el listado.
+  - Tiempo: ~4 min 30 s, con la máquina cargada como en T5. Se vuelve a medir en T12.
 
 ### T7. Estudiantes y profesores
 - Acceptance: filas 22 a 36 de la sección B.
@@ -135,12 +139,12 @@ Ninguna.
 ### T9. Grupos y oferta
 - Acceptance: filas 18, 37, 38 y 63 a 72 de la sección B.
 - Verify: `--filter "Rule=RN-18"` incluye las pruebas de `GetGrupoTests` y `ListGrupoEstudiantesTests`; cancelar un grupo con matrículas retira todas con motivo `CancelacionGrupo` (RN-12).
-- Files: `Grupos/*Tests.cs` (9), `OfertaAcademica/ListOfertaAcademicaTests.cs`, `Profesores/ListProfesorGruposTests.cs`, `Profesores/GetProfesorHorarioTests.cs`, `Me/ListMyGruposTests.cs`, `cobertura.md`.
+- Files: `Grupos/*Tests.cs` (9), `OfertaAcademica/ListOfertaAcademicaTests.cs`, `Profesores/ListProfesorGruposTests.cs`, `Profesores/GetProfesorHorarioTests.cs`, `Perfil/ListMyGruposTests.cs`, `cobertura.md`.
 
 ### T10. Matrículas y concurrencia
 - Acceptance: filas 16, 17, 19 a 21 y 73 a 76 de la sección B, incluida `CupoConcurrencyTests`.
 - Verify (manual de la spec): comentar a propósito la validación de RN-05 en `MatriculasGuards` (sin commit) hace fallar su prueba, y se revierte. Correr `CupoConcurrencyTests` diez veces seguidas sin fallos.
-- Files: `Matriculas/*Tests.cs` (5), `Me/ListMyMatriculasTests.cs`, `Me/EnrollMeTests.cs`, `Me/GetMyHorarioTests.cs`, `Estudiantes/GetEstudianteHorarioTests.cs`, `Estudiantes/ListEstudianteMatriculasTests.cs`, `cobertura.md`.
+- Files: `Matriculas/*Tests.cs` (5), `Perfil/ListMyMatriculasTests.cs`, `Perfil/EnrollMeTests.cs`, `Perfil/GetMyHorarioTests.cs`, `Estudiantes/GetEstudianteHorarioTests.cs`, `Estudiantes/ListEstudianteMatriculasTests.cs`, `cobertura.md`.
 
 ### T11. Cambios de estado, auditoría y errores
 - Acceptance: filas 61, 62 y 77 a 79 de la sección B, y las filas "Captura de la auditoría" y "Registro de errores" de la sección C. Se intenta provocar el `409 CONCURRENCIA` de la fila 62; si no se logra, queda ➖ con la nota 3.

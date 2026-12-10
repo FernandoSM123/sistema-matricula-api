@@ -4,7 +4,7 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 1/13 tareas |
+| **Aprobada** | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 2/13 tareas |
 
 **Historial:**
 - 2026-12-09: v1 en revisión. El usuario preguntó si las pruebas de integración servirían para automatizar la prueba de los endpoints y si requerían Docker. Antes de redactar decidió:
@@ -16,6 +16,8 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 - 2026-12-09: el usuario eligió los traits en inglés (decisión 3).
 - 2026-12-09: v1 aprobada por el usuario, junto con COR-08. Plan, lista de 13 tareas y matriz de cobertura (`tasks/pruebas-integracion/cobertura.md`, 79 endpoints) en revisión. Al armar la matriz se precisó cómo se documenta: cada fila nombra la **clase** de prueba del endpoint y sus métodos se encuentran con el filtro `Endpoint`; los `401`, `403` por rol y `403` de RN-24 de los 79 endpoints van en una sola clase basada en datos (`Permisos/AuthorizationMatrixTests`, sección A de la matriz).
 - 2026-12-09: plan, tareas y matriz aprobados por el usuario. T1 completada: COR-08 implementado y cerrado (C-01 a C-05). Sin cambios de alcance; la decisión 13 del mapa, que también tenía `DatosPrueba:Habilitado`, se sumó a C-05.
+- 2026-12-09: en T2, a pedido del usuario, la cadena de conexión de pruebas también se lee de `ConnectionStrings:MatriculaTests` en los user-secrets de la API (el mismo `secrets.json` del desarrollo), además de la variable de entorno, que tiene prioridad. Sin paquetes nuevos. `secrets.example.json` incluye la clave.
+- 2026-12-09: T2 completada: infraestructura base con 11 pruebas en verde. Supuestos 2 y 3 confirmados. Sin cambios en `src/`.
 - 2026-12-09: el usuario aprobó quitar `orden=nombre` de la arquitectura (C-03 de COR-08), porque nunca se implementó.
 
 ## Objetivo
@@ -31,7 +33,7 @@ Hoy solo las reglas puras del dominio tienen pruebas automáticas (1171 pruebas 
 ### Alcance
 
 1. **BD de pruebas.**
-   - Cadena de conexión desde `ConnectionStrings__MatriculaTests` (variable de entorno, como indica `AGENTS.md`). Si no existe, se usa `Host=localhost;Port=5432;Database=matricula_tests;Username=postgres;Password=postgres`, el mismo usuario por defecto de `appsettings.Development.json`.
+   - Cadena de conexión desde `ConnectionStrings__MatriculaTests` (variable de entorno, como indica `AGENTS.md`) o, si no está, desde `ConnectionStrings:MatriculaTests` en los user-secrets de la API. Si no existe ninguna, se usa `Host=localhost;Port=5432;Database=matricula_tests;Username=postgres;Password=postgres`, el mismo usuario por defecto de `appsettings.Development.json`.
    - **Guarda:** antes de tocar nada, la fixture verifica que el nombre de la BD termine en `_tests`. Si no, falla con un mensaje claro y no borra nada. Así nunca puede apuntar a `matricula`.
    - **Una vez por corrida:** `EnsureDeletedAsync` + `MigrateAsync` con un `AppDbContext` propio, **antes** de levantar la API (el seed del administrador consulta las tablas al arrancar). Nunca `EnsureCreated`.
    - **Antes de cada prueba:** `TRUNCATE` de todas las tablas del esquema `public` salvo `__EFMigrationsHistory`, con `RESTART IDENTITY CASCADE`. La lista de tablas se lee de `pg_tables`, para que una tabla nueva no se olvide.

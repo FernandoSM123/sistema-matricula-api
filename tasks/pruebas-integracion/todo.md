@@ -18,7 +18,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | Tarea | Estado | Código | Pruebas | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Documentación de COR-08 | Completada | ✅ | ➖ | ✅ | ✅ |
-| T2. Infraestructura base | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Infraestructura base | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Helpers, contrato de errores y README | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Matriz de acceso | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T5. Auth, sesiones y rate limiting | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
@@ -73,6 +73,13 @@ Ninguna.
   - Con PostgreSQL detenido, el mensaje dice que no hay conexión.
   - Se anotan aquí los resultados de los supuestos 2 y 3. Si alguno no se cumple, la tarea queda **Bloqueada** y se pregunta.
 - Files: `tests/Matricula.IntegrationTests/Infrastructure/*` (9 archivos), `Fundacion/HealthCheckTests.cs`, `Fundacion/TestDatabaseGuardTests.cs`, `Fundacion/InfrastructureTests.cs`.
+- Resultado (2026-12-09), 11 pruebas en verde en ~3 s (la primera corrida incluye recrear la BD):
+  - **Supuesto 3 confirmado:** `UseSetting` llega a `AddInfrastructure`; la API usa `matricula_tests` (`Api_DbContext_UsesTestDatabase`).
+  - **Supuesto 2 confirmado:** con el reloj adelantado 5 minutos, el token emitido da `401`; sin adelantarlo, `200` (`Token_IssuedWithClockAdvanced_IsRejected`). Las fechas del periodo se prueban con datos, como dice el plan.
+  - Guarda: con la cadena apuntando a `matricula`, la corrida falla en el constructor de `TestDatabase`, antes de abrir cualquier conexión, así que `matricula` no se toca.
+  - PostgreSQL inalcanzable (puerto 5999): "No se pudo conectar a PostgreSQL en localhost:5999…". Contraseña rechazada: mensaje que remite a la configuración.
+  - Dos corridas seguidas en verde.
+  - **Ajustes:** la cadena de conexión también se lee de los user-secrets de la API (pedido del usuario, historial de la spec); `NoCurrentUser` (para el `AppDbContext` que migra), `TestJson` (enums como texto al leer respuestas) y `AssemblyInfo.cs` (sin paralelismo) se sumaron a los archivos previstos; tipo de caso `Infrastructure` (Ajustes de `cobertura.md`).
 
 ### T3. Helpers, contrato de errores y README
 - Acceptance:

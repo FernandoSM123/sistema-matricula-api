@@ -63,7 +63,7 @@ public class UpdateAdministradorTests(MatriculaApiFactory factory) : Integration
     [Theory(DisplayName = "Un dato personal inválido responde 400")]
     [Trait(TestTraits.Endpoint, Endpoint)]
     [Trait(TestTraits.Case, TestCases.Validation)]
-    [MemberData(nameof(CreateAdministradorTests.InvalidDatos), MemberType = typeof(CreateAdministradorTests))]
+    [MemberData(nameof(DatosPersonalesData.Invalid), MemberType = typeof(DatosPersonalesData))]
     public async Task Update_InvalidField_Returns400(string cedula, string nombre, string apellidos, string telefono, string correo, string campo)
     {
         var admin = await Auth.AsAdministradorAsync();

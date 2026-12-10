@@ -39,20 +39,27 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
         return administrador;
     }
 
-    public async Task<Profesor> CreateProfesorAsync(bool activo = true, string? correo = null, string? especialidad = "Programación")
+    public async Task<Profesor> CreateProfesorAsync(
+        bool activo = true,
+        string? correo = null,
+        string? especialidad = "Programación",
+        string? nombre = null,
+        string apellidos = "Prueba",
+        string? cedula = null)
     {
         var n = Next();
         var usuario = await NewUsuarioAsync(correo ?? $"profesor{n}@pruebas.local", Rol.Profesor, activo);
-        var profesor = new Profesor(usuario, $"P{n}", $"Profesor{n}", "Prueba", "88880000", especialidad, null);
+        var profesor = new Profesor(usuario, cedula ?? $"P{n}", nombre ?? $"Profesor{n}", apellidos, "88880000", especialidad, null);
         await SaveAsync(db => db.Profesores.Add(profesor));
         return profesor;
     }
 
-    public async Task<Estudiante> CreateEstudianteAsync(bool activo = true, string? correo = null)
+    public async Task<Estudiante> CreateEstudianteAsync(
+        bool activo = true, string? correo = null, string? nombre = null, string apellidos = "Prueba", string? cedula = null)
     {
         var n = Next();
         var usuario = await NewUsuarioAsync(correo ?? $"estudiante{n}@pruebas.local", Rol.Estudiante, activo);
-        var estudiante = new Estudiante(usuario, $"E{n}", $"Estudiante{n}", "Prueba", "88880000", null, null, Today);
+        var estudiante = new Estudiante(usuario, cedula ?? $"E{n}", nombre ?? $"Estudiante{n}", apellidos, "88880000", null, null, Today);
         await SaveAsync(db => db.Estudiantes.Add(estudiante));
         return estudiante;
     }
@@ -192,6 +199,22 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
         db.Matriculas.Add(matricula);
         await db.SaveChangesAsync();
         return matricula;
+    }
+
+    /// <summary>
+    /// Retira una matrícula hoy, liberando su cupo, como lo hace el retiro real (<c>Matricula.Withdraw</c> y
+    /// <c>Grupo.ReleaseCupo</c>). Sin validar RN-10: prepara el estado previo de una prueba.
+    /// </summary>
+    public async Task WithdrawMatriculaAsync(Matricula.Domain.Entities.Matricula matricula, MotivoRetiro motivo = MotivoRetiro.RetiroVoluntario)
+    {
+        ArgumentNullException.ThrowIfNull(matricula);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var rastreada = await db.Matriculas.SingleAsync(m => m.Id == matricula.Id);
+        rastreada.Withdraw(Today, motivo);
+        (await db.Grupos.SingleAsync(g => g.Id == matricula.GrupoId)).ReleaseCupo();
+        await db.SaveChangesAsync();
     }
 
     private static int Next() => Interlocked.Increment(ref _sequence);

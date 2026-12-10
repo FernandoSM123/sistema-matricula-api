@@ -23,7 +23,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | T4. Matriz de acceso | Completada | ✅ | ✅ | ➖ | ✅ |
 | T5. Auth, sesiones y rate limiting | Completada | ✅ | ✅ | ➖ | ✅ |
 | T6. Cuentas, administradores y perfil | Completada | ✅ | ✅ | ➖ | ✅ |
-| T7. Estudiantes y profesores | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T7. Estudiantes y profesores | Completada | ✅ | ✅ | ➖ | ✅ |
 | T8. Catálogos: cursos, aulas y periodos | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T9. Grupos y oferta | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T10. Matrículas y concurrencia | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -130,6 +130,10 @@ Ninguna.
 - Acceptance: filas 22 a 36 de la sección B.
 - Verify: eliminar un estudiante o profesor borra su cuenta y sus refresh tokens, y su correo se puede volver a registrar; RN-19 con un body que trae `rol`.
 - Files: `Estudiantes/*Tests.cs` (8), `Profesores/*Tests.cs` (7), `cobertura.md`.
+- Resultado (2026-12-09): 15 clases nuevas, con el bloque de estudiantes, profesores y administradores en verde (178 pruebas).
+  - Eliminar un estudiante o un profesor borra su cuenta y sus refresh tokens, y su correo se vuelve a registrar (`DeleteEstudianteTests`, `DeleteProfesorTests`). RN-19 se prueba con un cuerpo que trae `rol: Administrador` (`SignUp_BodyWithRol_CreatesEstudiante`).
+  - Suite completa de 662 en verde dos veces seguidas (~6 min, máquina cargada). Sin bugs. Una prueba falló por un dato mal calculado (una fecha supuestamente anterior a 1900 que caía en 1900) y se corrigió con la fecha límite exacta.
+  - **Ajustes:** `DatosPersonalesData` compartido; `TestDataBuilder` admite nombre, apellidos y cédula para estudiantes y profesores, y suma `WithdrawMatriculaAsync`. Notas en Ajustes de `cobertura.md`.
 
 ### T8. Catálogos: cursos, aulas y periodos
 - Acceptance: filas 39 a 60 de la sección B.

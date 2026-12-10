@@ -157,26 +157,26 @@ Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso,
 |---|---|---|---|---|---|---|---|---|:---:|
 | 20 | `GET /estudiantes/{id}/horario` | Bloques de sus matrículas activas, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetEstudianteHorarioTests` | ⬜ |
 | 21 | `GET /estudiantes/{id}/matriculas` | Historial con activas y retiradas | ➖ | Inexistente | ➖ | Paginación, `estado`, `periodoId`, `search` | ➖ | `ListEstudianteMatriculasTests` | ⬜ |
-| 22 | `POST /estudiantes` | `201` con `Location`, sin la temporal | `CreateEstudianteRequest` | ➖ | `409 RN-13` cédula o correo; `409 RN-39` cédula de un estudiante inactivo | ➖ | Correo con la temporal; con el correo fallando, `correoEnviado = false` | `CreateEstudianteTests` | ⬜ |
-| 23 | `POST /estudiantes/registro` | `200`; después puede ingresar con su contraseña | `SignUpRequest` (RN-26) | ➖ | `409 RN-21` cédula o correo existentes | ➖ | Siempre rol Estudiante aunque el body traiga otro (RN-19); auditoría con autor Sistema (RN-45); `429` | `SignUpTests` | ⬜ |
-| 24 | `GET /estudiantes` | Página con sus datos | `ListEstudiantesRequest` | ➖ | ➖ | Paginación, `search` (nombre, apellidos, cédula, correo), `estado` | ➖ | `ListEstudiantesTests` | ⬜ |
-| 25 | `PUT /estudiantes/{id}` | `200`; la fecha de registro no cambia | `UpdateEstudianteRequest` | Inexistente | `409 RN-13` | ➖ | El correo nuevo sirve para ingresar | `UpdateEstudianteTests` | ⬜ |
-| 26 | `POST /estudiantes/{id}/desactivar` | `204` | ➖ | Inexistente | `409 RN-36` con matrículas activas en el periodo vigente | ➖ | La cuenta queda inactiva y sus sesiones terminan (RN-38) | `DeactivateEstudianteTests` | ⬜ |
-| 27 | `DELETE /estudiantes/{id}` | `204` | ➖ | Inexistente | `409 RN-34` si tuvo matrículas, aun retiradas | ➖ | Borra su cuenta y sus refresh tokens (RN-35); el correo se puede volver a registrar | `DeleteEstudianteTests` | ⬜ |
-| 28 | `POST /estudiantes/{id}/reactivar` | `204` | ➖ | Inexistente | ➖ | ➖ | Cuenta activa | `ReactivateEstudianteTests` | ⬜ |
-| 29 | `GET /estudiantes/{id}` | Detalle con estado derivado de la cuenta | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetEstudianteTests` | ⬜ |
+| 22 | `POST /estudiantes` | `201` con `Location`, sin la temporal | `CreateEstudianteRequest` | ➖ | `409 RN-13` cédula o correo; `409 RN-39` cédula de un estudiante inactivo | ➖ | Correo con la temporal; con el correo fallando, `correoEnviado = false` | `CreateEstudianteTests` | ✅ |
+| 23 | `POST /estudiantes/registro` | `200`; después puede ingresar con su contraseña | `SignUpRequest` (RN-26) | ➖ | `409 RN-21` cédula o correo existentes | ➖ | Siempre rol Estudiante aunque el body traiga otro (RN-19); auditoría con autor Sistema (RN-45); `429` | `SignUpTests` | ✅ |
+| 24 | `GET /estudiantes` | Página con sus datos | `ListEstudiantesRequest` | ➖ | ➖ | Paginación, `search` (nombre, apellidos, cédula, correo), `estado` | ➖ | `ListEstudiantesTests` | ✅ |
+| 25 | `PUT /estudiantes/{id}` | `200`; la fecha de registro no cambia | `UpdateEstudianteRequest` | Inexistente | `409 RN-13` | ➖ | El correo nuevo sirve para ingresar | `UpdateEstudianteTests` | ✅ |
+| 26 | `POST /estudiantes/{id}/desactivar` | `204` | ➖ | Inexistente | `409 RN-36` con matrículas activas en el periodo vigente | ➖ | La cuenta queda inactiva y sus sesiones terminan (RN-38) | `DeactivateEstudianteTests` | ✅ |
+| 27 | `DELETE /estudiantes/{id}` | `204` | ➖ | Inexistente | `409 RN-34` si tuvo matrículas, aun retiradas | ➖ | Borra su cuenta y sus refresh tokens (RN-35); el correo se puede volver a registrar | `DeleteEstudianteTests` | ✅ |
+| 28 | `POST /estudiantes/{id}/reactivar` | `204` | ➖ | Inexistente | ➖ | ➖ | Cuenta activa | `ReactivateEstudianteTests` | ✅ |
+| 29 | `GET /estudiantes/{id}` | Detalle con estado derivado de la cuenta | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetEstudianteTests` | ✅ |
 
 ### Profesores — `Profesores/`
 
 | # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 30 | `POST /profesores` | `201` con `Location`, sin la temporal | `CreateProfesorRequest` | ➖ | `409 RN-13`; `409 RN-39` | ➖ | Correo con la temporal | `CreateProfesorTests` | ⬜ |
-| 31 | `GET /profesores` | Página | `ListProfesoresRequest` | ➖ | ➖ | Paginación, `search` (incluida especialidad), `estado` | ➖ | `ListProfesoresTests` | ⬜ |
-| 32 | `PUT /profesores/{id}` | `200` | `UpdateProfesorRequest` | Inexistente | `409 RN-13` | ➖ | ➖ | `UpdateProfesorTests` | ⬜ |
-| 33 | `POST /profesores/{id}/desactivar` | `204` | ➖ | Inexistente | `409 RN-37` con grupos Planificados, Abiertos, Cerrados o En curso | ➖ | Cuenta inactiva, sesiones terminadas | `DeactivateProfesorTests` | ⬜ |
-| 34 | `POST /profesores/{id}/reactivar` | `204` | ➖ | Inexistente | ➖ | ➖ | Cuenta activa | `ReactivateProfesorTests` | ⬜ |
-| 35 | `GET /profesores/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetProfesorTests` | ⬜ |
-| 36 | `DELETE /profesores/{id}` | `204` | ➖ | Inexistente | `409 RN-34` si tuvo grupos, aun cancelados | ➖ | Borra su cuenta y sus refresh tokens | `DeleteProfesorTests` | ⬜ |
+| 30 | `POST /profesores` | `201` con `Location`, sin la temporal | `CreateProfesorRequest` | ➖ | `409 RN-13`; `409 RN-39` | ➖ | Correo con la temporal | `CreateProfesorTests` | ✅ |
+| 31 | `GET /profesores` | Página | `ListProfesoresRequest` | ➖ | ➖ | Paginación, `search` (incluida especialidad), `estado` | ➖ | `ListProfesoresTests` | ✅ |
+| 32 | `PUT /profesores/{id}` | `200` | `UpdateProfesorRequest` | Inexistente | `409 RN-13` | ➖ | ➖ | `UpdateProfesorTests` | ✅ |
+| 33 | `POST /profesores/{id}/desactivar` | `204` | ➖ | Inexistente | `409 RN-37` con grupos Planificados, Abiertos, Cerrados o En curso | ➖ | Cuenta inactiva, sesiones terminadas | `DeactivateProfesorTests` | ✅ |
+| 34 | `POST /profesores/{id}/reactivar` | `204` | ➖ | Inexistente | ➖ | ➖ | Cuenta activa | `ReactivateProfesorTests` | ✅ |
+| 35 | `GET /profesores/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetProfesorTests` | ✅ |
+| 36 | `DELETE /profesores/{id}` | `204` | ➖ | Inexistente | `409 RN-34` si tuvo grupos, aun cancelados | ➖ | Borra su cuenta y sus refresh tokens | `DeleteProfesorTests` | ✅ |
 | 37 | `GET /profesores/{id}/grupos` | Sus grupos en todos los estados | ➖ | Inexistente | ➖ | Paginación, `periodoId`, `search` | ➖ | `ListProfesorGruposTests` | ⬜ |
 | 38 | `GET /profesores/{id}/horario` | Sus bloques, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetProfesorHorarioTests` | ⬜ |
 
@@ -288,3 +288,8 @@ Cambios a esta matriz durante la implementación, con su motivo.
   - Fila 8: además de los rechazos, se prueban los casos permitidos de cada regla: otro administrador activo (RN-30), un profesor con grupos solo finalizados o cancelados (RN-37) y un estudiante con matrículas solo en periodos terminados (RN-36).
   - Filas 7 y 10: con el correo fallando, el `registro_error` tiene origen `Correo` y no guarda el cuerpo del correo (RN-47).
   - Fila 11: el listado también rechaza con `400` un `estado` desconocido, tanto por nombre como por número.
+- T7 (2026-12-09):
+  - Fila 23: el registro público responde `201` con un mensaje, no `200`. Se verificó en el controller y la prueba lo exige. RN-21 se prueba con la cédula, con el correo y con los dos de un estudiante inactivo; en ningún caso la respuesta lleva ids ni dice que está inactivo.
+  - Filas 22 y 30: la cédula es única dentro de cada tipo de persona. La de un profesor no choca al crear un estudiante.
+  - Filas 26 y 33: los rechazos de RN-36 y RN-37 también se prueban con sus casos permitidos (matrícula retirada) y con cada estado activo de grupo.
+  - `Infrastructure/DatosPersonalesData` reúne los datos personales inválidos que comparten administradores, estudiantes y profesores (antes estaban en `CreateAdministradorTests`).

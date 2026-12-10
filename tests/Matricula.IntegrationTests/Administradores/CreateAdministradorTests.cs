@@ -23,24 +23,6 @@ public class CreateAdministradorTests(MatriculaApiFactory factory) : Integration
     private static CreateAdministradorRequest Valid(string cedula = "1-0101-0101", string correo = "nuevo@pruebas.local") =>
         new(cedula, "Marta", "Solís Vega", "8888-0101", correo);
 
-    /// <summary>
-    /// Datos personales inválidos, compartidos con <c>UpdateAdministradorTests</c>: cédula, nombre, apellidos,
-    /// teléfono y correo, con el campo que debe aparecer en <c>errors</c>.
-    /// </summary>
-    public static TheoryData<string, string, string, string, string, string> InvalidDatos => new()
-    {
-        { "", "Marta", "Solís", "88880101", "m@pruebas.local", "Cedula" },                       // sin cédula
-        { "1 0101 0101", "Marta", "Solís", "88880101", "m@pruebas.local", "Cedula" },            // espacios en la cédula
-        { new string('1', 21), "Marta", "Solís", "88880101", "m@pruebas.local", "Cedula" },      // cédula de 21 caracteres
-        { "1-0101-0101", "", "Solís", "88880101", "m@pruebas.local", "Nombre" },                 // sin nombre
-        { "1-0101-0101", new string('a', 101), "Solís", "88880101", "m@pruebas.local", "Nombre" }, // nombre de 101
-        { "1-0101-0101", "Marta", "", "88880101", "m@pruebas.local", "Apellidos" },              // sin apellidos
-        { "1-0101-0101", "Marta", "Solís", "8888", "m@pruebas.local", "Telefono" },              // teléfono corto
-        { "1-0101-0101", "Marta", "Solís", "8888-ABCD", "m@pruebas.local", "Telefono" },         // letras en el teléfono
-        { "1-0101-0101", "Marta", "Solís", "88880101", "", "Correo" },                           // sin correo
-        { "1-0101-0101", "Marta", "Solís", "88880101", "no-es-un-correo", "Correo" },            // sin formato de correo
-    };
-
     [Fact(DisplayName = "Crea el administrador con su cuenta, envía la temporal y responde 201 sin ella (RN-22, RN-23)")]
     [Trait(TestTraits.Endpoint, Endpoint)]
     [Trait(TestTraits.Case, TestCases.HappyPath)]
@@ -87,7 +69,7 @@ public class CreateAdministradorTests(MatriculaApiFactory factory) : Integration
     [Theory(DisplayName = "Un dato personal inválido responde 400")]
     [Trait(TestTraits.Endpoint, Endpoint)]
     [Trait(TestTraits.Case, TestCases.Validation)]
-    [MemberData(nameof(InvalidDatos))]
+    [MemberData(nameof(DatosPersonalesData.Invalid), MemberType = typeof(DatosPersonalesData))]
     public async Task Create_InvalidField_Returns400(string cedula, string nombre, string apellidos, string telefono, string correo, string campo)
     {
         var admin = await Auth.AsAdministradorAsync();

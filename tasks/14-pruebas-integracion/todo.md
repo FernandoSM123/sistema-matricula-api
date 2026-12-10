@@ -29,7 +29,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | T10. Matrículas y concurrencia | Completada | ✅ | ✅ | ✅ | ✅ |
 | T11. Cambios de estado, auditoría y errores | Completada | ✅ | ✅ | ➖ | ✅ |
 | T12. Revisión de la cobertura de código | Completada | ✅ | ✅ | ✅ | ✅ |
-| T13. Cierre del módulo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T13. Cierre del módulo | Completada | ✅ | ✅ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -200,3 +200,13 @@ Ninguna.
   - La tabla de verificación manual de la spec completa.
   - Tiempo total de la suite anotado.
 - Files: `AGENTS.md`, `docs/arquitectura.md`, `specs/mapa-modulos.md`, `specs/SPEC-14-pruebas-integracion.md`, `README.md`.
+- Resultado (2026-12-10): documentación cerrada:
+  - `AGENTS.md` sin el bloque "Diferido"; con el comando y la variable de las pruebas de integración, la regla "Tests" con las dos suites y el `TRUNCATE` como única excepción al SQL manual.
+  - `docs/arquitectura.md` §1 y §9, la decisión 5 del mapa y el README de la raíz, que remite al de las pruebas.
+  - Verify:
+    - Los 10 criterios de éxito se cumplen (detalle en el historial de la spec).
+    - Las 90 clases de prueba aparecen en la matriz y cada clase de la matriz existe. Se agregó la fila "Validación del token" (`AccessTokenTests`, de T12), y la del `500` pasó de ➖ a ✅.
+    - La tabla de verificación manual de la spec tiene su columna de resultados.
+    - `--filter "Rule=RN-03"` encuentra sus 3 pruebas.
+    - Las dos suites en verde (1171 unitarias; 1106 de integración, dos veces, en 3 min 6 s y 2 min 34 s), compilación sin advertencias.
+  - Antes del cierre, y a pedido del usuario, las specs y las carpetas de tareas se numeraron por orden de construcción (commit aparte; decisión 18 del mapa).

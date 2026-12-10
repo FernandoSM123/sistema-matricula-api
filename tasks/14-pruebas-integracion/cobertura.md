@@ -269,7 +269,8 @@ No dependen de un solo endpoint.
 | Captura de la auditoría | Creación, modificación y eliminación con sus cambios; secretos como `"***"` (RN-44); sin registro si solo cambian datos técnicos (RN-46); autor Sistema sin sesión (RN-45); una operación rechazada no deja registro (RN-42) | `Auditoria/AuditoriaCaptureTests` | ✅ |
 | Registro de errores | Un correo que falla deja un `registro_error` con origen `Correo`, sin el contenido (RN-47), y la respuesta no cambia (RN-48) | `Errores/ErrorRecordingTests` | ✅ |
 | Rate limiting | Login, olvido, registro público y refresh responden `429` con `Retry-After` al pasar su límite | `Auth/RateLimitTests` | ✅ |
-| `500` del manejador global | ➖ No hay forma estable de provocarlo desde la API (spec, fuera de alcance) | — | ➖ |
+| `500` del manejador global | Un error no controlado responde `500` genérico, sin el mensaje de la excepción, y deja un `registro_error` con origen `Peticion`, método y ruta, sin el query string (RN-47, RN-48). Se provoca con un reloj local que falla, en una API aparte (T12) | `Errores/ErrorRecordingTests` | ✅ |
+| Validación del token | Un token bien firmado sin el usuario o sin el stamp de la sesión responde `401`; con los dos, `200` (T12) | `Sesiones/AccessTokenTests` | ✅ |
 
 ## Ajustes
 

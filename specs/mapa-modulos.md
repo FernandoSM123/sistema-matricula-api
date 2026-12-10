@@ -36,7 +36,7 @@
 | `datos-prueba` | [Aprobada](SPEC-10-datos-prueba.md) | [Aprobado](../tasks/10-datos-prueba/plan.md) | [Aprobadas](../tasks/10-datos-prueba/todo.md) | 6/6 | Completado |
 | `sesiones` | [Aprobada](SPEC-12-sesiones.md) | [Aprobado](../tasks/12-sesiones/plan.md) | [Aprobadas](../tasks/12-sesiones/todo.md) | 6/6 | Completado |
 | `cambios-estado` | [Aprobada](SPEC-13-cambios-estado.md) | [Aprobado](../tasks/13-cambios-estado/plan.md) | [Aprobadas](../tasks/13-cambios-estado/todo.md) | 4/4 | Completado |
-| `pruebas-integracion` | [Aprobada](SPEC-14-pruebas-integracion.md) | [Aprobado](../tasks/14-pruebas-integracion/plan.md) | [Aprobadas](../tasks/14-pruebas-integracion/todo.md) | 12/13 | En implementación |
+| `pruebas-integracion` | [Aprobada](SPEC-14-pruebas-integracion.md) | [Aprobado](../tasks/14-pruebas-integracion/plan.md) | [Aprobadas](../tasks/14-pruebas-integracion/todo.md) | 13/13 | Completado |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 
@@ -79,7 +79,7 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
 4. **Guardas que dependen de módulos posteriores las añade el módulo dependiente:**
    - `grupos` añade RN-37 y "eliminar solo si nunca tuvo grupos" a profesores, cursos y aulas, y RF-37 a periodos. También impide reducir la capacidad de un aula por debajo del cupo de sus grupos (RN-09).
    - `matriculas` añade RN-36 y la eliminación de RF-19 a estudiantes, la de RF-46 a grupos y RN-12 a la cancelación de grupos.
-5. **Pruebas.** Por ahora solo pruebas unitarias de las reglas puras del dominio; los servicios y endpoints se verifican manualmente. Las pruebas de integración sobre `matricula_tests` quedan diferidas (ver `AGENTS.md` y `docs/arquitectura.md` §1).
+5. **Pruebas.** Dos suites: unitarias de las reglas puras del dominio, y de integración de los 79 endpoints sobre `matricula_tests` (PostgreSQL local, sin Docker), retomadas y completadas en el módulo [`pruebas-integracion`](SPEC-14-pruebas-integracion.md) (2026-12-10). Las dos se exigen en verde para cerrar una tarea (ver `AGENTS.md` y `docs/arquitectura.md` §1). Hasta ese módulo, las pruebas de integración estuvieron diferidas y los servicios se verificaban a mano.
 6. **Datos personales de los administradores** (2026-10-19). Los administradores tienen su propia entidad `Administrador` (cédula, nombre, apellidos, teléfono), igual que `Estudiante` y `Profesor`, ligada 1:1 a su `Usuario` (§5.4 y RF-55 de los requerimientos). La cédula es única dentro de cada tabla (`estudiante`, `profesor`, `administrador`), no entre ellas.
 7. **El correo vive solo en `Usuario`** (2026-10-19, RN-31). `Estudiante`, `Profesor` y `Administrador` no tienen columna de correo: lo leen de su cuenta, y editar el correo de la persona actualiza su `Usuario`. Así no hay que sincronizar dos copias.
 8. **El rol de una cuenta no cambia** (2026-10-19, RN-31). No hay cambio de rol en ningún módulo. Si una persona pasa a cumplir otro rol, se le crea una cuenta nueva (con otro correo) y el registro de persona de ese rol; la cuenta anterior se desactiva si deja de cumplirlo. RN-20 y RN-30 ya no mencionan el cambio de rol.

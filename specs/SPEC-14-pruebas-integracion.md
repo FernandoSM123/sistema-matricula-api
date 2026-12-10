@@ -4,7 +4,7 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/14-pruebas-integracion/plan.md) | [Aprobadas](../tasks/14-pruebas-integracion/todo.md) | 12/13 tareas |
+| **Aprobada** | [Aprobado](../tasks/14-pruebas-integracion/plan.md) | [Aprobadas](../tasks/14-pruebas-integracion/todo.md) | 13/13 tareas · **Módulo completado** |
 
 **Historial:**
 - 2026-12-09: v1 en revisión. El usuario preguntó si las pruebas de integración servirían para automatizar la prueba de los endpoints y si requerían Docker. Antes de redactar decidió:
@@ -28,6 +28,12 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 - 2026-12-10: T10 completada: matrículas, horarios y concurrencia por el último cupo (10 clases). Sin bugs; verificación manual de RN-05 por mutación.
 - 2026-12-10: T11 completada: cambios de estado en lote, auditoría y registro de errores (7 clases). Sin bugs; el 409 CONCURRENCIA del lote queda ➖ (nota 3).
 - 2026-12-10: T12 completada: revisión de la cobertura de código (Application 99,8 %, Api 91,5 % sin el código generado). 8 pruebas nuevas; las líneas restantes quedan anotadas.
+- 2026-12-10: a pedido del usuario, las specs y las carpetas de tareas se numeran por orden de construcción (`SPEC-14-pruebas-integracion.md`, `tasks/14-pruebas-integracion/`; decisión 18 del mapa). Se corrigieron de paso las referencias de las pruebas a specs inexistentes.
+- 2026-12-10: T13 completada, **módulo cerrado**. `AGENTS.md`, `docs/arquitectura.md` §1 y §9, la decisión 5 del mapa y los README quedan con las dos suites. Resultado:
+  - 1106 pruebas de integración en 90 clases y 1171 unitarias, en verde. La suite de integración tarda ~3 min (entre 2 min 36 s y 3 min 12 s en las últimas corridas; hasta 9 min con la máquina cargada).
+  - Los 10 criterios de éxito se cumplen. Criterio 9: el único cambio de comportamiento en `src/` fue COR-09 (content type de los `400`), aprobado por el usuario como corrección aparte; la renumeración solo cambió rutas en comentarios.
+  - Diferencias con el Alcance: el `500` del manejador global sí se prueba (T12, con un reloj local que falla en una API aparte); el `409 CONCURRENCIA` queda sin provocar de forma estable (nota 3 de la matriz), con pruebas de invariante en su lugar.
+  - Sin bugs de la API en T4 a T13. El único problema encontrado por las pruebas fue el de COR-09.
 - 2026-12-09: el usuario aprobó quitar `orden=nombre` de la arquitectura (C-03 de COR-08), porque nunca se implementó.
 
 ## Objetivo
@@ -225,14 +231,14 @@ Reglas:
 - **Integración:** el proyecto `tests/Matricula.IntegrationTests`, con la batería del Alcance, punto 3. Cada prueba parte de la BD vacía: no depende del orden ni de otra prueba.
 - **Verificación manual del módulo:**
 
-  | Caso | Resultado esperado |
-  |---|---|
-  | Correr la suite dos veces seguidas | Verde las dos veces; la BD se recrea en cada corrida |
-  | `ConnectionStrings__MatriculaTests` apuntando a `matricula` | La corrida falla en la guarda y `matricula` queda intacta (se verifica contando sus filas antes y después) |
-  | PostgreSQL detenido | La corrida falla con un mensaje que dice que no hay conexión, no con un error confuso |
-  | Romper a propósito una regla (por ejemplo, comentar la validación de RN-05) | Falla la prueba de RN-05, y se revierte el cambio |
-  | Una prueba que deja datos y la siguiente que lista | La segunda no ve los datos de la primera |
-  | Documentación (C-01 a C-05) | Cada punto revisado contra el código |
+  | Caso | Resultado esperado | Resultado |
+  |---|---|---|
+  | Correr la suite dos veces seguidas | Verde las dos veces; la BD se recrea en cada corrida | ✅ En cada tarea desde T2; en el cierre, 1106 en verde dos veces |
+  | `ConnectionStrings__MatriculaTests` apuntando a `matricula` | La corrida falla en la guarda y `matricula` queda intacta (se verifica contando sus filas antes y después) | ✅ T2: falla en el constructor de `TestDatabase`, antes de abrir una conexión |
+  | PostgreSQL detenido | La corrida falla con un mensaje que dice que no hay conexión, no con un error confuso | ✅ T2: "No se pudo conectar a PostgreSQL en localhost:5999…" |
+  | Romper a propósito una regla (por ejemplo, comentar la validación de RN-05) | Falla la prueba de RN-05, y se revierte el cambio | ✅ T10: fallaron sus 4 casos que rechazan; revertido |
+  | Una prueba que deja datos y la siguiente que lista | La segunda no ve los datos de la primera | ✅ T2: `InfrastructureTests` |
+  | Documentación (C-01 a C-05) | Cada punto revisado contra el código | ✅ T1: COR-08 cerrado |
 
 ## Boundaries
 

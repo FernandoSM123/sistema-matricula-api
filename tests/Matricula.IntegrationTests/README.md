@@ -51,10 +51,10 @@ dotnet test tests/Matricula.IntegrationTests --list-tests                       
 | `Infrastructure/TestDatabase` | Guarda `_tests`, recreación con las migraciones (una vez por corrida) y `TRUNCATE` de todas las tablas antes de cada prueba |
 | `Infrastructure/MatriculaApiFactory` | La API en el entorno `Testing`, con la BD de pruebas, el correo y el reloj falsos, sin la depuración de errores y con una IP por petición |
 | `Infrastructure/IntegrationTestBase` | Base de cada clase: vacía la BD, el correo y el reloj antes de cada prueba; da acceso a `Data`, `Auth`, `Db`, `Email` y `Clock` |
-| `Data` (`TestDataBuilder`) | Prepara datos con las entidades del dominio: personas, cursos, aulas, periodos relativos a hoy, grupos en cualquier estado y matrículas |
+| `Data` (`TestDataBuilder`) | Prepara datos con las entidades del dominio: personas, cursos, aulas, periodos relativos a hoy, grupos en cualquier estado, matrículas, registros de error y hashes de contraseña. **Toda escritura fuera de la API va aquí** |
 | `Auth` (`TestAuth`) | Cuentas con sesión por rol (`AsAdministradorAsync`, `NewEstudianteAsync`, `AsTemporalAsync`…), con un login real |
-| `Db` (`DbAssertions`) | Lee lo que quedó guardado, con un contexto nuevo |
-| `Email` (`FakeEmailSender`) | Los correos enviados; `LastTemporaryPasswordFor(correo)` da la temporal; `FailAll = true` simula un servidor caído |
+| `Db` (`DbAssertions`) | Lee lo que quedó guardado, con un contexto nuevo **sin seguimiento de cambios**: un `SaveChangesAsync` dentro de `Db.QueryAsync` no guarda nada (T12) |
+| `Email` (`FakeEmailSender`) | Los correos enviados; `LastTemporaryPasswordFor(correo)` da la temporal; `FailAll = true` simula un servidor caído, y `Failed` guarda esos intentos para revisar que su contenido no llegue al registro de errores |
 | `Clock` (`TestTimeProvider`) | Adelanta el reloj de la API (`Clock.Advance(...)`) |
 | `ProblemDetailsAssertions` | Verifica status, `application/problem+json`, `traceId`, `code` y los campos de `errors` |
 

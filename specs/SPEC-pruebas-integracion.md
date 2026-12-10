@@ -4,7 +4,7 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 2/13 tareas |
+| **Aprobada** | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 3/13 tareas |
 
 **Historial:**
 - 2026-12-09: v1 en revisión. El usuario preguntó si las pruebas de integración servirían para automatizar la prueba de los endpoints y si requerían Docker. Antes de redactar decidió:
@@ -18,6 +18,7 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 - 2026-12-09: plan, tareas y matriz aprobados por el usuario. T1 completada: COR-08 implementado y cerrado (C-01 a C-05). Sin cambios de alcance; la decisión 13 del mapa, que también tenía `DatosPrueba:Habilitado`, se sumó a C-05.
 - 2026-12-09: en T2, a pedido del usuario, la cadena de conexión de pruebas también se lee de `ConnectionStrings:MatriculaTests` en los user-secrets de la API (el mismo `secrets.json` del desarrollo), además de la variable de entorno, que tiene prioridad. Sin paquetes nuevos. `secrets.example.json` incluye la clave.
 - 2026-12-09: T2 completada: infraestructura base con 11 pruebas en verde. Supuestos 2 y 3 confirmados. Sin cambios en `src/`.
+- 2026-12-09: T3 completada: helpers, contrato de errores y README, con 31 pruebas en verde. Las pruebas encontraron que los `400` de validación salían como `application/json`; el usuario aprobó corregirlo como [COR-09](../correcciones/COR-09-content-type-validacion.md). Es la única excepción a "sin cambios en `src/`" (criterio 9): cambia el encabezado de la respuesta, no el cuerpo ni las reglas.
 - 2026-12-09: el usuario aprobó quitar `orden=nombre` de la arquitectura (C-03 de COR-08), porque nunca se implementó.
 
 ## Objetivo

@@ -263,9 +263,9 @@ No dependen de un solo endpoint.
 |---|---|---|:---:|
 | Health check | `GET /health` responde `200` | `Fundacion/HealthCheckTests` | ✅ |
 | Guarda de la BD | Una cadena de conexión cuya BD no termina en `_tests` hace fallar la corrida sin borrar nada | `Fundacion/TestDatabaseGuardTests` | ✅ |
-| Infraestructura de pruebas | La API usa la BD de pruebas (supuesto 3); vaciar la BD borra los datos de la prueba anterior; el correo falso captura la temporal; un token emitido con el reloj adelantado da `401` (supuesto 2) | `Fundacion/InfrastructureTests` | ✅ |
-| Contrato de `ProblemDetails` | `400` con `errors` y `traceId`; `409` con `code`; `404` y `403` con `ProblemDetails`; un número enviado como texto da `400` (COR-03) | `Fundacion/ProblemDetailsTests` | ⬜ |
-| Unicidad en la BD | Un duplicado que llega a la BD responde `409 RN-13` sin el nombre de la restricción | `Fundacion/ProblemDetailsTests` | ⬜ |
+| Infraestructura de pruebas | La API usa la BD de pruebas (supuesto 3); vaciar la BD borra los datos de la prueba anterior; el correo falso captura la temporal; un token emitido con el reloj adelantado da `401` (supuesto 2) | `Fundacion/InfrastructureTests`, `Fundacion/TestHelpersTests` | ✅ |
+| Contrato de `ProblemDetails` | `400` con `errors` y `traceId`; `409` con `code`; `404` y `403` con `ProblemDetails`; un número enviado como texto da `400` (COR-03) | `Fundacion/ProblemDetailsTests` | ✅ |
+| Unicidad en la BD | Un duplicado que llega a la BD responde `409 RN-13` sin el nombre de la restricción | `Fundacion/ProblemDetailsTests` | ✅ |
 | Captura de la auditoría | Creación, modificación y eliminación con sus cambios; secretos como `"***"` (RN-44); sin registro si solo cambian datos técnicos (RN-46); autor Sistema sin sesión (RN-45); una operación rechazada no deja registro (RN-42) | `Auditoria/AuditoriaCaptureTests` | ⬜ |
 | Registro de errores | Un correo que falla deja un `registro_error` con origen `Correo`, sin el contenido (RN-47), y la respuesta no cambia (RN-48) | `Errores/ErrorRecordingTests` | ⬜ |
 | Rate limiting | Login, olvido, registro público y refresh responden `429` con `Retry-After` al pasar su límite | `Auth/RateLimitTests` | ⬜ |
@@ -276,3 +276,4 @@ No dependen de un solo endpoint.
 Cambios a esta matriz durante la implementación, con su motivo.
 
 - T2 (2026-12-09): se agregó la fila "Infraestructura de pruebas" a la sección C, con `Fundacion/InfrastructureTests`, y el tipo de caso `Infrastructure` (`TestCases.Infrastructure`) para las pruebas de la propia infraestructura, que no tienen endpoint.
+- T3 (2026-12-09): `Fundacion/TestHelpersTests` se sumó a la fila "Infraestructura de pruebas": verifica que los helpers preparan lo que prometen (grupos en cada estado, matrículas, periodos, cuentas por rol y temporales). Las pruebas del contrato también exigen `application/problem+json`, y eso encontró COR-09.

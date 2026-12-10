@@ -19,7 +19,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Documentación de COR-08 | Completada | ✅ | ➖ | ✅ | ✅ |
 | T2. Infraestructura base | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. Helpers, contrato de errores y README | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Helpers, contrato de errores y README | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Matriz de acceso | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T5. Auth, sesiones y rate limiting | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T6. Cuentas, administradores y perfil | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
@@ -88,6 +88,10 @@ Ninguna.
   - `tests/Matricula.IntegrationTests/README.md`: requisitos (PostgreSQL local, `CREATEDB`), variable de la cadena de conexión, comandos, filtros por trait con ejemplos, convenciones de documentación y la lista de verificación para agregar una prueba.
 - Verify: las pruebas de `ProblemDetailsTests` usan todos los helpers; seguir el README desde cero (con la BD de pruebas borrada) deja la suite en verde.
 - Files: `Infrastructure/TestAuth.cs`, `Infrastructure/TestDataBuilder.cs`, `Infrastructure/DbAssertions.cs`, `Infrastructure/ProblemDetailsAssertions.cs`, `Fundacion/ProblemDetailsTests.cs`, `README.md`.
+- Resultado (2026-12-09), 31 pruebas en verde, ~7 s, dos corridas seguidas (cada una borra y recrea `matricula_tests`, que equivale a seguir el README desde cero):
+  - **COR-09:** las pruebas del contrato encontraron que los `400` de validación salían como `application/json`. El usuario decidió corregirlo ya: `ValidationFilter` e `InvalidModelStateResponse` responden ahora con un `JsonResult` `application/problem+json` (`[Produces]` de `ApiControllerBase` pisaba el tipo de un `BadRequestObjectResult`).
+  - La clave de `errors` de un JSON ilegible es `$.campo`; `AssertValidationAsync` lo acepta (nota en COR-09).
+  - **Ajustes:** `Fundacion/TestHelpersTests` (10 pruebas de los helpers) se sumó a los archivos previstos; `ProblemDetailsTests` usa `Data`, `Auth` y `Db`, y `TestHelpersTests` cubre lo demás de `Data` y `Auth`.
 
 ### T4. Matriz de acceso
 - Acceptance:

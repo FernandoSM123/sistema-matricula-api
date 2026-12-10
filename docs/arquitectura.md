@@ -93,21 +93,21 @@ Infrastructure implementa las interfaces definidas en Application (inversión de
 - Las entidades nunca salen de Application: los controllers reciben y devuelven DTOs.
 
 ## 3. Diseño de la API (REST)
-- **Recursos en plural**, en minúscula y con kebab-case: `/api/estudiantes`, `/api/profesores`, `/api/cursos`, `/api/periodos`, `/api/aulas`, `/api/grupos`, `/api/matriculas`.
-- **Subrecursos para las relaciones:** `GET /api/grupos/{id}/estudiantes`, `GET /api/estudiantes/{id}/matriculas?periodoId=`, `GET /api/profesores/{id}/horario`, `POST /api/grupos/{id}/horarios`, `DELETE /api/grupos/{id}/horarios/{horarioId}`.
+- **Recursos en plural**, en minúscula y con kebab-case: `/api/v1/estudiantes`, `/api/v1/profesores`, `/api/v1/cursos`, `/api/v1/periodos`, `/api/v1/aulas`, `/api/v1/grupos`, `/api/v1/matriculas`.
+- **Subrecursos para las relaciones:** `GET /api/v1/grupos/{id}/estudiantes`, `GET /api/v1/estudiantes/{id}/matriculas?periodoId=`, `GET /api/v1/profesores/{id}/horario`, `POST /api/v1/grupos/{id}/horarios`, `DELETE /api/v1/grupos/{id}/horarios/{horarioId}`.
 - **Acciones de negocio** que no son un CRUD se modelan como sub-recurso con POST:
-  - `POST /api/grupos/{id}/estado` con body `{ "estado": "Abierto" }`
-  - `GET` y `POST /api/periodos/{id}/cambios-estado/{proceso}` (RF-61): vista previa y ejecución de un cambio de estado en lote de los grupos del periodo
-  - `POST /api/estudiantes/{id}/desactivar` y `.../reactivar`
-  - `POST /api/matriculas` (matricular), `POST /api/matriculas/{id}/retiro`, `POST /api/matriculas/{id}/cambio-grupo`
-  - `POST /api/auth/login`, `/api/auth/refresh` (RF-60), `/api/auth/olvido-contrasena`, `/api/auth/cambio-obligatorio` (RF-07), `/api/auth/cambiar-contrasena` (RF-09), `/api/auth/logout`, `GET /api/auth/perfil` (o `/api/me`)
-  - `POST /api/usuarios/{id}/reenviar-temporal`
-- **Auditoría (RF-57):** un único endpoint de solo lectura, `GET /api/auditoria?entidad=&entidadId=&usuarioId=&accion=&desde=&hasta=`, con la paginación estándar. No existen endpoints para crear, modificar ni eliminar registros de auditoría (RN-43).
-- **Errores (RF-59):** dos endpoints de solo lectura para el administrador, `GET /api/errores?desde=&hasta=&origen=&traceId=&search=` (paginado, sin el detalle técnico) y `GET /api/errores/{id}` (con el detalle). No hay endpoints para crearlos, modificarlos ni eliminarlos (RN-49).
-- **"Lo mío":** usa `/api/me/matriculas`, `/api/me/horario` y `/api/me/grupos`, en lugar de que el cliente envíe su propio id.
+  - `POST /api/v1/grupos/{id}/estado` con body `{ "estado": "Abierto" }`
+  - `GET` y `POST /api/v1/periodos/{id}/cambios-estado/{proceso}` (RF-61): vista previa y ejecución de un cambio de estado en lote de los grupos del periodo
+  - `POST /api/v1/estudiantes/{id}/desactivar` y `.../reactivar`
+  - `POST /api/v1/matriculas` (matricular), `POST /api/v1/matriculas/{id}/retiro`, `POST /api/v1/matriculas/{id}/cambio-grupo`
+  - `POST /api/v1/auth/login`, `/api/v1/auth/refresh` (RF-60), `/api/v1/auth/olvido-contrasena`, `/api/v1/auth/cambio-obligatorio` (RF-07), `/api/v1/auth/cambiar-contrasena` (RF-09), `/api/v1/auth/logout`; el perfil propio es `GET /api/v1/me` (RF-13)
+  - `POST /api/v1/usuarios/{id}/reenviar-temporal`
+- **Auditoría (RF-57):** un único endpoint de solo lectura, `GET /api/v1/auditoria?entidad=&entidadId=&usuarioId=&accion=&desde=&hasta=`, con la paginación estándar. No existen endpoints para crear, modificar ni eliminar registros de auditoría (RN-43).
+- **Errores (RF-59):** dos endpoints de solo lectura para el administrador, `GET /api/v1/errores?desde=&hasta=&origen=&traceId=&search=` (paginado, sin el detalle técnico) y `GET /api/v1/errores/{id}` (con el detalle). No hay endpoints para crearlos, modificarlos ni eliminarlos (RN-49).
+- **"Lo mío":** usa `/api/v1/me/matriculas`, `/api/v1/me/horario` y `/api/v1/me/grupos`, en lugar de que el cliente envíe su propio id.
 - **Códigos HTTP coherentes:** `200` · `201` + `Location` al crear · `204` sin contenido · `400` validación · `401` sin sesión · `403` sin permiso o con cambio de contraseña pendiente · `404` · `409` choque con una regla de negocio, un dato duplicado o concurrencia.
 - **Errores con `ProblemDetails` (RFC 9457)** en todas las respuestas, con una extensión `code` que referencie la regla, por ejemplo `"code": "RN-05"`, más un mensaje legible. Esto cubre el requisito de "mensajes claros".
-- **Paginación estándar:** `?page=1&pageSize=20&search=...&estado=Activos&orden=nombre` (`estado`: `Activos`, `Inactivos` o `Todos`, COR-07). La respuesta es `{ items, page, pageSize, totalCount }`. Pon un `pageSize` máximo (por ejemplo, 100).
+- **Paginación estándar:** `?page=1&pageSize=20&search=...&estado=Activos` (`estado`: `Activos`, `Inactivos` o `Todos`, COR-07). La respuesta es `{ items, page, pageSize, totalCount }`. Pon un `pageSize` máximo (por ejemplo, 100).
 - **DTOs separados** para entrada y salida (`CreateGrupoRequest`, `GrupoResponse`, `GrupoDetailResponse`). **Nunca expongas las entidades.** Haz el mapeo a mano o con métodos de extensión.
 - **Tipos:** `DateOnly` para fechas, `TimeOnly` para las horas del horario, `DateTimeOffset`/UTC para marcas de tiempo. Serializa los enums como string (`JsonStringEnumConverter`) y lee los números en modo estricto (`JsonNumberHandling.Strict`). La configuración vive en `JsonSettings` y se aplica a las opciones de MVC y a las HTTP (`ConfigureHttpJsonOptions`), porque el generador del OpenAPI lee estas últimas; si difieren, el contrato no coincide con la API (COR-03).
 - Versionado: basta con el prefijo `/api/v1` desde el inicio; no hace falta una librería de versionado.
@@ -243,7 +243,7 @@ Entidades mayormente simples, con **un poco de comportamiento donde aporta**:
 - `Grupo.ChangeEstado(nuevo)` valida las transiciones de RF-47 (Planificado → Abierto → Cerrado → En curso → Finalizado, y Cancelado desde cualquier estado salvo Finalizado).
 - `Horario.OverlapsWith(otro)` implementa RN-14: mismo día y `a.Inicio < b.Fin && b.Inicio < a.Fin`.
 - `Periodo` con métodos `IsInMatriculaRange(fecha)` y `AllowsRetiro(fecha)`.
-- `Matricula.Retirar(fecha, motivo)`.
+- `Matricula.Withdraw(fecha, motivo)`.
 
 Así las reglas puras se prueban con tests unitarios sin BD, y los servicios orquestan.
 

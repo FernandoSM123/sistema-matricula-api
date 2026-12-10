@@ -13,11 +13,12 @@
 | `matriculas` | Matricular, retirar, cambiar de grupo, concurrencia del cupo (`xmin`) y consultas que requieren matrículas | RF-20, 21, 49, 51…54 | RN-01…06, 10…12, 18, 36 | grupos, estudiantes |
 | `auditoria` | Registro automático de cada creación, modificación y eliminación de datos (`registro_auditoria`) en el mismo guardado, con autor, fecha, cambios antes/después e identificador de operación; exclusión de secretos y datos técnicos; consulta paginada solo para el administrador, con filtros por entidad, registro, usuario, acción y rango de fechas (`GET /api/v1/auditoria`) | RF-56, RF-57 | RN-42…RN-46 | acceso (y audita las entidades de todos los módulos) |
 | `errores` | Registro automático de los errores inesperados (`registro_error`): los `500` del manejador global y los envíos de correo fallidos, en un guardado aparte que nunca afecta la respuesta; sin datos secretos ni contenido de las peticiones; depuración automática a los 90 días (configurable); consulta paginada y detalle solo para el administrador (`GET /api/v1/errores`, `GET /api/v1/errores/{id}`) | RF-58, RF-59 | RN-47…RN-49 | acceso, auditoria (comparte el identificador de operación) |
-| `datos-prueba` | Herramienta de desarrollo: al arrancar en `Development` con `DatosPrueba:Habilitado`, siembra en una BD vacía cursos, aulas, 3 periodos (pasado, vigente, futuro), profesores, estudiantes con sus cuentas, grupos con horarios y matrículas, con Bogus, cantidades configurables y una semilla opcional; respeta las reglas del dominio y pasa por la auditoría | — | Respeta RN-03…RN-16, RN-26, RN-42 | acceso, estudiantes, profesores, catalogos, grupos, matriculas |
+| `datos-prueba` | Herramienta de desarrollo: al arrancar en `Development` con `TestData:Enabled`, siembra en una BD vacía cursos, aulas, 3 periodos (pasado, vigente, futuro), profesores, estudiantes con sus cuentas, grupos con horarios y matrículas, con Bogus, cantidades configurables y una semilla opcional; respeta las reglas del dominio y pasa por la auditoría | — | Respeta RN-03…RN-16, RN-26, RN-42 | acceso, estudiantes, profesores, catalogos, grupos, matriculas |
 | `sesiones` | Renovación de la sesión con refresh token: access token de 15 minutos y sesión de 8 horas desde el ingreso, rotación del refresh token con detección de reuso (tabla `refresh_token`, solo hashes, sin auditoría), fin de las sesiones por el `SecurityStamp` (logout, cambio de contraseña, desactivación), borrado de las sesiones al eliminar a la persona y limpieza de las vencidas al iniciar sesión (`POST /api/v1/auth/refresh`) | RF-60 | RN-50…RN-52 (nuevas), RN-24, RN-29, RN-35, RN-46 | acceso, estudiantes, profesores (y la corrección `nombres`) |
 | `cambios-estado` | Cambios de estado de los grupos de un periodo en lote, ejecutados a mano por el administrador: un proceso por transición (apertura, cierre, inicio, finalización), con vista previa de los grupos que cambian, se cancelan (sin matrículas al iniciar) o se excluyen, y aviso si todavía no llegó la fecha del periodo; sin cambios automáticos (`GET` y `POST /api/v1/periodos/{id}/cambios-estado/{proceso}`) | RF-61 (nuevo) | RF-47, RN-12, RN-42 | grupos, matriculas |
+| `pruebas-integracion` | Pruebas de integración automáticas de los endpoints sobre PostgreSQL local (`matricula_tests`, recreada en cada corrida con las migraciones y vaciada con `TRUNCATE` antes de cada prueba, sin Docker), con `WebApplicationFactory` y correo y reloj falsos; cobertura de los 79 endpoints según una matriz de casos (camino feliz, `401`, `403`, `400`, `404`, `409` por regla, listados y efectos) y revisión de la cobertura de código. Incluye la alineación de la documentación viva con el código ([COR-08](../correcciones/COR-08-alineacion-documentacion.md)) | — (verifica los existentes) | — | todos los módulos |
 
-**Orden de construcción:** `fundacion` → `acceso` → (`estudiantes`, `profesores`, `catalogos` en cualquier orden) → `grupos` → `matriculas` → `auditoria` → `errores` → `datos-prueba` → corrección [`nombres`](SPEC-nombres.md) → `sesiones` → `cambios-estado`
+**Orden de construcción:** `fundacion` → `acceso` → (`estudiantes`, `profesores`, `catalogos` en cualquier orden) → `grupos` → `matriculas` → `auditoria` → `errores` → `datos-prueba` → corrección [`nombres`](SPEC-nombres.md) → `sesiones` → `cambios-estado` → `pruebas-integracion`
 
 ## Estado de los módulos
 
@@ -35,6 +36,7 @@
 | `datos-prueba` | [Aprobada](SPEC-datos-prueba.md) | [Aprobado](../tasks/datos-prueba/plan.md) | [Aprobadas](../tasks/datos-prueba/todo.md) | 6/6 | Completado |
 | `sesiones` | [Aprobada](SPEC-sesiones.md) | [Aprobado](../tasks/sesiones/plan.md) | [Aprobadas](../tasks/sesiones/todo.md) | 6/6 | Completado |
 | `cambios-estado` | [Aprobada](SPEC-cambios-estado.md) | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 4/4 | Completado |
+| `pruebas-integracion` | [Aprobada](SPEC-pruebas-integracion.md) | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 1/13 | En implementación |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 
@@ -66,7 +68,7 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
 | `fundacion` T1 | `acceso` | El `400` de validación (primer DTO con validador, por ejemplo el login) incluye `traceId` — ✅ cumplida en `acceso` T5 (2026-10-19) |
 | `fundacion` T3 | primer módulo con un controller de nombre compuesto | Su ruta sale en kebab-case (por ejemplo, `/api/v1/cambio-grupo`) — ✅ cumplida en `grupos` T8 (2026-11-05): `/api/v1/oferta-academica` |
 | `acceso` T10 | `estudiantes` | Un endpoint de administrador (por ejemplo, `POST /api/v1/administradores`) con el token de un estudiante responde `403`, no `401` ni `200` — ✅ cumplida en `estudiantes` T3 (2026-10-27) |
-| `grupos` T1 | `matriculas` | Una prueba unitaria de que `Grupo.ActualizarDatos` rechaza un cupo menor que `CuposOcupados` (`409 RF-45`), cuando exista el método que incrementa `CuposOcupados` — ✅ cumplida en `matriculas` T1 (2026-11-10) |
+| `grupos` T1 | `matriculas` | Una prueba unitaria de que `Grupo.ActualizarDatos` (hoy `Grupo.Update`) rechaza un cupo menor que `CuposOcupados` (`409 RF-45`), cuando exista el método que incrementa `CuposOcupados` — ✅ cumplida en `matriculas` T1 (2026-11-10) |
 | `grupos` T8 | `matriculas` | La oferta académica incluye los grupos `Abierto` sin cupos disponibles (`cuposDisponibles = 0`) — ✅ cumplida en `matriculas` T3 (2026-11-10) |
 
 ## Decisiones aprobadas
@@ -88,19 +90,19 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
     - **Captura genérica** en `AppDbContext.SaveChangesAsync`, con la auditoría y el cambio en la misma transacción (`docs/arquitectura.md` §5.1). Ningún servicio registra la auditoría a mano, y queda prohibido escribir con `ExecuteUpdate`, `ExecuteDelete` o SQL manual.
     - **Sin FK** desde `registro_auditoria`, para no bloquear las eliminaciones de RN-35. Los registros se conservan después de eliminar el dato y nunca se depuran.
     - **Un único endpoint de consulta** para el administrador, con filtros combinables por entidad, registro, usuario, acción y rango de fechas.
-    - El interceptor actual `AuditoriaInterceptor`, que solo asigna fechas, se renombra (por ejemplo, a `FechasInterceptor`) para no confundirlo con la auditoría.
+    - El interceptor actual `AuditoriaInterceptor`, que solo asigna fechas, se renombra (por ejemplo, a `FechasInterceptor`; hoy `TimestampsInterceptor`) para no confundirlo con la auditoría.
     - No requiere paquetes NuGet nuevos.
     - **Inmutable solo en la aplicación** (RN-43): Application lee los registros como `IQueryable` y no hay endpoints que los modifiquen. La BD no los protege; se acepta que alguien con acceso directo pueda alterarlos.
 12. **Registro de errores inesperados** (2026-11-13, RF-58, RF-59, RN-47 a RN-49). Nuevo módulo `errores`, que amplía el alcance de §1.3 de los requerimientos. Diseño en `docs/arquitectura.md` §5.2. Se decidió:
-    - **Qué se registra:** los `500` no controlados (rama final de `GlobalExceptionHandler`) y los fallos de envío de correo (`EnvioCorreos`). No se registran los `4xx` ni los errores al arrancar (seed, migraciones), que quedan solo en el log de consola.
+    - **Qué se registra:** los `500` no controlados (rama final de `GlobalExceptionHandler`) y los fallos de envío de correo (`EnvioCorreos`, hoy `EmailDispatcher`). No se registran los `4xx` ni los errores al arrancar (seed, migraciones), que quedan solo en el log de consola.
     - **Un registro por ocurrencia**, sin agrupar errores iguales, para conservar el identificador de operación de cada uno y poder buscar el error que reporta un usuario.
     - **Sin estado** (`Pendiente`/`Revisado`): el módulo solo permite ver los errores.
-    - **Conservación de 90 días**, configurable con `Errores:DiasRetencion`. Un `BackgroundService` depura al arrancar y cada 24 horas. A diferencia de la auditoría, estos registros sí se eliminan.
+    - **Conservación de 90 días**, configurable con `Errores:DiasRetencion` (hoy `ErrorLog:RetentionDays`). Un `BackgroundService` depura al arrancar y cada 24 horas. A diferencia de la auditoría, estos registros sí se eliminan.
     - **La depuración usa `ExecuteDeleteAsync`**, como única excepción a la prohibición de escribir fuera del change tracker: la tabla no se audita y así no se cargan los registros en memoria. Queda acotada a `registro_error` en la arquitectura (§5) y, al implementar el módulo, en AGENTS.md.
     - **Guardado aparte** en un scope y un `AppDbContext` nuevos, nunca en la transacción de la petición, y sin lanzar excepciones: si el registro falla, queda solo el log (RN-48).
     - Un solo paquete NuGet nuevo, aprobado por el usuario en T4 (2026-11-13): `Microsoft.Extensions.Hosting.Abstractions` 10.0.12 en Infrastructure, para el `BackgroundService` de la depuración. Es de Microsoft y ya forma parte del framework con el que corre la API.
 13. **Datos de prueba** (2026-11-13). Nuevo módulo `datos-prueba`, una herramienta de desarrollo sin RF ni RN nuevos. Se decidió:
-    - **Siembra al arrancar**, después del administrador inicial, solo con `DatosPrueba:Habilitado = true` y en `Development`.
+    - **Siembra al arrancar**, después del administrador inicial, solo con `DatosPrueba:Habilitado = true` (hoy `TestData:Enabled`) y en `Development`.
     - **Solo en una BD sin datos de negocio.** Para volver a sembrar, se borra la BD y se recrea con las migraciones (`dotnet ef database drop` + `update`).
     - **Datos variados con Bogus** (35.6.5, paquete nuevo aprobado por el usuario) y una semilla opcional para reproducirlos. Las cantidades se configuran en `appsettings`.
     - **Las entidades se crean con su dominio** y se guardan con el change tracker y `SaveChangesAsync`, en una transacción: la auditoría las registra con autor Sistema. No se usa `HasData` ni SQL.
@@ -113,7 +115,7 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
 
     [COR-02](../correcciones/COR-02-encabezados-cors.md) (2026-11-23): la política CORS expone `Retry-After` y `Location`, para que el frontend lea la espera de un `429` y la ruta del recurso creado en un `201`.
 
-    [COR-03](../correcciones/COR-03-contrato-openapi.md) (2026-11-24): las opciones JSON de MVC y de HTTP se configuran en un solo lugar (`OpcionesJson`), con enums como texto y números estrictos, para que el OpenAPI declare `integer` y los valores de cada enum.
+    [COR-03](../correcciones/COR-03-contrato-openapi.md) (2026-11-24): las opciones JSON de MVC y de HTTP se configuran en un solo lugar (`OpcionesJson`, hoy `JsonSettings`), con enums como texto y números estrictos, para que el OpenAPI declare `integer` y los valores de cada enum.
 
     [COR-04](../correcciones/COR-04-nombres-pruebas.md) (2026-11-26): los métodos de prueba pasan a inglés con su descripción en español en el `DisplayName`, y §8.1 de la arquitectura describe la regla de nombres como propia de la API, sin remitir al SPA. Reemplaza §2.8 (métodos) y el supuesto 4 de SPEC-nombres.
 

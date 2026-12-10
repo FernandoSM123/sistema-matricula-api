@@ -4,7 +4,7 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 8/13 tareas |
+| **Aprobada** | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 9/13 tareas |
 
 **Historial:**
 - 2026-12-09: v1 en revisión. El usuario preguntó si las pruebas de integración servirían para automatizar la prueba de los endpoints y si requerían Docker. Antes de redactar decidió:
@@ -24,6 +24,7 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 - 2026-12-09: T6 completada: cuentas, administradores y perfil propio (69 pruebas). Sin bugs. La carpeta de pruebas del perfil es `Perfil/` en lugar de `Me/` (CA1716).
 - 2026-12-09: T7 completada: estudiantes y profesores (15 clases). Sin bugs; notas en Ajustes de la matriz.
 - 2026-12-09: T8 completada: catálogos (cursos, aulas y periodos; 22 clases). Sin bugs; notas en Ajustes de la matriz.
+- 2026-12-09: T9 completada: grupos, horarios y oferta académica (13 clases). Sin bugs; notas en Ajustes de la matriz.
 - 2026-12-09: el usuario aprobó quitar `orden=nombre` de la arquitectura (C-03 de COR-08), porque nunca se implementó.
 
 ## Objetivo

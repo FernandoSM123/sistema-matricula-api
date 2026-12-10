@@ -25,7 +25,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | T6. Cuentas, administradores y perfil | Completada | ✅ | ✅ | ➖ | ✅ |
 | T7. Estudiantes y profesores | Completada | ✅ | ✅ | ➖ | ✅ |
 | T8. Catálogos: cursos, aulas y periodos | Completada | ✅ | ✅ | ➖ | ✅ |
-| T9. Grupos y oferta | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T9. Grupos y oferta | Completada | ✅ | ✅ | ➖ | ✅ |
 | T10. Matrículas y concurrencia | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Cambios de estado, auditoría y errores | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T12. Revisión de la cobertura de código | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -148,6 +148,10 @@ Ninguna.
 - Acceptance: filas 18, 37, 38 y 63 a 72 de la sección B.
 - Verify: `--filter "Rule=RN-18"` incluye las pruebas de `GetGrupoTests` y `ListGrupoEstudiantesTests`; cancelar un grupo con matrículas retira todas con motivo `CancelacionGrupo` (RN-12).
 - Files: `Grupos/*Tests.cs` (9), `OfertaAcademica/ListOfertaAcademicaTests.cs`, `Profesores/ListProfesorGruposTests.cs`, `Profesores/GetProfesorHorarioTests.cs`, `Perfil/ListMyGruposTests.cs`, `cobertura.md`.
+- Resultado (2026-12-09): 13 clases nuevas, 149 pruebas de grupos y oferta en verde.
+  - `--filter "Rule=RN-18"` incluye `GetGrupoTests`, `ListGrupoEstudiantesTests` y `ListGruposTests`. `ChangeEstado_Cancel_WithdrawsActiveMatriculas` comprueba que cancelar retira las matrículas activas con motivo `CancelacionGrupo` y libera los cupos, aun pasada la fecha límite (RN-12).
+  - Suite completa de 948 en verde dos veces seguidas (~8 min). Sin bugs. Una prueba falló por datos mal preparados (dos estudiantes con la misma cédula) y se corrigió.
+  - **Ajustes:** agregar un bloque responde 201; el builder matricula por id de estudiante. Notas en Ajustes de `cobertura.md`.
 
 ### T10. Matrículas y concurrencia
 - Acceptance: filas 16, 17, 19 a 21 y 73 a 76 de la sección B, incluida `CupoConcurrencyTests`.

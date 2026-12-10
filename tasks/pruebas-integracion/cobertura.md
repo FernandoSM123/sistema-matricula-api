@@ -148,7 +148,7 @@ Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso,
 | 15 | `PUT /me/datos-contacto` | Teléfono y dirección actualizados | `UpdateContactoRequest` | ➖ | ➖ | ➖ | No cambia el correo ni los demás datos | `UpdateContactoTests` | ✅ |
 | 16 | `GET /me/matriculas` | Sus matrículas, nunca las de otro | ➖ | ➖ | ➖ | Paginación, `estado=Activa` frente al historial, `periodoId`, `search` | ➖ | `ListMyMatriculasTests` | ⬜ |
 | 17 | `POST /me/matriculas` | `201` con `Location` a `/matriculas/{id}` | `EnrollMeRequest` | Grupo inexistente | `409` RN-02, RN-03, RN-04 (con el reloj), RN-05, RN-06, RN-11 | ➖ | `CuposOcupados` +1; auditoría | `EnrollMeTests` | ⬜ |
-| 18 | `GET /me/grupos` | Sus grupos en todos los estados | ➖ | ➖ | ➖ | Paginación, `periodoId`, `search` (NRC, curso) | ➖ | `ListMyGruposTests` | ⬜ |
+| 18 | `GET /me/grupos` | Sus grupos en todos los estados | ➖ | ➖ | ➖ | Paginación, `periodoId`, `search` (NRC, curso) | ➖ | `ListMyGruposTests` | ✅ |
 | 19 | `GET /me/horario` | Profesor: sus bloques; estudiante: los de sus matrículas activas; sin cancelados | ➖ | Sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetMyHorarioTests` | ⬜ |
 
 ### Estudiantes — `Estudiantes/`
@@ -177,8 +177,8 @@ Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso,
 | 34 | `POST /profesores/{id}/reactivar` | `204` | ➖ | Inexistente | ➖ | ➖ | Cuenta activa | `ReactivateProfesorTests` | ✅ |
 | 35 | `GET /profesores/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetProfesorTests` | ✅ |
 | 36 | `DELETE /profesores/{id}` | `204` | ➖ | Inexistente | `409 RN-34` si tuvo grupos, aun cancelados | ➖ | Borra su cuenta y sus refresh tokens | `DeleteProfesorTests` | ✅ |
-| 37 | `GET /profesores/{id}/grupos` | Sus grupos en todos los estados | ➖ | Inexistente | ➖ | Paginación, `periodoId`, `search` | ➖ | `ListProfesorGruposTests` | ⬜ |
-| 38 | `GET /profesores/{id}/horario` | Sus bloques, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetProfesorHorarioTests` | ⬜ |
+| 37 | `GET /profesores/{id}/grupos` | Sus grupos en todos los estados | ➖ | Inexistente | ➖ | Paginación, `periodoId`, `search` | ➖ | `ListProfesorGruposTests` | ✅ |
+| 38 | `GET /profesores/{id}/horario` | Sus bloques, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetProfesorHorarioTests` | ✅ |
 
 ### Cursos — `Cursos/`
 
@@ -223,16 +223,16 @@ Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso,
 
 | # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 63 | `POST /grupos` | `201` Planificado sin horarios | `CreateGrupoRequest` (`GrupoData`) | Curso, profesor, periodo o aula inexistentes | `409 RN-17` curso, profesor o aula inactivos; `409 RN-09` cupo mayor que la capacidad (no en Virtual); `409 RN-13` NRC | ➖ | ➖ | `CreateGrupoTests` | ⬜ |
-| 64 | `PUT /grupos/{id}` | Planificado: todo; Abierto a En curso: solo profesor, aula, modalidad y cupo | `UpdateGrupoRequest` | Inexistente | `409 RF-45` campo no editable en su estado, Finalizado o Cancelado, cupo menor que `CuposOcupados`; RN-17; RN-09; RN-13; RN-07; RN-08 | ➖ | ➖ | `UpdateGrupoTests` | ⬜ |
-| 65 | `POST /grupos/{id}/estado` | Cada transición del flujo; repetir el estado responde igual | `ChangeEstadoRequest` | Inexistente | `409 RF-47` transición inválida y abrir sin horarios | ➖ | Cancelar retira las matrículas activas con motivo `CancelacionGrupo` y libera cupos (RN-12), aun después de la fecha límite | `ChangeGrupoEstadoTests` | ⬜ |
-| 66 | `POST /grupos/{id}/horarios` | `200` con el grupo | `AddHorarioRequest` (RN-15) | Inexistente | `409 RN-14` traslape en el grupo; `RN-07` profesor; `RN-08` aula; `RN-06` estudiantes matriculados; `RF-48` Finalizado o Cancelado | ➖ | ➖ | `AddHorarioTests` | ⬜ |
-| 67 | `DELETE /grupos/{id}/horarios/{horarioId}` | `204` en Planificado | ➖ | Grupo u horario inexistentes | `409 RF-48` fuera de Planificado | ➖ | ➖ | `RemoveHorarioTests` | ⬜ |
-| 68 | `GET /grupos` | Admin: todos; profesor: solo los suyos; estudiante: solo Abierto, aunque filtren otra cosa (RN-18) | ➖ | ➖ | ➖ | Paginación, `cursoId`, `profesorId`, `periodoId`, `estado`, `modalidad`, `search` (COR-06); horarios ordenados (COR-05) | ➖ | `ListGruposTests` | ⬜ |
-| 69 | `GET /grupos/{id}` | Detalle con horarios y cupos | ➖ | Inexistente | `403 RN-18` profesor ajeno; estudiante en grupo no Abierto | ➖ | ➖ | `GetGrupoTests` | ⬜ |
-| 70 | `DELETE /grupos/{id}` | `204` en cualquier estado, con sus horarios | ➖ | Inexistente | `409 RN-34` si tuvo matrículas, aun retiradas | ➖ | ➖ | `DeleteGrupoTests` | ⬜ |
-| 71 | `GET /grupos/{id}/estudiantes` | Activos por defecto, sin teléfono ni dirección | ➖ | Inexistente | `403 RN-18` profesor ajeno | Paginación, `estado=Retirada`, `search` | ➖ | `ListGrupoEstudiantesTests` | ⬜ |
-| 72 | `GET /oferta-academica` | Abiertos del periodo vigente, incluidos los llenos (`cuposDisponibles = 0`) | ➖ | ➖ | ➖ | Paginación, `cursoId`, `modalidad`, `search`; sin vigente, lista vacía | ➖ | `ListOfertaAcademicaTests` | ⬜ |
+| 63 | `POST /grupos` | `201` Planificado sin horarios | `CreateGrupoRequest` (`GrupoData`) | Curso, profesor, periodo o aula inexistentes | `409 RN-17` curso, profesor o aula inactivos; `409 RN-09` cupo mayor que la capacidad (no en Virtual); `409 RN-13` NRC | ➖ | ➖ | `CreateGrupoTests` | ✅ |
+| 64 | `PUT /grupos/{id}` | Planificado: todo; Abierto a En curso: solo profesor, aula, modalidad y cupo | `UpdateGrupoRequest` | Inexistente | `409 RF-45` campo no editable en su estado, Finalizado o Cancelado, cupo menor que `CuposOcupados`; RN-17; RN-09; RN-13; RN-07; RN-08 | ➖ | ➖ | `UpdateGrupoTests` | ✅ |
+| 65 | `POST /grupos/{id}/estado` | Cada transición del flujo; repetir el estado responde igual | `ChangeEstadoRequest` | Inexistente | `409 RF-47` transición inválida y abrir sin horarios | ➖ | Cancelar retira las matrículas activas con motivo `CancelacionGrupo` y libera cupos (RN-12), aun después de la fecha límite | `ChangeGrupoEstadoTests` | ✅ |
+| 66 | `POST /grupos/{id}/horarios` | `200` con el grupo | `AddHorarioRequest` (RN-15) | Inexistente | `409 RN-14` traslape en el grupo; `RN-07` profesor; `RN-08` aula; `RN-06` estudiantes matriculados; `RF-48` Finalizado o Cancelado | ➖ | ➖ | `AddHorarioTests` | ✅ |
+| 67 | `DELETE /grupos/{id}/horarios/{horarioId}` | `204` en Planificado | ➖ | Grupo u horario inexistentes | `409 RF-48` fuera de Planificado | ➖ | ➖ | `RemoveHorarioTests` | ✅ |
+| 68 | `GET /grupos` | Admin: todos; profesor: solo los suyos; estudiante: solo Abierto, aunque filtren otra cosa (RN-18) | ➖ | ➖ | ➖ | Paginación, `cursoId`, `profesorId`, `periodoId`, `estado`, `modalidad`, `search` (COR-06); horarios ordenados (COR-05) | ➖ | `ListGruposTests` | ✅ |
+| 69 | `GET /grupos/{id}` | Detalle con horarios y cupos | ➖ | Inexistente | `403 RN-18` profesor ajeno; estudiante en grupo no Abierto | ➖ | ➖ | `GetGrupoTests` | ✅ |
+| 70 | `DELETE /grupos/{id}` | `204` en cualquier estado, con sus horarios | ➖ | Inexistente | `409 RN-34` si tuvo matrículas, aun retiradas | ➖ | ➖ | `DeleteGrupoTests` | ✅ |
+| 71 | `GET /grupos/{id}/estudiantes` | Activos por defecto, sin teléfono ni dirección | ➖ | Inexistente | `403 RN-18` profesor ajeno | Paginación, `estado=Retirada`, `search` | ➖ | `ListGrupoEstudiantesTests` | ✅ |
+| 72 | `GET /oferta-academica` | Abiertos del periodo vigente, incluidos los llenos (`cuposDisponibles = 0`) | ➖ | ➖ | ➖ | Paginación, `cursoId`, `modalidad`, `search`; sin vigente, lista vacía | ➖ | `ListOfertaAcademicaTests` | ✅ |
 
 ### Matrículas — `Matriculas/`
 
@@ -300,3 +300,9 @@ Cambios a esta matriz durante la implementación, con su motivo.
   - Fila 49: RN-09 solo cuenta los grupos activos (no Finalizado ni Cancelado), y la capacidad puede igualar el cupo.
   - Fila 57: la fecha local se prueba llevando el reloj a las 02:00 UTC del día siguiente (20:00 en Costa Rica). Un periodo que abre ese día UTC todavía no es vigente. El trait `Rule` de ese caso es `Decision-9`. Con dos candidatos gana el que abrió la matrícula más tarde.
   - `TestDataBuilder`: `CreateCursoAsync` admite el código; `CreateAulaAsync`, el código y la ubicación; `CreatePeriodoAsync`, el nombre.
+- T9 (2026-12-09):
+  - Fila 66: agregar un bloque responde `201 Created` con `Location` al grupo, no `200`. Se verificó en el controller y la prueba lo exige. Los bloques también se agregan de Abierto a En curso; solo Finalizado y Cancelado los rechazan (RF-48).
+  - Fila 67: un bloque inexistente o de otro grupo responde 404 antes de revisar el estado.
+  - Fila 69: el estudiante también ve un grupo de cualquier estado en el que tiene o tuvo matrícula (activa o retirada). Lo dice el servicio y la prueba lo cubre.
+  - Fila 64: RN-17 solo revisa lo que el grupo empieza a usar: conservar un curso, profesor o aula que ya tenía y quedaron inactivos se permite.
+  - `TestDataBuilder.CreateMatriculaAsync` admite el id del estudiante (por ejemplo, `TestAccount.PersonaId`).

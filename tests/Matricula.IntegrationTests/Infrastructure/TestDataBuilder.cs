@@ -189,16 +189,22 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
     /// Una matrícula activa, ocupando un cupo del grupo como lo hace la matrícula real (<c>Grupo.TakeCupo</c>), en
     /// el mismo guardado. No valida las reglas de RF-51: sirve para preparar el estado previo de una prueba.
     /// </summary>
-    public async Task<Matricula.Domain.Entities.Matricula> CreateMatriculaAsync(Estudiante estudiante, Grupo grupo)
+    public Task<Matricula.Domain.Entities.Matricula> CreateMatriculaAsync(Estudiante estudiante, Grupo grupo)
     {
         ArgumentNullException.ThrowIfNull(estudiante);
+        return CreateMatriculaAsync(estudiante.Id, grupo);
+    }
+
+    /// <summary>Igual que la anterior, con el id del estudiante (por ejemplo, <c>TestAccount.PersonaId</c>).</summary>
+    public async Task<Matricula.Domain.Entities.Matricula> CreateMatriculaAsync(int estudianteId, Grupo grupo)
+    {
         ArgumentNullException.ThrowIfNull(grupo);
 
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var grupoRastreado = await db.Grupos.SingleAsync(g => g.Id == grupo.Id);
         grupoRastreado.TakeCupo();
-        var matricula = new Matricula.Domain.Entities.Matricula(estudiante.Id, grupo.Id, Today);
+        var matricula = new Matricula.Domain.Entities.Matricula(estudianteId, grupo.Id, Today);
         db.Matriculas.Add(matricula);
         await db.SaveChangesAsync();
         return matricula;

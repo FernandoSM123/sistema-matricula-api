@@ -11,7 +11,7 @@ namespace Matricula.IntegrationTests.Usuarios;
 
 /// <summary>
 /// <c>POST /api/v1/usuarios/{id}/reenviar-temporal</c>: el administrador envía una nueva temporal de 72 horas (RF-12).
-/// Puede llamarlo: Administrador. Reglas: RN-23, RN-27, RN-29, RN-48. Spec: <c>specs/SPEC-acceso.md</c>.
+/// Puede llamarlo: Administrador. Reglas: RN-23, RN-27, RN-29, RN-48. Spec: <c>specs/SPEC-02-acceso.md</c>.
 /// Matriz: sección B, fila 7.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]

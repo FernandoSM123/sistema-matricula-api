@@ -6,7 +6,7 @@ namespace Matricula.IntegrationTests.Administradores;
 
 /// <summary>
 /// <c>GET /api/v1/administradores</c>: listado paginado con búsqueda y filtro por estado (RF-55, RN-41, COR-07).
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-acceso.md</c>. Matriz: sección B, fila 11.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-02-acceso.md</c>. Matriz: sección B, fila 11.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListAdministradoresTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

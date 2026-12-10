@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Perfil;
 
 /// <summary>
 /// <c>POST /api/v1/me/matriculas</c>: el estudiante se matricula en un grupo Abierto dentro de las fechas (RF-51).
-/// Puede llamarlo: Estudiante. Reglas: RN-02, RN-03, RN-04, RN-05, RN-06, RN-11. Spec: <c>specs/SPEC-matriculas.md</c>.
+/// Puede llamarlo: Estudiante. Reglas: RN-02, RN-03, RN-04, RN-05, RN-06, RN-11. Spec: <c>specs/SPEC-07-matriculas.md</c>.
 /// Matriz: sección B, fila 17.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]

@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Periodos;
 
 /// <summary>
 /// <c>POST /api/v1/periodos</c>: registra un periodo académico con sus fechas (RF-39).
-/// Puede llamarlo: Administrador. Reglas: RN-13, RN-16. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 55.
+/// Puede llamarlo: Administrador. Reglas: RN-13, RN-16. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 55.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class CreatePeriodoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

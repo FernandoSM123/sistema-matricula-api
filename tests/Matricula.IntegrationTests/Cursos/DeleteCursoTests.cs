@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Cursos;
 
 /// <summary>
 /// <c>DELETE /api/v1/cursos/{id}</c>: elimina un curso que nunca tuvo grupos (RF-33).
-/// Puede llamarlo: Administrador. Reglas: RN-34. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 44.
+/// Puede llamarlo: Administrador. Reglas: RN-34. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 44.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class DeleteCursoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

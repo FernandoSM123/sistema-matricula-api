@@ -13,7 +13,7 @@ namespace Matricula.IntegrationTests.Auditoria;
 /// <summary>
 /// <c>GET /api/v1/auditoria</c>: consulta de la auditoría, del más reciente al más antiguo, con <c>cambios</c> como
 /// objeto JSON (RF-59). Las fechas de los filtros son locales del instituto. Puede llamarlo: Administrador.
-/// Spec: <c>specs/SPEC-auditoria.md</c>. Matriz: sección B, fila 77.
+/// Spec: <c>specs/SPEC-08-auditoria.md</c>. Matriz: sección B, fila 77.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListAuditoriaTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

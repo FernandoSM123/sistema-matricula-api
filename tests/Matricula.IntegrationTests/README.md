@@ -1,6 +1,6 @@
 # Pruebas de integración
 
-Levantan la API completa en memoria (`WebApplicationFactory<Program>`) sobre una BD PostgreSQL real, `matricula_tests`, y la prueban por HTTP: endpoints, validaciones, permisos, reglas de negocio y efectos (correos, auditoría, sesiones). Diseño en [`specs/SPEC-pruebas-integracion.md`](../../specs/SPEC-pruebas-integracion.md); qué cubre cada prueba, en la matriz [`tasks/pruebas-integracion/cobertura.md`](../../tasks/pruebas-integracion/cobertura.md).
+Levantan la API completa en memoria (`WebApplicationFactory<Program>`) sobre una BD PostgreSQL real, `matricula_tests`, y la prueban por HTTP: endpoints, validaciones, permisos, reglas de negocio y efectos (correos, auditoría, sesiones). Diseño en [`specs/SPEC-14-pruebas-integracion.md`](../../specs/SPEC-14-pruebas-integracion.md); qué cubre cada prueba, en la matriz [`tasks/14-pruebas-integracion/cobertura.md`](../../tasks/14-pruebas-integracion/cobertura.md).
 
 ## Requisitos
 
@@ -66,7 +66,7 @@ dotnet test tests/Matricula.IntegrationTests --list-tests                       
 /// <summary>
 /// <c>POST /api/v1/me/matriculas</c>: un estudiante se matricula a sí mismo (RF-51).
 /// Puede llamarlo: Estudiante. Reglas: RN-02 a RN-06 y RN-11.
-/// Spec: <c>specs/SPEC-matriculas.md</c>. Matriz: fila 17.
+/// Spec: <c>specs/SPEC-07-matriculas.md</c>. Matriz: fila 17.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class EnrollMeTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

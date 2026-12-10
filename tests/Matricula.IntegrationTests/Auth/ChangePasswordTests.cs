@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Auth;
 /// <summary>
 /// <c>POST /api/v1/auth/cambiar-contrasena</c>: cambio de la contraseña propia con la actual (RF-09).
 /// Pueden llamarlo: Administrador, Profesor y Estudiante. Reglas: RF-09, RN-25, RN-26, RN-33, RN-52.
-/// Spec: <c>specs/SPEC-acceso.md</c>. Matriz: sección B, fila 5.
+/// Spec: <c>specs/SPEC-02-acceso.md</c>. Matriz: sección B, fila 5.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ChangePasswordTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

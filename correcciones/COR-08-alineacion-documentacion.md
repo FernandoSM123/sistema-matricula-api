@@ -2,7 +2,7 @@
 
 | Estado | Fecha | Origen | Módulos afectados |
 |---|---|---|---|
-| **Cerrado** (implementado en la tarea T1 de [pruebas-integracion](../tasks/pruebas-integracion/todo.md)) | 2026-12-09 | Análisis general del proyecto pedido por el usuario | Ninguno en el código; documentos: `docs/arquitectura.md`, `docs/requerimientos.md`, `specs/mapa-modulos.md` |
+| **Cerrado** (implementado en la tarea T1 de [pruebas-integracion](../tasks/14-pruebas-integracion/todo.md)) | 2026-12-09 | Análisis general del proyecto pedido por el usuario | Ninguno en el código; documentos: `docs/arquitectura.md`, `docs/requerimientos.md`, `specs/mapa-modulos.md` |
 
 ## Contexto
 
@@ -109,7 +109,7 @@ Además: ninguna ruta de `docs/arquitectura.md` queda sin `/v1`, y `orden=` no a
 
 ## Historial
 
-- 2026-12-09: abierto, en revisión junto con SPEC-pruebas-integracion (Alcance, punto 4).
+- 2026-12-09: abierto, en revisión junto con SPEC-14-pruebas-integracion (Alcance, punto 4).
 - 2026-12-09: el usuario aprobó la decisión de C-03 (quitar `orden=nombre`).
 - 2026-12-09: aprobado por el usuario junto con la spec. Los cinco puntos quedan Pendientes para la tarea T1 del módulo.
 - 2026-12-09: implementado y verificado en `pruebas-integracion` T1. Se agregó la decisión 13 del mapa a C-05. Cerrado.

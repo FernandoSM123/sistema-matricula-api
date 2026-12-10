@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Estudiantes;
 
 /// <summary>
 /// <c>GET /api/v1/estudiantes/{id}</c>: detalle de un estudiante, con el estado de su cuenta (RF-16, RN-38).
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-estudiantes.md</c>. Matriz: sección B, fila 29.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-03-estudiantes.md</c>. Matriz: sección B, fila 29.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class GetEstudianteTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

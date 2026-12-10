@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Profesores;
 
 /// <summary>
 /// <c>PUT /api/v1/profesores/{id}</c>: datos personales, laborales y correo de un profesor (RF-22).
-/// Puede llamarlo: Administrador. Reglas: RN-13, RN-31. Spec: <c>specs/SPEC-profesores.md</c>. Matriz: sección B, fila 32.
+/// Puede llamarlo: Administrador. Reglas: RN-13, RN-31. Spec: <c>specs/SPEC-04-profesores.md</c>. Matriz: sección B, fila 32.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class UpdateProfesorTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

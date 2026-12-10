@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Cursos;
 
 /// <summary>
 /// <c>GET /api/v1/cursos</c>: catálogo paginado con búsqueda y filtros por nivel y estado (RF-31, RN-41, COR-07).
-/// Pueden llamarlo: Administrador, Profesor y Estudiante. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 40.
+/// Pueden llamarlo: Administrador, Profesor y Estudiante. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 40.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListCursosTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

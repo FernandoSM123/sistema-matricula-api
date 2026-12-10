@@ -13,7 +13,7 @@ namespace Matricula.IntegrationTests.Auth;
 /// <summary>
 /// <c>POST /api/v1/auth/login</c>: inicio de sesión con la contraseña definitiva o con una temporal (RF-06, RF-07, RF-11).
 /// Puede llamarlo: Anónimo. Reglas: RN-23, RN-24, RN-27, RN-29, RN-52; el <c>429</c> está en <c>RateLimitTests</c>.
-/// Spec: <c>specs/SPEC-acceso.md</c> y <c>specs/SPEC-sesiones.md</c>. Matriz: sección B, fila 1.
+/// Spec: <c>specs/SPEC-02-acceso.md</c> y <c>specs/SPEC-12-sesiones.md</c>. Matriz: sección B, fila 1.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class LoginTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

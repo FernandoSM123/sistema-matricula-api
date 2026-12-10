@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Profesores;
 
 /// <summary>
 /// <c>POST /api/v1/profesores/{id}/desactivar</c>: desactiva la cuenta del profesor (RF-23, RN-38).
-/// Puede llamarlo: Administrador. Reglas: RN-37, RN-38. Spec: <c>specs/SPEC-profesores.md</c>. Matriz: sección B, fila 33.
+/// Puede llamarlo: Administrador. Reglas: RN-37, RN-38. Spec: <c>specs/SPEC-04-profesores.md</c>. Matriz: sección B, fila 33.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class DeactivateProfesorTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

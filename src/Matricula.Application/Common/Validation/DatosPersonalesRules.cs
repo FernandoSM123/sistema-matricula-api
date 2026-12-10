@@ -5,7 +5,7 @@ namespace Matricula.Application.Common.Validation;
 
 /// <summary>
 /// Formato de los datos personales, compartido por administradores, estudiantes y profesores
-/// (supuesto 6 de specs/SPEC-acceso.md).
+/// (supuesto 6 de specs/SPEC-02-acceso.md).
 /// </summary>
 public static class DatosPersonalesRules
 {
@@ -37,7 +37,7 @@ public static class DatosPersonalesRules
         rule
             .MaximumLength(250).WithMessage("La dirección no puede superar los 250 caracteres.");
 
-    /// <summary>Opcional; no futura ni anterior a 1900 (supuesto 7 de specs/SPEC-estudiantes.md).</summary>
+    /// <summary>Opcional; no futura ni anterior a 1900 (supuesto 7 de specs/SPEC-03-estudiantes.md).</summary>
     public static IRuleBuilderOptions<T, DateOnly?> FechaNacimiento<T>(this IRuleBuilder<T, DateOnly?> rule, ILocalClock localClock) =>
         rule
             .Must(fecha => fecha is null || fecha <= localClock.Today())
@@ -49,7 +49,7 @@ public static class DatosPersonalesRules
         rule
             .MaximumLength(100).WithMessage("La especialidad no puede superar los 100 caracteres.");
 
-    /// <summary>Opcional; admite fechas futuras, pero no anteriores a 1900 (supuesto 3 de specs/SPEC-profesores.md).</summary>
+    /// <summary>Opcional; admite fechas futuras, pero no anteriores a 1900 (supuesto 3 de specs/SPEC-04-profesores.md).</summary>
     public static IRuleBuilderOptions<T, DateOnly?> FechaContratacion<T>(this IRuleBuilder<T, DateOnly?> rule) =>
         rule
             .Must(fecha => fecha is null || fecha >= FechaMinima)

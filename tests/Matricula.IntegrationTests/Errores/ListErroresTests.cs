@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Errores;
 /// <summary>
 /// <c>GET /api/v1/errores</c>: registro de errores, del más reciente al más antiguo, sin el detalle técnico (RF-60).
 /// Las fechas de los filtros son locales del instituto. Puede llamarlo: Administrador.
-/// Spec: <c>specs/SPEC-registro-errores.md</c>. Matriz: sección B, fila 78.
+/// Spec: <c>specs/SPEC-09-errores.md</c>. Matriz: sección B, fila 78.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListErroresTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

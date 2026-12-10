@@ -10,7 +10,7 @@ namespace Matricula.IntegrationTests.Auth;
 /// <summary>
 /// <c>POST /api/v1/auth/cambio-obligatorio</c>: quien ingresó con una temporal define su contraseña (RF-07).
 /// Puede llamarlo: una cuenta con el cambio pendiente; con otra responde <c>403</c> (matriz de acceso, nota 1).
-/// Reglas: RN-23, RN-24, RN-25, RN-26, RN-33. Spec: <c>specs/SPEC-acceso.md</c>. Matriz: sección B, fila 4.
+/// Reglas: RN-23, RN-24, RN-25, RN-26, RN-33. Spec: <c>specs/SPEC-02-acceso.md</c>. Matriz: sección B, fila 4.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class RequiredPasswordChangeTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

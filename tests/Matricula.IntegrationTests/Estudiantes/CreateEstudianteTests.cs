@@ -11,7 +11,7 @@ namespace Matricula.IntegrationTests.Estudiantes;
 
 /// <summary>
 /// <c>POST /api/v1/estudiantes</c>: el administrador registra un estudiante con una cuenta de temporal (RF-02, RF-05).
-/// Puede llamarlo: Administrador. Reglas: RN-13, RN-22, RN-39, RN-48. Spec: <c>specs/SPEC-estudiantes.md</c>.
+/// Puede llamarlo: Administrador. Reglas: RN-13, RN-22, RN-39, RN-48. Spec: <c>specs/SPEC-03-estudiantes.md</c>.
 /// Matriz: sección B, fila 22.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]

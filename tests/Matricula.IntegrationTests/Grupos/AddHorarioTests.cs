@@ -9,7 +9,7 @@ namespace Matricula.IntegrationTests.Grupos;
 
 /// <summary>
 /// <c>POST /api/v1/grupos/{id}/horarios</c>: agrega un bloque semanal al grupo (RF-48).
-/// Puede llamarlo: Administrador. Reglas: RN-06, RN-07, RN-08, RN-14, RN-15, RF-48. Spec: <c>specs/SPEC-grupos.md</c>.
+/// Puede llamarlo: Administrador. Reglas: RN-06, RN-07, RN-08, RN-14, RN-15, RF-48. Spec: <c>specs/SPEC-06-grupos.md</c>.
 /// Matriz: sección B, fila 66.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]

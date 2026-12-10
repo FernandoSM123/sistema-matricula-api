@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Errores;
 
 /// <summary>
 /// <c>GET /api/v1/errores/{id}</c>: detalle técnico de un error, con la excepción completa (RF-60).
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-registro-errores.md</c>. Matriz: sección B, fila 79.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-09-errores.md</c>. Matriz: sección B, fila 79.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class GetErrorTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

@@ -10,7 +10,7 @@ namespace Matricula.IntegrationTests.Grupos;
 /// <summary>
 /// <c>POST /api/v1/grupos/{id}/estado</c>: avanza el grupo por su flujo Planificado → Abierto → Cerrado → En curso →
 /// Finalizado, o lo cancela (RF-47). Cancelar retira las matrículas activas (RN-12).
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-grupos.md</c>. Matriz: sección B, fila 65.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-06-grupos.md</c>. Matriz: sección B, fila 65.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ChangeGrupoEstadoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

@@ -9,7 +9,7 @@ namespace Matricula.IntegrationTests.Profesores;
 
 /// <summary>
 /// <c>DELETE /api/v1/profesores/{id}</c>: elimina a un profesor que nunca tuvo grupos, con su cuenta (RF-23).
-/// Puede llamarlo: Administrador. Reglas: RN-34, RN-35. Spec: <c>specs/SPEC-profesores.md</c>. Matriz: sección B, fila 36.
+/// Puede llamarlo: Administrador. Reglas: RN-34, RN-35. Spec: <c>specs/SPEC-04-profesores.md</c>. Matriz: sección B, fila 36.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class DeleteProfesorTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

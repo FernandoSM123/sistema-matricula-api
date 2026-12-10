@@ -9,7 +9,7 @@ namespace Matricula.IntegrationTests.Profesores;
 
 /// <summary>
 /// <c>POST /api/v1/profesores</c>: el administrador registra un profesor con una cuenta de temporal (RF-21, RF-05).
-/// Puede llamarlo: Administrador. Reglas: RN-13, RN-22, RN-39. Spec: <c>specs/SPEC-profesores.md</c>.
+/// Puede llamarlo: Administrador. Reglas: RN-13, RN-22, RN-39. Spec: <c>specs/SPEC-04-profesores.md</c>.
 /// Matriz: sección B, fila 30.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]

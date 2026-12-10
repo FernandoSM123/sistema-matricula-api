@@ -48,7 +48,7 @@ Sin el campo, el SPA tendría que pedir `GET /grupos/{id}` por cada fila (hasta 
 - **No cambian** los filtros, el orden de los grupos ni lo que ve cada rol (RN-18). Cada rol solo recibe los horarios de grupos que ya puede listar; los de los grupos `Abierto` ya son públicos en la oferta (RF-50).
 - **Compatibilidad:** es un campo nuevo, así que ningún cliente se rompe. Un grupo sin bloques trae una lista vacía, nunca `null`.
 
-**Documentos afectados:** `GrupoResponse.cs` (record y comentario XML), `GrupoProjections.cs`, `GrupoService.cs`, `specs/SPEC-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
+**Documentos afectados:** `GrupoResponse.cs` (record y comentario XML), `GrupoProjections.cs`, `GrupoService.cs`, `specs/SPEC-06-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
 
 **Estado:** Completado.
 
@@ -90,7 +90,7 @@ Los criterios 1 a 3 se mantienen.
    - `SortHorarios_SameDay_OrdersByStartTime`: "Los bloques del mismo día se ordenan por hora de inicio".
    - `SortHorarios_Empty_ReturnsEmpty`: "Un grupo sin bloques devuelve una lista vacía".
 2. **C-01:** agregar `Horarios` a `GrupoResponse`, proyectarlos en `ToResponseExpression`, ordenar los de cada grupo en `QueryPageAsync` y actualizar el comentario XML.
-3. **Documentación:** `specs/SPEC-grupos.md` (las filas de los cuatro listados en el alcance §2 y el historial), la decisión 14 de `specs/mapa-modulos.md` y el cierre de este documento y de su fila en `correcciones/README.md`.
+3. **Documentación:** `specs/SPEC-06-grupos.md` (las filas de los cuatro listados en el alcance §2 y el historial), la decisión 14 de `specs/mapa-modulos.md` y el cierre de este documento y de su fila en `correcciones/README.md`.
 4. `dotnet build` sin warnings y las pruebas unitarias en verde. Un commit que cite B-08 y COR-05.
 
 Sin paquetes nuevos, sin cambios de esquema de BD ni migraciones, y sin cambios en las reglas de negocio.
@@ -117,7 +117,7 @@ Sin paquetes nuevos, sin cambios de esquema de BD ni migraciones, y sin cambios 
 - `GrupoService.QueryPageAsync`: ordena los bloques de cada grupo de la página después de la consulta.
 - `OfertaAcademicaService.ListAsync`: usa el helper en lugar de su copia del orden.
 - `tests/Matricula.UnitTests/Grupos/GrupoProjectionsTests.cs` (nuevo): las tres pruebas del plan.
-- Documentación: `specs/SPEC-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
+- Documentación: `specs/SPEC-06-grupos.md` (alcance §2 e historial) y la decisión 14 de `specs/mapa-modulos.md`.
 
 ## Resultado de la verificación
 
@@ -141,7 +141,7 @@ Para la verificación se levantó una instancia aparte en `:5023`, con la BD de 
 Cuando se cierre este documento, el SPA:
 - Regenera `src/app/api/schema.d.ts` con `pnpm api:types`.
 - Cierra la fila B-08 de `docs/requerimientos.md` (sección 8).
-- Resuelve la decisión 1 de `specs/SPEC-catalogos.md`.
+- Resuelve la decisión 1 de `specs/SPEC-05-catalogos.md`.
 
 ---
 

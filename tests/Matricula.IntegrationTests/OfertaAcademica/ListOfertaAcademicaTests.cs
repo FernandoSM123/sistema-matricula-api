@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.OfertaAcademica;
 
 /// <summary>
 /// <c>GET /api/v1/oferta-academica</c>: grupos Abiertos del periodo vigente, incluidos los llenos (RF-49). Es anónimo.
-/// Spec: <c>specs/SPEC-grupos.md</c>. Matriz: sección B, fila 72.
+/// Spec: <c>specs/SPEC-06-grupos.md</c>. Matriz: sección B, fila 72.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListOfertaAcademicaTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

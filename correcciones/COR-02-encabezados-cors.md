@@ -43,7 +43,7 @@ En el olvido de contraseña y el registro público, el frontend volvería a habi
 
 **Decisión:** opción **a**. Los segundos de espera no revelan nada que el cliente no pueda deducir por su cuenta, así que exponerlos no es un riesgo.
 
-**Documentos afectados:** `specs/SPEC-fundacion.md` (alcance de CORS, verificación e historial), `README.md` (sección CORS), `docs/arquitectura.md` §4 y `specs/mapa-modulos.md` (decisión 14).
+**Documentos afectados:** `specs/SPEC-01-fundacion.md` (alcance de CORS, verificación e historial), `README.md` (sección CORS), `docs/arquitectura.md` §4 y `specs/mapa-modulos.md` (decisión 14).
 
 **Estado:** Completado.
 
@@ -67,7 +67,7 @@ En el olvido de contraseña y el registro público, el frontend volvería a habi
 
 - `Program.cs`: la política CORS por defecto agrega `.WithExposedHeaders(HeaderNames.RetryAfter, HeaderNames.Location)`, con las constantes de `Microsoft.Net.Http.Headers` (ya incluido en ASP.NET Core; sin paquetes nuevos).
 - El encabezado `Access-Control-Expose-Headers` solo se envía en respuestas a un origen permitido. Con `Cors:OrigenesPermitidos` vacío no cambia nada.
-- Documentación: `README.md` (sección CORS), `SPEC-fundacion.md` (alcance, verificación manual e historial), `docs/arquitectura.md` §4 y decisión 14 de `specs/mapa-modulos.md`.
+- Documentación: `README.md` (sección CORS), `SPEC-01-fundacion.md` (alcance, verificación manual e historial), `docs/arquitectura.md` §4 y decisión 14 de `specs/mapa-modulos.md`.
 
 ## Resultado de la verificación
 

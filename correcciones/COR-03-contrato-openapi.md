@@ -38,7 +38,7 @@ ASP.NET Core tiene dos juegos de opciones JSON:
 
 **Decisión:** opción **b**. El `400` sale con el mensaje en español de `RespuestaModeloInvalido` ("El valor enviado no tiene el formato esperado."), sin nombres de tipos internos. `Matricula.Api.http` no envía números como texto: los valores entre comillas (`cedula`, `telefono`, `nrc`) son strings en los DTO.
 
-**Documentos afectados:** `specs/SPEC-fundacion.md` (alcance, verificación e historial), `docs/arquitectura.md` §3 y `specs/mapa-modulos.md` (decisión 14).
+**Documentos afectados:** `specs/SPEC-01-fundacion.md` (alcance, verificación e historial), `docs/arquitectura.md` §3 y `specs/mapa-modulos.md` (decisión 14).
 
 **Estado:** Completado.
 
@@ -82,7 +82,7 @@ Los dos enums se usan como anulables en algunos DTO (`Rol? UsuarioRol` en `Regis
 
 **Decisión:** opción **a**, aprobada por el usuario. No cambia el comportamiento de la API, solo el documento OpenAPI.
 
-**Documentos afectados:** `specs/SPEC-fundacion.md` (alcance e historial).
+**Documentos afectados:** `specs/SPEC-01-fundacion.md` (alcance e historial).
 
 **Estado:** Completado.
 
@@ -94,7 +94,7 @@ Los dos enums se usan como anulables en algunos DTO (`Rol? UsuarioRol` en `Regis
 - `Program.cs`: `AddJsonOptions` y el nuevo `ConfigureHttpJsonOptions` llaman a `OpcionesJson.Configurar`.
 - `src/Matricula.Api/Common/EnumSinNullSchemaTransformer.cs` (nuevo, C-03): un `IOpenApiSchemaTransformer` que, en los esquemas de un enum (o de un enum anulable), quita los `null` de la lista `enum`. Se registra en `AddOpenApi` junto a `BearerSecuritySchemeTransformer`.
 - Sin paquetes nuevos ni cambios de esquema de BD.
-- Documentación: `SPEC-fundacion.md` (alcance, verificación manual e historial), `docs/arquitectura.md` §3 y la decisión 14 de `specs/mapa-modulos.md`.
+- Documentación: `SPEC-01-fundacion.md` (alcance, verificación manual e historial), `docs/arquitectura.md` §3 y la decisión 14 de `specs/mapa-modulos.md`.
 
 ## Resultado de la verificación
 

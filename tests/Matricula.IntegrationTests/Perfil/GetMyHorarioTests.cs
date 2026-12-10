@@ -9,7 +9,7 @@ namespace Matricula.IntegrationTests.Perfil;
 /// <summary>
 /// <c>GET /api/v1/me/horario</c>: el horario semanal de quien inició sesión (RF-25, RF-55). Al profesor, los bloques de
 /// sus grupos; al estudiante, los de sus matrículas activas; en los dos casos sin grupos cancelados.
-/// Pueden llamarlo: Profesor y Estudiante. Spec: <c>specs/SPEC-horarios.md</c>. Matriz: sección B, fila 19.
+/// Pueden llamarlo: Profesor y Estudiante. Spec: <c>specs/SPEC-06-grupos.md</c> y <c>specs/SPEC-07-matriculas.md</c>. Matriz: sección B, fila 19.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class GetMyHorarioTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

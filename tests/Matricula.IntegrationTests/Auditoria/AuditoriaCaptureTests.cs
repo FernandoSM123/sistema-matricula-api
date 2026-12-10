@@ -16,7 +16,7 @@ namespace Matricula.IntegrationTests.Auditoria;
 /// Captura automática de la auditoría en <c>AppDbContext.SaveChangesAsync</c> (RF-59, RN-42 a RN-46): qué se registra
 /// al crear, modificar y eliminar, cómo se enmascaran los secretos, qué cambios técnicos no se registran y quién queda
 /// como autor. No es un endpoint: se observa por la base de datos después de operaciones reales de la API.
-/// Spec: <c>specs/SPEC-auditoria.md</c>. Matriz: sección C, "Captura de la auditoría".
+/// Spec: <c>specs/SPEC-08-auditoria.md</c>. Matriz: sección C, "Captura de la auditoría".
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class AuditoriaCaptureTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

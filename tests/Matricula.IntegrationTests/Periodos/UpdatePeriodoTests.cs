@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Periodos;
 
 /// <summary>
 /// <c>PUT /api/v1/periodos/{id}</c>: corrige el nombre o las fechas de un periodo, también pasado (RF-39).
-/// Puede llamarlo: Administrador. Reglas: RN-13, RN-16. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 59.
+/// Puede llamarlo: Administrador. Reglas: RN-13, RN-16. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 59.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class UpdatePeriodoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

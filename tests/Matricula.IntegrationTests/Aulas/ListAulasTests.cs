@@ -6,7 +6,7 @@ namespace Matricula.IntegrationTests.Aulas;
 
 /// <summary>
 /// <c>GET /api/v1/aulas</c>: listado paginado con búsqueda y filtro por estado (RF-35, RN-41, COR-07).
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 48.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 48.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListAulasTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

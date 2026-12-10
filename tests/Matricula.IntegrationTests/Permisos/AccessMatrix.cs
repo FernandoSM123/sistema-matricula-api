@@ -1,7 +1,7 @@
 namespace Matricula.IntegrationTests.Permisos;
 
 /// <summary>
-/// Quién puede llamar a cada endpoint: la sección A de <c>tasks/pruebas-integracion/cobertura.md</c> (y §2.2 de
+/// Quién puede llamar a cada endpoint: la sección A de <c>tasks/14-pruebas-integracion/cobertura.md</c> (y §2.2 de
 /// <c>docs/requerimientos.md</c>), fila por fila y con el mismo número. Si cambia el acceso de un endpoint, se cambian
 /// las dos en el mismo commit. La recorre <see cref="AuthorizationMatrixTests"/>.
 /// <para>

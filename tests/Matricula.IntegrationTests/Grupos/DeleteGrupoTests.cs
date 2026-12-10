@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Grupos;
 
 /// <summary>
 /// <c>DELETE /api/v1/grupos/{id}</c>: elimina un grupo sin matrículas, en cualquier estado, con sus horarios (RF-44).
-/// Puede llamarlo: Administrador. Reglas: RN-34. Spec: <c>specs/SPEC-grupos.md</c>. Matriz: sección B, fila 70.
+/// Puede llamarlo: Administrador. Reglas: RN-34. Spec: <c>specs/SPEC-06-grupos.md</c>. Matriz: sección B, fila 70.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class DeleteGrupoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

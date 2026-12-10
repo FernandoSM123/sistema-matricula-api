@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Cursos;
 
 /// <summary>
 /// <c>PUT /api/v1/cursos/{id}</c>: modifica un curso, también inactivo (RF-32).
-/// Puede llamarlo: Administrador. Reglas: RN-13. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 41.
+/// Puede llamarlo: Administrador. Reglas: RN-13. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 41.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class UpdateCursoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

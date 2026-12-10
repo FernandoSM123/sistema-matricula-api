@@ -10,7 +10,7 @@ namespace Matricula.IntegrationTests.Auth;
 /// <summary>
 /// <c>POST /api/v1/auth/logout</c>: cierra todas las sesiones de la cuenta (RF-08).
 /// Puede llamarlo: cualquier cuenta con sesión, también con el cambio de contraseña pendiente.
-/// Reglas: RN-46, RN-52. Spec: <c>specs/SPEC-acceso.md</c> y <c>specs/SPEC-sesiones.md</c>. Matriz: sección B, fila 6.
+/// Reglas: RN-46, RN-52. Spec: <c>specs/SPEC-02-acceso.md</c> y <c>specs/SPEC-12-sesiones.md</c>. Matriz: sección B, fila 6.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class LogoutTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

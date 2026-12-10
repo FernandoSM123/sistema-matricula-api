@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Perfil;
 
 /// <summary>
 /// <c>GET /api/v1/me/matriculas</c>: las matrículas del estudiante que inició sesión, activas y retiradas (RF-54).
-/// Puede llamarlo: Estudiante. Spec: <c>specs/SPEC-matriculas.md</c>. Matriz: sección B, fila 16.
+/// Puede llamarlo: Estudiante. Spec: <c>specs/SPEC-07-matriculas.md</c>. Matriz: sección B, fila 16.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListMyMatriculasTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

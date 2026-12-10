@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Auth;
 /// <summary>
 /// <c>POST /api/v1/auth/olvido-contrasena</c>: envía una contraseña temporal de 1 hora (RF-10).
 /// Puede llamarlo: Anónimo. Reglas: RN-23, RN-27, RN-28, RN-29, RN-32; el <c>429</c> está en <c>RateLimitTests</c>.
-/// Spec: <c>specs/SPEC-acceso.md</c>. Matriz: sección B, fila 3.
+/// Spec: <c>specs/SPEC-02-acceso.md</c>. Matriz: sección B, fila 3.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ForgotPasswordTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

@@ -204,7 +204,7 @@ En Scalar, pega el `accessToken` en la autenticación Bearer. `src/Matricula.Api
 
 ### Datos de prueba (solo desarrollo)
 
-Para no crear datos a mano, la API puede sembrar al arrancar cursos, aulas, tres periodos (pasado, vigente y futuro), profesores, estudiantes, grupos con horarios y matrículas. Los datos se generan con [Bogus](https://github.com/bchavez/Bogus) y cumplen las reglas del sistema: sin traslapes, con cupos consistentes y con grupos y matrículas en todos sus estados. El detalle está en `specs/SPEC-datos-prueba.md`.
+Para no crear datos a mano, la API puede sembrar al arrancar cursos, aulas, tres periodos (pasado, vigente y futuro), profesores, estudiantes, grupos con horarios y matrículas. Los datos se generan con [Bogus](https://github.com/bchavez/Bogus) y cumplen las reglas del sistema: sin traslapes, con cupos consistentes y con grupos y matrículas en todos sus estados. El detalle está en `specs/SPEC-10-datos-prueba.md`.
 
 **Activarlo** en user-secrets. La contraseña de las cuentas de prueba debe cumplir la política (8 caracteres, una mayúscula y un número):
 

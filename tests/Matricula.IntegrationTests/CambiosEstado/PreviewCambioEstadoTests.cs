@@ -12,7 +12,7 @@ namespace Matricula.IntegrationTests.CambiosEstado;
 /// <c>GET /api/v1/periodos/{id}/cambios-estado/{proceso}</c>: vista previa de un cambio de estado en lote de los grupos
 /// del periodo (RF-61). Clasifica los grupos en <c>aCambiar</c>, <c>aCancelar</c> y <c>excluidos</c>, y avisa si todavía
 /// no llegó la fecha del proceso. No cambia nada. Puede llamarlo: Administrador.
-/// Spec: <c>specs/SPEC-cambios-estado.md</c>. Matriz: sección B, fila 61.
+/// Spec: <c>specs/SPEC-13-cambios-estado.md</c>. Matriz: sección B, fila 61.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class PreviewCambioEstadoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

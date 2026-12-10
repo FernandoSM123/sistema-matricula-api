@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Aulas;
 
 /// <summary>
 /// <c>POST /api/v1/aulas/{id}/desactivar</c>: retira el aula (RF-37).
-/// Puede llamarlo: Administrador. Reglas: RN-37. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 50.
+/// Puede llamarlo: Administrador. Reglas: RN-37. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 50.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class DeactivateAulaTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

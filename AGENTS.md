@@ -6,7 +6,7 @@ API REST en .NET 10 + EF Core 10 + PostgreSQL para la matrícula de un instituto
 - **Qué construir:** `docs/requerimientos.md` (RF-01..RF-61, reglas RN-01..RN-52).
 - **Cómo construirlo:** `docs/arquitectura.md` (stack, capas, convenciones REST, EF Core, seguridad, orden de implementación).
 - **Mapa de módulos:** `specs/mapa-modulos.md` (ids, dependencias, orden y decisiones aprobadas).
-- **Specs por módulo:** `specs/SPEC-<modulo>.md` · **Plan y tareas por módulo:** `tasks/<modulo>/plan.md`, `tasks/<modulo>/todo.md`.
+- **Specs por módulo:** `specs/SPEC-<nn>-<modulo>.md` · **Plan y tareas por módulo:** `tasks/<nn>-<modulo>/plan.md`, `tasks/<nn>-<modulo>/todo.md`. `<nn>` es el número de dos cifras del módulo en el orden de construcción de `specs/mapa-modulos.md` (01 `fundacion` … 14 `pruebas-integracion`); un módulo nuevo toma el siguiente.
 - **Correcciones posteriores al cierre de los módulos:** `correcciones/COR-<nn>-<tema>.md`, con su índice en `correcciones/README.md`.
 
 Si algo de una spec contradice estos documentos, detente y pregunta; no elijas por tu cuenta.
@@ -24,7 +24,7 @@ dotnet ef database drop --force --project src/Matricula.Infrastructure --startup
 dotnet ef database update --project src/Matricula.Infrastructure --startup-project src/Matricula.Api
 ```
 
-Datos de prueba (solo `Development`): `TestData:Enabled` y `TestData:Password` en user-secrets; solo siembran sobre una BD sin datos de negocio. Detalle en `README.md` y `specs/SPEC-datos-prueba.md`.
+Datos de prueba (solo `Development`): `TestData:Enabled` y `TestData:Password` en user-secrets; solo siembran sobre una BD sin datos de negocio. Detalle en `README.md` y `specs/SPEC-10-datos-prueba.md`.
 
 Entorno: PostgreSQL y smtp4dev instalados localmente; **no se usa Docker** (el `docker-compose.yml` es solo una alternativa opcional).
 
@@ -64,7 +64,7 @@ Entorno: PostgreSQL y smtp4dev instalados localmente; **no se usa Docker** (el `
 - Guardar o registrar en logs contraseñas o temporales; poner secretos en `appsettings*.json` (usar user-secrets).
 
 ## Flujo de trabajo
-Usar la skill **spec-driven-development**: mapa de capacidades → `specs/SPEC-<modulo>.md` → `tasks/<modulo>/plan.md` → `tasks/<modulo>/todo.md` → implementación tarea por tarea, con aprobación en cada fase. Commits pequeños que citen RF/RN cuando aplique.
+Usar la skill **spec-driven-development**: mapa de capacidades → `specs/SPEC-<nn>-<modulo>.md` → `tasks/<nn>-<modulo>/plan.md` → `tasks/<nn>-<modulo>/todo.md` → implementación tarea por tarea, con aprobación en cada fase. Commits pequeños que citen RF/RN cuando aplique.
 
 **Estados (mantenerlos al día):**
 - Cada spec lleva en su cabecera su estado, el de su plan y sus tareas, el avance y un historial de cambios.

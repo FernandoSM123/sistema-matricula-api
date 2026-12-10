@@ -6,7 +6,7 @@ namespace Matricula.IntegrationTests.Profesores;
 
 /// <summary>
 /// <c>GET /api/v1/profesores</c>: listado paginado con búsqueda (también por especialidad) y filtro por estado
-/// (RF-22, RN-41, COR-07). Puede llamarlo: Administrador. Spec: <c>specs/SPEC-profesores.md</c>. Matriz: sección B, fila 31.
+/// (RF-22, RN-41, COR-07). Puede llamarlo: Administrador. Spec: <c>specs/SPEC-04-profesores.md</c>. Matriz: sección B, fila 31.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListProfesoresTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

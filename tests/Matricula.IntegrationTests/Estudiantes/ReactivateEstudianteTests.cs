@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Estudiantes;
 
 /// <summary>
 /// <c>POST /api/v1/estudiantes/{id}/reactivar</c>: el estudiante que regresa se reactiva (RF-19, RN-38, RN-39).
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-estudiantes.md</c>. Matriz: sección B, fila 28.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-03-estudiantes.md</c>. Matriz: sección B, fila 28.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ReactivateEstudianteTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

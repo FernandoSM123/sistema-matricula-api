@@ -11,7 +11,7 @@ namespace Matricula.IntegrationTests.Grupos;
 /// <summary>
 /// <c>GET /api/v1/grupos/{id}/estudiantes</c>: lista de estudiantes del grupo (RF-50). Por defecto, las matrículas
 /// activas; sin teléfono ni dirección. El profesor solo consulta sus grupos (RN-18).
-/// Pueden llamarlo: Administrador y Profesor. Spec: <c>specs/SPEC-matriculas.md</c>. Matriz: sección B, fila 71.
+/// Pueden llamarlo: Administrador y Profesor. Spec: <c>specs/SPEC-07-matriculas.md</c>. Matriz: sección B, fila 71.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListGrupoEstudiantesTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

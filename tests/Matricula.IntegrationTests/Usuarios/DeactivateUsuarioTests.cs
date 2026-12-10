@@ -10,7 +10,7 @@ namespace Matricula.IntegrationTests.Usuarios;
 /// <summary>
 /// <c>POST /api/v1/usuarios/{id}/desactivar</c>: la cuenta deja de poder ingresar y sus sesiones terminan (RF-14).
 /// Puede llamarlo: Administrador. Reglas: RN-29, RN-30, RN-36, RN-37, RN-38, RN-52.
-/// Spec: <c>specs/SPEC-acceso.md</c>. Matriz: sección B, fila 8.
+/// Spec: <c>specs/SPEC-02-acceso.md</c>. Matriz: sección B, fila 8.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class DeactivateUsuarioTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

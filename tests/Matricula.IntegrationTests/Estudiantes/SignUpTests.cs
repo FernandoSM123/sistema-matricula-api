@@ -12,7 +12,7 @@ namespace Matricula.IntegrationTests.Estudiantes;
 /// <summary>
 /// <c>POST /api/v1/estudiantes/registro</c>: registro público de un estudiante con su propia contraseña (RF-01).
 /// Puede llamarlo: Anónimo. Reglas: RN-19, RN-21, RN-26, RN-45; el <c>429</c> está en <c>RateLimitTests</c>.
-/// Spec: <c>specs/SPEC-estudiantes.md</c>. Matriz: sección B, fila 23.
+/// Spec: <c>specs/SPEC-03-estudiantes.md</c>. Matriz: sección B, fila 23.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class SignUpTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

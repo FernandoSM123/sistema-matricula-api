@@ -1,6 +1,6 @@
 # Mapa de módulos — API Sistema de Matrícula
 
-Índice de los módulos del sistema. Cada módulo tiene su spec en `specs/SPEC-<id>.md`, su plan y sus tareas en `tasks/<id>/plan.md` y `tasks/<id>/todo.md`, y se construye en el orden indicado (Specify → Plan → Tasks → Implement). Los ids son estables: no se renombran.
+Índice de los módulos del sistema. Cada módulo tiene su spec en `specs/SPEC-<nn>-<id>.md`, su plan y sus tareas en `tasks/<nn>-<id>/plan.md` y `tasks/<nn>-<id>/todo.md`, donde `<nn>` es su número en el orden de construcción, y se construye en el orden indicado (Specify → Plan → Tasks → Implement). Los ids son estables: no se renombran.
 
 | Id | Responsabilidad | RF | RN principales | Depende de |
 |---|---|---|---|---|
@@ -18,31 +18,31 @@
 | `cambios-estado` | Cambios de estado de los grupos de un periodo en lote, ejecutados a mano por el administrador: un proceso por transición (apertura, cierre, inicio, finalización), con vista previa de los grupos que cambian, se cancelan (sin matrículas al iniciar) o se excluyen, y aviso si todavía no llegó la fecha del periodo; sin cambios automáticos (`GET` y `POST /api/v1/periodos/{id}/cambios-estado/{proceso}`) | RF-61 (nuevo) | RF-47, RN-12, RN-42 | grupos, matriculas |
 | `pruebas-integracion` | Pruebas de integración automáticas de los endpoints sobre PostgreSQL local (`matricula_tests`, recreada en cada corrida con las migraciones y vaciada con `TRUNCATE` antes de cada prueba, sin Docker), con `WebApplicationFactory` y correo y reloj falsos; cobertura de los 79 endpoints según una matriz de casos (camino feliz, `401`, `403`, `400`, `404`, `409` por regla, listados y efectos) y revisión de la cobertura de código. Incluye la alineación de la documentación viva con el código ([COR-08](../correcciones/COR-08-alineacion-documentacion.md)) | — (verifica los existentes) | — | todos los módulos |
 
-**Orden de construcción:** `fundacion` → `acceso` → (`estudiantes`, `profesores`, `catalogos` en cualquier orden) → `grupos` → `matriculas` → `auditoria` → `errores` → `datos-prueba` → corrección [`nombres`](SPEC-nombres.md) → `sesiones` → `cambios-estado` → `pruebas-integracion`
+**Orden de construcción:** `fundacion` → `acceso` → (`estudiantes`, `profesores`, `catalogos` en cualquier orden) → `grupos` → `matriculas` → `auditoria` → `errores` → `datos-prueba` → corrección [`nombres`](SPEC-11-nombres.md) → `sesiones` → `cambios-estado` → `pruebas-integracion`
 
 ## Estado de los módulos
 
 | Módulo | Spec | Plan | Tareas | Avance | Estado del módulo |
 |---|---|---|---|---|---|
-| `fundacion` | [Aprobada](SPEC-fundacion.md) | [Aprobado](../tasks/fundacion/plan.md) | [Aprobadas](../tasks/fundacion/todo.md) | 6/6 | Completado |
-| `acceso` | [Aprobada](SPEC-acceso.md) | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 13/13 | Completado |
-| `estudiantes` | [Aprobada](SPEC-estudiantes.md) | [Aprobado](../tasks/estudiantes/plan.md) | [Aprobadas](../tasks/estudiantes/todo.md) | 9/9 | Completado |
-| `profesores` | [Aprobada](SPEC-profesores.md) | [Aprobado](../tasks/profesores/plan.md) | [Aprobadas](../tasks/profesores/todo.md) | 7/7 | Completado |
-| `catalogos` | [Aprobada](SPEC-catalogos.md) | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 10/10 | Completado |
-| `grupos` | [Aprobada](SPEC-grupos.md) | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 13/13 | Completado |
-| `matriculas` | [Aprobada](SPEC-matriculas.md) | [Aprobado](../tasks/matriculas/plan.md) | [Aprobadas](../tasks/matriculas/todo.md) | 13/13 | Completado |
-| `auditoria` | [Aprobada](SPEC-auditoria.md) | [Aprobado](../tasks/auditoria/plan.md) | [Aprobadas](../tasks/auditoria/todo.md) | 5/5 | Completado |
-| `errores` | [Aprobada](SPEC-errores.md) | [Aprobado](../tasks/errores/plan.md) | [Aprobadas](../tasks/errores/todo.md) | 6/6 | Completado |
-| `datos-prueba` | [Aprobada](SPEC-datos-prueba.md) | [Aprobado](../tasks/datos-prueba/plan.md) | [Aprobadas](../tasks/datos-prueba/todo.md) | 6/6 | Completado |
-| `sesiones` | [Aprobada](SPEC-sesiones.md) | [Aprobado](../tasks/sesiones/plan.md) | [Aprobadas](../tasks/sesiones/todo.md) | 6/6 | Completado |
-| `cambios-estado` | [Aprobada](SPEC-cambios-estado.md) | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 4/4 | Completado |
-| `pruebas-integracion` | [Aprobada](SPEC-pruebas-integracion.md) | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 12/13 | En implementación |
+| `fundacion` | [Aprobada](SPEC-01-fundacion.md) | [Aprobado](../tasks/01-fundacion/plan.md) | [Aprobadas](../tasks/01-fundacion/todo.md) | 6/6 | Completado |
+| `acceso` | [Aprobada](SPEC-02-acceso.md) | [Aprobado](../tasks/02-acceso/plan.md) | [Aprobadas](../tasks/02-acceso/todo.md) | 13/13 | Completado |
+| `estudiantes` | [Aprobada](SPEC-03-estudiantes.md) | [Aprobado](../tasks/03-estudiantes/plan.md) | [Aprobadas](../tasks/03-estudiantes/todo.md) | 9/9 | Completado |
+| `profesores` | [Aprobada](SPEC-04-profesores.md) | [Aprobado](../tasks/04-profesores/plan.md) | [Aprobadas](../tasks/04-profesores/todo.md) | 7/7 | Completado |
+| `catalogos` | [Aprobada](SPEC-05-catalogos.md) | [Aprobado](../tasks/05-catalogos/plan.md) | [Aprobadas](../tasks/05-catalogos/todo.md) | 10/10 | Completado |
+| `grupos` | [Aprobada](SPEC-06-grupos.md) | [Aprobado](../tasks/06-grupos/plan.md) | [Aprobadas](../tasks/06-grupos/todo.md) | 13/13 | Completado |
+| `matriculas` | [Aprobada](SPEC-07-matriculas.md) | [Aprobado](../tasks/07-matriculas/plan.md) | [Aprobadas](../tasks/07-matriculas/todo.md) | 13/13 | Completado |
+| `auditoria` | [Aprobada](SPEC-08-auditoria.md) | [Aprobado](../tasks/08-auditoria/plan.md) | [Aprobadas](../tasks/08-auditoria/todo.md) | 5/5 | Completado |
+| `errores` | [Aprobada](SPEC-09-errores.md) | [Aprobado](../tasks/09-errores/plan.md) | [Aprobadas](../tasks/09-errores/todo.md) | 6/6 | Completado |
+| `datos-prueba` | [Aprobada](SPEC-10-datos-prueba.md) | [Aprobado](../tasks/10-datos-prueba/plan.md) | [Aprobadas](../tasks/10-datos-prueba/todo.md) | 6/6 | Completado |
+| `sesiones` | [Aprobada](SPEC-12-sesiones.md) | [Aprobado](../tasks/12-sesiones/plan.md) | [Aprobadas](../tasks/12-sesiones/todo.md) | 6/6 | Completado |
+| `cambios-estado` | [Aprobada](SPEC-13-cambios-estado.md) | [Aprobado](../tasks/13-cambios-estado/plan.md) | [Aprobadas](../tasks/13-cambios-estado/todo.md) | 4/4 | Completado |
+| `pruebas-integracion` | [Aprobada](SPEC-14-pruebas-integracion.md) | [Aprobado](../tasks/14-pruebas-integracion/plan.md) | [Aprobadas](../tasks/14-pruebas-integracion/todo.md) | 12/13 | En implementación |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 
 | Corrección | Spec | Plan | Tareas | Avance | Estado |
 |---|---|---|---|---|---|
-| `nombres` | [Aprobada](SPEC-nombres.md) | [Aprobado](../tasks/nombres/plan.md) | [Aprobadas](../tasks/nombres/todo.md) | 7/7 | Completado |
+| `nombres` | [Aprobada](SPEC-11-nombres.md) | [Aprobado](../tasks/11-nombres/plan.md) | [Aprobadas](../tasks/11-nombres/todo.md) | 7/7 | Completado |
 
 **Estados de un documento** (spec, plan o lista de tareas):
 - **Borrador:** se está escribiendo.
@@ -117,7 +117,7 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
 
     [COR-03](../correcciones/COR-03-contrato-openapi.md) (2026-11-24): las opciones JSON de MVC y de HTTP se configuran en un solo lugar (`OpcionesJson`, hoy `JsonSettings`), con enums como texto y números estrictos, para que el OpenAPI declare `integer` y los valores de cada enum.
 
-    [COR-04](../correcciones/COR-04-nombres-pruebas.md) (2026-11-26): los métodos de prueba pasan a inglés con su descripción en español en el `DisplayName`, y §8.1 de la arquitectura describe la regla de nombres como propia de la API, sin remitir al SPA. Reemplaza §2.8 (métodos) y el supuesto 4 de SPEC-nombres.
+    [COR-04](../correcciones/COR-04-nombres-pruebas.md) (2026-11-26): los métodos de prueba pasan a inglés con su descripción en español en el `DisplayName`, y §8.1 de la arquitectura describe la regla de nombres como propia de la API, sin remitir al SPA. Reemplaza §2.8 (métodos) y el supuesto 4 de SPEC-11-nombres.
 
     [COR-05](../correcciones/COR-05-horarios-listados-grupos.md) (2026-11-30): `GrupoResponse` trae los bloques de horario de cada grupo, así que los cuatro listados de grupos los devuelven (brecha B-08 del frontend). El orden de los bloques (de lunes a domingo y por hora de inicio) vive en un solo helper, `GrupoProjections.SortHorarios`, que comparten el detalle, los listados y la oferta.
 
@@ -125,17 +125,18 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
 
     [COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md) (2026-12-09): `incluirInactivos` de los cinco listados con estado (administradores, estudiantes, profesores, cursos y aulas) se reemplaza por `estado` = `Activos` (por defecto), `Inactivos` o `Todos` (`EstadoFilter`), validado; el listado de cursos valida también `nivel`. Los periodos de prueba se llaman `<año> - <romano> ciclo` y la siembra agrega errores de prueba marcados como tales.
 
-15. **Idioma de los nombres** (2026-11-26, corrección `nombres`). El dominio del instituto se nombra en español (entidades y sus propiedades, enums y sus valores, rutas, controllers, carpetas de funcionalidad, mensajes y comentarios) y todo lo técnico en inglés (clases técnicas, métodos, constantes, carpetas técnicas, opciones y sus claves). Los nombres combinados van primero con el dominio (`CursoService`, `CreateCursoRequest`) y los verbos en inglés (`EnrollAsync`). La regla está en `docs/arquitectura.md` §8.1 y las tablas completas de los renombres en [SPEC-nombres](SPEC-nombres.md). No cambian las tablas, el JSON ni las rutas; sí los nombres de los esquemas del OpenAPI y las claves de configuración (ver el README).
+15. **Idioma de los nombres** (2026-11-26, corrección `nombres`). El dominio del instituto se nombra en español (entidades y sus propiedades, enums y sus valores, rutas, controllers, carpetas de funcionalidad, mensajes y comentarios) y todo lo técnico en inglés (clases técnicas, métodos, constantes, carpetas técnicas, opciones y sus claves). Los nombres combinados van primero con el dominio (`CursoService`, `CreateCursoRequest`) y los verbos en inglés (`EnrollAsync`). La regla está en `docs/arquitectura.md` §8.1 y las tablas completas de los renombres en [SPEC-11-nombres](SPEC-11-nombres.md). No cambian las tablas, el JSON ni las rutas; sí los nombres de los esquemas del OpenAPI y las claves de configuración (ver el README).
 
-    **Los documentos históricos conservan los nombres viejos:** las specs, planes y tareas de los módulos ya cerrados y las correcciones COR-01 a COR-03 describen el código como era cuando se escribieron y no se reescriben. Para el nombre actual de algo, ver las tablas de SPEC-nombres.
-16. **Renovación de la sesión** (2026-11-26, módulo `sesiones`, RF-60, RN-50 a RN-52). El refresh token, que estaba fuera del alcance de `acceso`, pasa a ser el módulo [`sesiones`](SPEC-sesiones.md). Se decidió:
+    **Los documentos históricos conservan los nombres viejos:** las specs, planes y tareas de los módulos ya cerrados y las correcciones COR-01 a COR-03 describen el código como era cuando se escribieron y no se reescriben. Para el nombre actual de algo, ver las tablas de SPEC-11-nombres.
+16. **Renovación de la sesión** (2026-11-26, módulo `sesiones`, RF-60, RN-50 a RN-52). El refresh token, que estaba fuera del alcance de `acceso`, pasa a ser el módulo [`sesiones`](SPEC-12-sesiones.md). Se decidió:
     - El token de acceso dura 15 minutos y la sesión 8 horas desde el ingreso, sin extenderse al renovar (`Jwt:AccessTokenMinutes`, `Jwt:RefreshTokenMinutes`).
     - El refresh token viaja en el body (el SPA lo guarda en `sessionStorage`), nunca en una cookie; en la BD (`refresh_token`) solo se guarda su hash. La entidad técnica `RefreshToken` se nombra en inglés y no se audita (RN-46).
     - Rotación en cada renovación y anulación de la familia ante un reuso, sin margen de gracia. Todos los rechazos dan el mismo `401` con `code: "RF-60"`.
     - El fin de las sesiones se apoya en el `SecurityStamp`: logout (cierra todas las sesiones de la cuenta), cambio de contraseña y desactivación. Eliminar a un estudiante o profesor borra sus sesiones en el mismo guardado; las vencidas se limpian al iniciar sesión.
     - La ruta `POST /api/v1/auth/refresh` es anónima y aparece en el OpenAPI con el candado de Bearer, como las demás rutas anónimas, porque el esquema se declara para todo el documento (decisión del usuario).
-17. **Cambios de estado en lote** (2026-12-09, módulo [`cambios-estado`](SPEC-cambios-estado.md), RF-61). El usuario preguntó si los grupos pasan solos a En curso y Finalizado; hoy no, y se decidió que **siga sin haber cambios automáticos** (ni `BackgroundService` ni Hangfire). En su lugar:
+17. **Cambios de estado en lote** (2026-12-09, módulo [`cambios-estado`](SPEC-13-cambios-estado.md), RF-61). El usuario preguntó si los grupos pasan solos a En curso y Finalizado; hoy no, y se decidió que **siga sin haber cambios automáticos** (ni `BackgroundService` ni Hangfire). En su lugar:
     - Cuatro procesos por periodo, que el administrador ejecuta por separado desde el SPA: apertura, cierre, inicio y finalización. Cada uno avanza un solo paso de RF-47; los estados intermedios se respetan.
     - Una **vista previa** (`GET /api/v1/periodos/{id}/cambios-estado/{proceso}`) con los grupos que cambian, los que se cancelan y los excluidos con su motivo, y un aviso (que no bloquea) si todavía no llegó la fecha del periodo.
     - Una **ejecución** (`POST` en la misma ruta) con los grupos que el administrador confirmó; cada uno se reevalúa y los que ya no cumplen se omiten. Un solo guardado, auditado con el mismo identificador de operación.
     - En la apertura se excluyen los grupos sin horarios; en el inicio, los grupos sin matrículas se cancelan.
+18. **Numeración de specs y tareas** (2026-12-10, a pedido del usuario). Los archivos de spec y las carpetas de tareas llevan el número de dos cifras del módulo en el orden de construcción (`specs/SPEC-01-fundacion.md` … `specs/SPEC-14-pruebas-integracion.md`, `tasks/01-fundacion/` … `tasks/14-pruebas-integracion/`), para que se listen en ese orden. La corrección `nombres` lleva el 11, su lugar en el orden. Los ids de los módulos no cambian; un módulo nuevo toma el siguiente número.

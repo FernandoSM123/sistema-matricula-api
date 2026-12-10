@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Aulas;
 
 /// <summary>
 /// <c>POST /api/v1/aulas</c>: registra un aula (RF-34).
-/// Puede llamarlo: Administrador. Reglas: RN-13, RN-39. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 47.
+/// Puede llamarlo: Administrador. Reglas: RN-13, RN-39. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 47.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class CreateAulaTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

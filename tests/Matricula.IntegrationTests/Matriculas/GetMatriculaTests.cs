@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Matriculas;
 
 /// <summary>
 /// <c>GET /api/v1/matriculas/{id}</c>: detalle de una matrícula (RF-54). El estudiante solo ve las suyas (RN-18).
-/// Pueden llamarlo: Administrador y Estudiante. Spec: <c>specs/SPEC-matriculas.md</c>. Matriz: sección B, fila 74.
+/// Pueden llamarlo: Administrador y Estudiante. Spec: <c>specs/SPEC-07-matriculas.md</c>. Matriz: sección B, fila 74.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class GetMatriculaTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

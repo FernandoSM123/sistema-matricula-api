@@ -44,7 +44,7 @@ Al planear el frontend se registraron cuatro brechas (B-01 a B-04): cosas que el
 - `docs/requerimientos.md`:
   - §7 Seguridad: agregar "la consulta del periodo vigente" a las excepciones que no requieren sesión.
   - §2 (rol Visitante) y la matriz §2.2: el visitante también consulta el periodo vigente.
-- `specs/SPEC-catalogos.md`: historial y alcance de RF-38.
+- `specs/SPEC-05-catalogos.md`: historial y alcance de RF-38.
 
 **Verificación manual:**
 - `GET /periodos/vigente` sin token → `200` con el periodo, o `404` si no hay ninguno vigente.
@@ -54,7 +54,7 @@ Al planear el frontend se registraron cuatro brechas (B-01 a B-04): cosas que el
 - `PeriodosController.ObtenerVigente` pasa de `[Authorize]` a `[AllowAnonymous]`, como la oferta académica. Se quitan sus respuestas `401` y `403` de OpenAPI y se actualiza su comentario XML.
 - Documentación:
   - `docs/requerimientos.md`: rol Visitante (§2), una fila nueva en la matriz §2.2, RF-38 y las excepciones de §7.
-  - `SPEC-catalogos.md`: usuarios, tabla de endpoints e historial.
+  - `SPEC-05-catalogos.md`: usuarios, tabla de endpoints e historial.
   - `README.md`: sección de endpoints sin sesión, que tampoco mencionaba la oferta académica.
   - `Matricula.Api.http`: la petición ya no envía token.
   - `specs/mapa-modulos.md`: decisión 14.
@@ -92,14 +92,14 @@ No se probó el `404` sin periodo vigente, porque habría que modificar los peri
 - Agregar `int? PersonaId` a `PerfilResponse`, con el id del administrador, estudiante o profesor según el rol. Es `null` solo si la cuenta no tiene persona asociada, lo que RN-31 no permite.
 - Se aplica a los tres roles para que el contrato sea uniforme, aunque hoy solo el administrador lo necesita. El estudiante edita sus datos con `/me/datos-contacto` y el profesor no edita los suyos.
 
-**Documentos afectados:** `specs/SPEC-acceso.md` (historial y respuesta del perfil).
+**Documentos afectados:** `specs/SPEC-02-acceso.md` (historial y respuesta del perfil).
 
 **Verificación manual:** `GET /me` con un token de cada rol devuelve el `personaId` correcto, y con el del administrador funciona `PUT /administradores/{personaId}`.
 
 **Implementación (2026-11-17):**
 - `PerfilResponse` tiene `int? PersonaId` justo después de `UsuarioId`.
 - `AuthService.ObtenerPerfilAsync` proyecta el `Id` junto con los datos personales de cada tabla, en la misma consulta. No agrega consultas a la BD.
-- Documentación: comentario de `GET /me` en `Matricula.Api.http` e historial y alcance de `SPEC-acceso.md`.
+- Documentación: comentario de `GET /me` en `Matricula.Api.http` e historial y alcance de `SPEC-02-acceso.md`.
 
 **Resultado de la verificación** (BD de desarrollo con los datos de prueba):
 
@@ -148,13 +148,13 @@ Si en el futuro hiciera falta, la alternativa más simple es un endpoint de solo
 
 **Documentos afectados:**
 - `docs/requerimientos.md`: el texto citado en RF-10.
-- `specs/SPEC-acceso.md` y `src/Matricula.Api/Matricula.Api.http`, si citan el mensaje.
+- `specs/SPEC-02-acceso.md` y `src/Matricula.Api/Matricula.Api.http`, si citan el mensaje.
 
 **Verificación manual:** `POST /auth/olvido-contrasena` con un correo existente y con uno inexistente devuelve el mismo mensaje, con "recibirá".
 
 **Implementación (2026-11-17):**
 - `AuthService.MensajeOlvido` cambia a "recibirá".
-- Documentación: texto de RF-10 en `docs/requerimientos.md`, comentario del olvido en `Matricula.Api.http` e historial de `SPEC-acceso.md`.
+- Documentación: texto de RF-10 en `docs/requerimientos.md`, comentario del olvido en `Matricula.Api.http` e historial de `SPEC-02-acceso.md`.
 
 **Resultado de la verificación:**
 - `POST /auth/olvido-contrasena` con `no-existe@prueba.test` → `200` con `"Si el correo está registrado, recibirá una contraseña temporal."` ✅

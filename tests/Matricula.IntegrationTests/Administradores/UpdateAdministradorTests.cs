@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Administradores;
 
 /// <summary>
 /// <c>PUT /api/v1/administradores/{id}</c>: datos personales y correo de cualquier administrador, incluido el propio
-/// (RF-55). Puede llamarlo: Administrador. Reglas: RN-13, RN-31. Spec: <c>specs/SPEC-acceso.md</c>.
+/// (RF-55). Puede llamarlo: Administrador. Reglas: RN-13, RN-31. Spec: <c>specs/SPEC-02-acceso.md</c>.
 /// Matriz: sección B, fila 12.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]

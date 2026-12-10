@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Usuarios;
 
 /// <summary>
 /// <c>POST /api/v1/usuarios/{id}/reactivar</c>: la cuenta vuelve a poder ingresar (RF-14, RN-39).
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-acceso.md</c>. Matriz: sección B, fila 9.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-02-acceso.md</c>. Matriz: sección B, fila 9.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ReactivateUsuarioTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

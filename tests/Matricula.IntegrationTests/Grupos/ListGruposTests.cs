@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Grupos;
 /// <summary>
 /// <c>GET /api/v1/grupos</c>: listado de grupos (RF-46). El administrador ve todos; el profesor, solo los suyos; el
 /// estudiante, solo los Abiertos (RN-18). Pueden llamarlo: Administrador, Profesor y Estudiante.
-/// Spec: <c>specs/SPEC-grupos.md</c>. Matriz: sección B, fila 68.
+/// Spec: <c>specs/SPEC-06-grupos.md</c>. Matriz: sección B, fila 68.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListGruposTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

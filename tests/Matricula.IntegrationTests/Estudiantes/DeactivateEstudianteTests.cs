@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Estudiantes;
 /// <summary>
 /// <c>POST /api/v1/estudiantes/{id}/desactivar</c>: desactiva la cuenta del estudiante (RF-19, RN-38).
 /// Puede llamarlo: Administrador. Reglas: RN-36, RN-38. Las mismas reglas por <c>/usuarios/{id}/desactivar</c> están en
-/// <c>DeactivateUsuarioTests</c>. Spec: <c>specs/SPEC-estudiantes.md</c>. Matriz: sección B, fila 26.
+/// <c>DeactivateUsuarioTests</c>. Spec: <c>specs/SPEC-03-estudiantes.md</c>. Matriz: sección B, fila 26.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class DeactivateEstudianteTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

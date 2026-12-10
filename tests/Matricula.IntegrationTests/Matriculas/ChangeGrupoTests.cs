@@ -12,7 +12,7 @@ namespace Matricula.IntegrationTests.Matriculas;
 /// <c>POST /api/v1/matriculas/{id}/cambio-grupo</c>: pasa la matrícula a otro grupo del mismo curso y periodo, en una
 /// sola operación: la original queda Retirada con motivo <c>CambioGrupo</c> y se crea la nueva (RF-53).
 /// Pueden llamarlo: Administrador y Estudiante. Reglas: RF-53, RN-02, RN-03, RN-06, RN-10, RN-11, RN-18.
-/// Spec: <c>specs/SPEC-matriculas.md</c>. Matriz: sección B, fila 76.
+/// Spec: <c>specs/SPEC-07-matriculas.md</c>. Matriz: sección B, fila 76.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ChangeGrupoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

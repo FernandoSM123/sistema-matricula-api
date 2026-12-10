@@ -9,7 +9,7 @@ namespace Matricula.IntegrationTests.Sesiones;
 /// <c>POST /api/v1/auth/refresh</c>: renueva el token de acceso y rota el refresh token (RF-60).
 /// Puede llamarlo: Anónimo (el refresh token es la credencial). Reglas: RN-50, RN-51, RN-52; todos los rechazos son
 /// el mismo <c>401 RF-60</c>, para no revelar por qué terminó la sesión. El <c>429</c> está en <c>RateLimitTests</c>.
-/// Spec: <c>specs/SPEC-sesiones.md</c>. Matriz: sección B, fila 2.
+/// Spec: <c>specs/SPEC-12-sesiones.md</c>. Matriz: sección B, fila 2.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class RefreshTokenTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

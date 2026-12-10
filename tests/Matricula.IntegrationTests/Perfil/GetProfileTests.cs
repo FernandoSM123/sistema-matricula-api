@@ -6,7 +6,7 @@ namespace Matricula.IntegrationTests.Perfil;
 
 /// <summary>
 /// <c>GET /api/v1/me</c>: datos de la cuenta de la sesión y, según el rol, sus datos personales (RF-13, COR-01).
-/// Pueden llamarlo: Administrador, Profesor y Estudiante. Spec: <c>specs/SPEC-acceso.md</c>. Matriz: sección B, fila 14.
+/// Pueden llamarlo: Administrador, Profesor y Estudiante. Spec: <c>specs/SPEC-02-acceso.md</c>. Matriz: sección B, fila 14.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class GetProfileTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

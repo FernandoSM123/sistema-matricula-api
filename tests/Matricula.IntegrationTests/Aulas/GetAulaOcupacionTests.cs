@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Aulas;
 
 /// <summary>
 /// <c>GET /api/v1/aulas/{id}/ocupacion</c>: bloques semanales que ocupan el aula en un periodo (RF-38). Sin
-/// <c>periodoId</c> usa el periodo vigente. Puede llamarlo: Administrador. Spec: <c>specs/SPEC-horarios.md</c>.
+/// <c>periodoId</c> usa el periodo vigente. Puede llamarlo: Administrador. Spec: <c>specs/SPEC-06-grupos.md</c>.
 /// Matriz: sección B, fila 54.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]

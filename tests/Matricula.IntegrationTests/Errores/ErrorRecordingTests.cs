@@ -16,7 +16,7 @@ namespace Matricula.IntegrationTests.Errores;
 /// Registro de errores (RF-58, RN-47, RN-48): un correo que no se pudo enviar deja un <c>registro_error</c> con origen
 /// <c>Correo</c> y el destinatario, nunca el contenido del correo, y la respuesta de la API no cambia. Un error no
 /// controlado responde 500 genérico y deja un registro con origen <c>Peticion</c>, sin el query string.
-/// Spec: <c>specs/SPEC-registro-errores.md</c>. Matriz: sección C, "Registro de errores".
+/// Spec: <c>specs/SPEC-09-errores.md</c>. Matriz: sección C, "Registro de errores".
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ErrorRecordingTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Profesores;
 
 /// <summary>
 /// <c>GET /api/v1/profesores/{id}/horario</c>: bloques semanales de un profesor en un periodo, sin grupos cancelados
-/// (RF-25). Sin <c>periodoId</c> usa el vigente. Puede llamarlo: Administrador. Spec: <c>specs/SPEC-horarios.md</c>.
+/// (RF-25). Sin <c>periodoId</c> usa el vigente. Puede llamarlo: Administrador. Spec: <c>specs/SPEC-06-grupos.md</c>.
 /// Matriz: sección B, fila 38.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]

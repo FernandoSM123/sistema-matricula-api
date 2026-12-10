@@ -16,7 +16,7 @@ namespace Matricula.IntegrationTests.Fundacion;
 /// <summary>
 /// La propia infraestructura de pruebas: que la API use la BD de pruebas, que cada prueba parta de la BD vacía, que el
 /// correo falso capture los mensajes y cómo se comporta el token con el reloj adelantado. Confirma los supuestos 2 y 3
-/// de SPEC-pruebas-integracion. Matriz: sección C.
+/// de SPEC-14-pruebas-integracion. Matriz: sección C.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class InfrastructureTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

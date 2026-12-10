@@ -1,7 +1,7 @@
 namespace Matricula.IntegrationTests.Infrastructure;
 
 /// <summary>
-/// Tipos de caso de la matriz de cobertura (<c>tasks/pruebas-integracion/cobertura.md</c>), como valores del trait
+/// Tipos de caso de la matriz de cobertura (<c>tasks/14-pruebas-integracion/cobertura.md</c>), como valores del trait
 /// <see cref="TestTraits.Case"/>.
 /// </summary>
 public static class TestCases

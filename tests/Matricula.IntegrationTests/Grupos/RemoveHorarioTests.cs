@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Grupos;
 
 /// <summary>
 /// <c>DELETE /api/v1/grupos/{id}/horarios/{horarioId}</c>: quita un bloque mientras el grupo está Planificado (RF-48).
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-grupos.md</c>. Matriz: sección B, fila 67.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-06-grupos.md</c>. Matriz: sección B, fila 67.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class RemoveHorarioTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

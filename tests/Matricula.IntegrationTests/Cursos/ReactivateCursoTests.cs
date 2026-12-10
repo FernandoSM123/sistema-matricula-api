@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Cursos;
 
 /// <summary>
 /// <c>POST /api/v1/cursos/{id}/reactivar</c>: el curso vuelve al catálogo (RF-33, RN-39).
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 43.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 43.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ReactivateCursoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

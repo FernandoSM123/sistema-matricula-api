@@ -9,7 +9,7 @@ namespace Matricula.IntegrationTests.Cursos;
 /// <summary>
 /// <c>POST /api/v1/cursos/{id}/desactivar</c>: retira el curso del catálogo (RF-33).
 /// Puede llamarlo: Administrador. Reglas: RN-37; que no se use en grupos nuevos (RN-17) está en <c>CreateGrupoTests</c>.
-/// Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 42.
+/// Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 42.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class DeactivateCursoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

@@ -11,7 +11,7 @@ namespace Matricula.IntegrationTests.Matriculas;
 /// <summary>
 /// <c>POST /api/v1/matriculas</c>: el administrador matricula a un estudiante (RF-51). A diferencia del estudiante, puede
 /// hacerlo en un grupo que no está Abierto (salvo Finalizado o Cancelado) y fuera de las fechas de matrícula.
-/// Puede llamarlo: Administrador. Reglas: RN-01, RN-03, RN-05, RN-06, RN-11, RN-42. Spec: <c>specs/SPEC-matriculas.md</c>.
+/// Puede llamarlo: Administrador. Reglas: RN-01, RN-03, RN-05, RN-06, RN-11, RN-42. Spec: <c>specs/SPEC-07-matriculas.md</c>.
 /// Matriz: sección B, fila 73. La concurrencia por el último cupo está en <c>CupoConcurrencyTests</c>.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]

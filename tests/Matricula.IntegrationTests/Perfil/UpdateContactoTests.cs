@@ -6,7 +6,7 @@ namespace Matricula.IntegrationTests.Perfil;
 
 /// <summary>
 /// <c>PUT /api/v1/me/datos-contacto</c>: el estudiante actualiza su teléfono y su dirección (RF-03).
-/// Puede llamarlo: Estudiante. Spec: <c>specs/SPEC-estudiantes.md</c>. Matriz: sección B, fila 15.
+/// Puede llamarlo: Estudiante. Spec: <c>specs/SPEC-03-estudiantes.md</c>. Matriz: sección B, fila 15.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class UpdateContactoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

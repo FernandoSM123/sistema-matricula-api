@@ -11,7 +11,7 @@ namespace Matricula.IntegrationTests.Infrastructure;
 /// <summary>
 /// La BD de las pruebas de integración (<c>matricula_tests</c>): se recrea con las migraciones una vez por corrida y se
 /// vacía antes de cada prueba. Nunca toca una BD cuyo nombre no termine en <see cref="RequiredSuffix"/>, para que no
-/// se pueda borrar la de desarrollo por error (SPEC-pruebas-integracion, Alcance 1).
+/// se pueda borrar la de desarrollo por error (SPEC-14-pruebas-integracion, Alcance 1).
 /// </summary>
 public sealed class TestDatabase
 {

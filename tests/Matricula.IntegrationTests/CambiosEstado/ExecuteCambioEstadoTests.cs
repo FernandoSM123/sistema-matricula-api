@@ -12,7 +12,7 @@ namespace Matricula.IntegrationTests.CambiosEstado;
 /// <summary>
 /// <c>POST /api/v1/periodos/{id}/cambios-estado/{proceso}</c>: cambia en lote los grupos confirmados (RF-61). Los que
 /// ya no cumplen se omiten con su motivo; en el inicio, los grupos sin matrículas se cancelan.
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-cambios-estado.md</c>. Matriz: sección B, fila 62.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-13-cambios-estado.md</c>. Matriz: sección B, fila 62.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ExecuteCambioEstadoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

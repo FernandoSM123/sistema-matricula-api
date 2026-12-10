@@ -9,7 +9,7 @@ namespace Matricula.IntegrationTests.Estudiantes;
 /// <summary>
 /// <c>GET /api/v1/estudiantes/{id}/horario</c>: bloques semanales de las matrículas activas de un estudiante, sin grupos
 /// cancelados (RF-55). Sin <c>periodoId</c> usa el vigente. Puede llamarlo: Administrador.
-/// Spec: <c>specs/SPEC-horarios.md</c>. Matriz: sección B, fila 20.
+/// Spec: <c>specs/SPEC-07-matriculas.md</c>. Matriz: sección B, fila 20.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class GetEstudianteHorarioTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

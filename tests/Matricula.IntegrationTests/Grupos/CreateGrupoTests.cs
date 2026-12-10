@@ -9,7 +9,7 @@ namespace Matricula.IntegrationTests.Grupos;
 
 /// <summary>
 /// <c>POST /api/v1/grupos</c>: abre un grupo de un curso en un periodo, en estado Planificado y sin horarios (RF-44).
-/// Puede llamarlo: Administrador. Reglas: RN-09, RN-13, RN-17. Spec: <c>specs/SPEC-grupos.md</c>. Matriz: sección B, fila 63.
+/// Puede llamarlo: Administrador. Reglas: RN-09, RN-13, RN-17. Spec: <c>specs/SPEC-06-grupos.md</c>. Matriz: sección B, fila 63.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class CreateGrupoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

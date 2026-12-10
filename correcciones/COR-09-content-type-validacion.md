@@ -2,7 +2,7 @@
 
 | Estado | Fecha | Origen | Módulos afectados |
 |---|---|---|---|
-| **Cerrado** (implementado en la tarea T3 de [pruebas-integracion](../tasks/pruebas-integracion/todo.md)) | 2026-12-09 | Las pruebas de integración de T3 (`Fundacion/ProblemDetailsTests`) | fundacion (`src/Matricula.Api/Common`) |
+| **Cerrado** (implementado en la tarea T3 de [pruebas-integracion](../tasks/14-pruebas-integracion/todo.md)) | 2026-12-09 | Las pruebas de integración de T3 (`Fundacion/ProblemDetailsTests`) | fundacion (`src/Matricula.Api/Common`) |
 
 ## Contexto
 

@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Estudiantes;
 
 /// <summary>
 /// <c>DELETE /api/v1/estudiantes/{id}</c>: elimina a un estudiante que nunca tuvo matrículas, con su cuenta (RF-19).
-/// Puede llamarlo: Administrador. Reglas: RN-34, RN-35. Spec: <c>specs/SPEC-estudiantes.md</c>. Matriz: sección B, fila 27.
+/// Puede llamarlo: Administrador. Reglas: RN-34, RN-35. Spec: <c>specs/SPEC-03-estudiantes.md</c>. Matriz: sección B, fila 27.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class DeleteEstudianteTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

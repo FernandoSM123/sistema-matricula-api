@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Perfil;
 
 /// <summary>
 /// <c>GET /api/v1/me/grupos</c>: los grupos del profesor que inició sesión, en todos los estados (RF-26).
-/// Puede llamarlo: Profesor. Spec: <c>specs/SPEC-grupos.md</c>. Matriz: sección B, fila 18.
+/// Puede llamarlo: Profesor. Spec: <c>specs/SPEC-06-grupos.md</c>. Matriz: sección B, fila 18.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListMyGruposTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

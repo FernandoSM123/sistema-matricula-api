@@ -12,7 +12,7 @@ namespace Matricula.IntegrationTests.Administradores;
 /// <summary>
 /// <c>POST /api/v1/administradores</c>: crea un administrador con una cuenta de temporal de 72 horas (RF-04, RF-05).
 /// Puede llamarlo: Administrador. Reglas: RN-13, RN-22, RN-23, RN-39, RN-42, RN-48.
-/// Spec: <c>specs/SPEC-acceso.md</c>. Matriz: sección B, fila 10.
+/// Spec: <c>specs/SPEC-02-acceso.md</c>. Matriz: sección B, fila 10.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class CreateAdministradorTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

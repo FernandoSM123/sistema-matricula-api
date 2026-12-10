@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Periodos;
 
 /// <summary>
 /// <c>GET /api/v1/periodos/{id}</c>: detalle de un periodo (RF-40).
-/// Pueden llamarlo: Administrador, Profesor y Estudiante. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 58.
+/// Pueden llamarlo: Administrador, Profesor y Estudiante. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 58.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class GetPeriodoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

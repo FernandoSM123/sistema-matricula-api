@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Periodos;
 /// <summary>
 /// <c>GET /api/v1/periodos/vigente</c>: el periodo que contiene hoy, desde el inicio de la matrícula hasta el fin de
 /// clases, con la fecha local del instituto (RF-40, decisión 9 del mapa). Es anónimo.
-/// Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 57.
+/// Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 57.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class GetPeriodoVigenteTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

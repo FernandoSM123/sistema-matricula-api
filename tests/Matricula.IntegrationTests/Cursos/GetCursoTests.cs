@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Cursos;
 
 /// <summary>
 /// <c>GET /api/v1/cursos/{id}</c>: detalle de un curso (RF-31).
-/// Pueden llamarlo: Administrador, Profesor y Estudiante. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 45.
+/// Pueden llamarlo: Administrador, Profesor y Estudiante. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 45.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class GetCursoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

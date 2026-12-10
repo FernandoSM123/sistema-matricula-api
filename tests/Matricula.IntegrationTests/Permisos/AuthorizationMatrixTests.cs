@@ -13,14 +13,14 @@ namespace Matricula.IntegrationTests.Permisos;
 /// Quién puede llamar a cada uno de los 79 endpoints (RF-13 a RF-15 y §2.2 de los requerimientos): sin token
 /// (<c>401</c>), con un rol sin permiso (<c>403</c>), con una contraseña temporal pendiente de cambiar (<c>403 RN-24</c>)
 /// y, en lo permitido, que la autorización deje pasar. Recorre <see cref="AccessMatrix"/>, que es la sección A de
-/// <c>tasks/pruebas-integracion/cobertura.md</c>. Los <c>403</c> que dependen del recurso (lo propio frente a lo ajeno,
+/// <c>tasks/14-pruebas-integracion/cobertura.md</c>. Los <c>403</c> que dependen del recurso (lo propio frente a lo ajeno,
 /// RN-18) los prueba la clase de cada endpoint.
 /// <para>
 /// Un <c>[Theory]</c> por tipo de caso, con el trait <c>Case</c> fijo, y el endpoint y la cuenta en los parámetros
 /// (se ven en el nombre de cada caso). Los traits de xUnit son por método, así que <c>Endpoint</c> no se puede
 /// filtrar por fila: para un endpoint, <c>--filter "DisplayName~GET /api/v1/aulas"</c>.
 /// </para>
-/// Spec: <c>specs/SPEC-pruebas-integracion.md</c>. Matriz: sección A.
+/// Spec: <c>specs/SPEC-14-pruebas-integracion.md</c>. Matriz: sección A.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class AuthorizationMatrixTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

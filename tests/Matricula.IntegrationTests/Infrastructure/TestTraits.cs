@@ -1,7 +1,7 @@
 namespace Matricula.IntegrationTests.Infrastructure;
 
 /// <summary>
-/// Claves de los traits que documentan cada prueba (decisión 3 de SPEC-pruebas-integracion). Permiten filtrar, por
+/// Claves de los traits que documentan cada prueba (decisión 3 de SPEC-14-pruebas-integracion). Permiten filtrar, por
 /// ejemplo: <c>dotnet test --filter "Rule=RN-03"</c>.
 /// </summary>
 public static class TestTraits

@@ -8,7 +8,7 @@ namespace Matricula.IntegrationTests.Periodos;
 
 /// <summary>
 /// <c>DELETE /api/v1/periodos/{id}</c>: elimina un periodo sin grupos (RF-39).
-/// Puede llamarlo: Administrador. Reglas: RN-34. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 60.
+/// Puede llamarlo: Administrador. Reglas: RN-34. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 60.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class DeletePeriodoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

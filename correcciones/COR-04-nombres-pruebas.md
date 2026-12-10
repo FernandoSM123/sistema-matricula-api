@@ -6,7 +6,7 @@
 
 ## Contexto
 
-La corrección [`nombres`](../specs/SPEC-nombres.md) (§2.8 y supuesto 4) dejó los métodos de prueba como `Metodo_Escenario_Resultado`: el primer segmento en inglés (el método probado) y el escenario y el resultado en español, por ejemplo `Rotate_TokenYaRotado_Lanza`. Al mezclar idiomas en un mismo identificador, los nombres se leen mal.
+La corrección [`nombres`](../specs/SPEC-11-nombres.md) (§2.8 y supuesto 4) dejó los métodos de prueba como `Metodo_Escenario_Resultado`: el primer segmento en inglés (el método probado) y el escenario y el resultado en español, por ejemplo `Rotate_TokenYaRotado_Lanza`. Al mezclar idiomas en un mismo identificador, los nombres se leen mal.
 
 | Punto | Problema | Decisión | Estado |
 |---|---|---|---|
@@ -35,7 +35,7 @@ La corrección [`nombres`](../specs/SPEC-nombres.md) (§2.8 y supuesto 4) dejó 
 **Documentos afectados:**
 - `docs/arquitectura.md` §8.1: la fila "Prueba unitaria" de la tabla.
 - `AGENTS.md`: la regla de nombres, que hoy pone "las descripciones de las pruebas" en español sin decir dónde van.
-- `specs/SPEC-nombres.md`: una línea en el historial que indica que §2.8 y el supuesto 4 quedan reemplazados por esta corrección.
+- `specs/SPEC-11-nombres.md`: una línea en el historial que indica que §2.8 y el supuesto 4 quedan reemplazados por esta corrección.
 - `specs/mapa-modulos.md`: la decisión 15 remite a esta corrección.
 
 **Estado:** Completado.
@@ -44,7 +44,7 @@ La corrección [`nombres`](../specs/SPEC-nombres.md) (§2.8 y supuesto 4) dejó 
 
 ## C-02: la regla de nombres no menciona el SPA
 
-**Problema.** `docs/arquitectura.md` §8.1 empieza con "La misma regla que el SPA (`SPEC-nombres` de los dos proyectos)". Con C-01 las pruebas de la API dejan de seguir la regla que comparten los dos proyectos.
+**Problema.** `docs/arquitectura.md` §8.1 empieza con "La misma regla que el SPA (`SPEC-11-nombres` de los dos proyectos)". Con C-01 las pruebas de la API dejan de seguir la regla que comparten los dos proyectos.
 
 **Decisión** (2026-11-26, decidido por el usuario): por ahora la arquitectura no hace referencia al SPA; la regla de nombres se describe como propia de la API.
 
@@ -63,5 +63,5 @@ La corrección [`nombres`](../specs/SPEC-nombres.md) (§2.8 y supuesto 4) dejó 
 - 2026-11-26: corrección cerrada. C-01: los 211 métodos de los 22 archivos tienen nombre en inglés y `DisplayName` en español; 1120 casos en verde, build sin warnings. Detalles:
   - En `TestDatesTests` el primer segmento era `ToLocalDate`, pero esas pruebas llaman a `TestDates.Compute`: pasan a `Compute_…`. La de `DaysOf2028` toma el nombre de su helper.
   - `RegistroErrorTests` usaba `nameof` de su propio método para buscarlo en el stack trace; se actualizó al nombre nuevo.
-  - Las specs de módulos cerrados (`SPEC-fundacion`, `SPEC-estudiantes`, `SPEC-profesores`) conservan los nombres viejos en sus ejemplos, como documentos históricos.
-  - C-02: §8.1 ya no remite al SPA. Actualizados `docs/arquitectura.md` §8.1, `AGENTS.md`, el historial de `SPEC-nombres`, la decisión 14 del mapa y el índice de correcciones.
+  - Las specs de módulos cerrados (`SPEC-01-fundacion`, `SPEC-03-estudiantes`, `SPEC-04-profesores`) conservan los nombres viejos en sus ejemplos, como documentos históricos.
+  - C-02: §8.1 ya no remite al SPA. Actualizados `docs/arquitectura.md` §8.1, `AGENTS.md`, el historial de `SPEC-11-nombres`, la decisión 14 del mapa y el índice de correcciones.

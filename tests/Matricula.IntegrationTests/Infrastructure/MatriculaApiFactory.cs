@@ -15,7 +15,7 @@ namespace Matricula.IntegrationTests.Infrastructure;
 /// La API completa en memoria, en el entorno <c>Testing</c>, sobre la BD de pruebas. Es la fixture de la colección:
 /// una instancia por corrida, que recrea la BD antes de arrancar la API (el seed del administrador consulta las
 /// tablas al arrancar). Reemplaza el correo y el reloj, quita la depuración de errores y da una IP a cada petición
-/// (SPEC-pruebas-integracion, Alcance 2).
+/// (SPEC-14-pruebas-integracion, Alcance 2).
 /// </summary>
 public sealed class MatriculaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {

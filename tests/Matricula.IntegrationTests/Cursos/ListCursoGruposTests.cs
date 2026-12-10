@@ -10,7 +10,7 @@ namespace Matricula.IntegrationTests.Cursos;
 /// <summary>
 /// <c>GET /api/v1/cursos/{id}/grupos</c>: grupos de un curso (RF-46, COR-06). El administrador ve todos los estados;
 /// profesor y estudiante, solo los Abiertos. Pueden llamarlo: Administrador, Profesor y Estudiante.
-/// Spec: <c>specs/SPEC-grupos.md</c>. Matriz: sección B, fila 46.
+/// Spec: <c>specs/SPEC-06-grupos.md</c>. Matriz: sección B, fila 46.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ListCursoGruposTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

@@ -4,7 +4,7 @@ namespace Matricula.IntegrationTests.Fundacion;
 
 /// <summary>
 /// La guarda de <see cref="TestDatabase"/>: las pruebas solo pueden recrear y vaciar una BD cuyo nombre termine en
-/// <c>_tests</c>, para que nunca borren la de desarrollo (SPEC-pruebas-integracion, Alcance 1). No usa la API ni la BD:
+/// <c>_tests</c>, para que nunca borren la de desarrollo (SPEC-14-pruebas-integracion, Alcance 1). No usa la API ni la BD:
 /// solo analiza la cadena de conexión. Matriz: sección C, fila "Guarda de la BD".
 /// </summary>
 public class TestDatabaseGuardTests

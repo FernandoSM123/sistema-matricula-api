@@ -11,7 +11,7 @@ namespace Matricula.IntegrationTests.Cursos;
 
 /// <summary>
 /// <c>POST /api/v1/cursos</c>: registra un curso del catálogo (RF-30).
-/// Puede llamarlo: Administrador. Reglas: RN-13, RN-39, RN-42. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 39.
+/// Puede llamarlo: Administrador. Reglas: RN-13, RN-39, RN-42. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 39.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class CreateCursoTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

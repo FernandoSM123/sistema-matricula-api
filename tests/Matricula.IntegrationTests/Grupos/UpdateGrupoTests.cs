@@ -10,7 +10,7 @@ namespace Matricula.IntegrationTests.Grupos;
 /// <summary>
 /// <c>PUT /api/v1/grupos/{id}</c>: modifica un grupo (RF-45). En Planificado se cambia todo; de Abierto a En curso,
 /// solo el profesor, el aula, la modalidad y el cupo; Finalizado y Cancelado no se modifican.
-/// Puede llamarlo: Administrador. Reglas: RF-45, RN-07, RN-08, RN-09, RN-13, RN-17. Spec: <c>specs/SPEC-grupos.md</c>.
+/// Puede llamarlo: Administrador. Reglas: RF-45, RN-07, RN-08, RN-09, RN-13, RN-17. Spec: <c>specs/SPEC-06-grupos.md</c>.
 /// Matriz: sección B, fila 64.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]

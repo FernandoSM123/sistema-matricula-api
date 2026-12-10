@@ -15,7 +15,7 @@ namespace Matricula.IntegrationTests.Sesiones;
 /// <summary>
 /// Validación del token de acceso en cada petición (<c>SecurityStampValidation</c>, RN-29, RN-52): un token con firma
 /// válida pero sin el usuario o el stamp de la sesión se rechaza. Los tokens de una sesión cerrada están en
-/// <c>LogoutTests</c> y <c>ChangePasswordTests</c>. Spec: <c>specs/SPEC-sesiones.md</c>. Matriz: T12 (cobertura de código).
+/// <c>LogoutTests</c> y <c>ChangePasswordTests</c>. Spec: <c>specs/SPEC-12-sesiones.md</c>. Matriz: T12 (cobertura de código).
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class AccessTokenTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

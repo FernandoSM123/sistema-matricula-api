@@ -10,7 +10,7 @@ namespace Matricula.IntegrationTests.Matriculas;
 /// <c>POST /api/v1/matriculas/{id}/retiro</c>: retira una matrícula con la fecha de hoy y libera el cupo (RF-52).
 /// El estudiante solo retira las suyas, en un grupo Abierto y hasta la fecha límite; el administrador, sin esas
 /// restricciones, salvo en grupos Finalizados o Cancelados. Pueden llamarlo: Administrador y Estudiante.
-/// Reglas: RF-52, RN-10, RN-11, RN-18. Spec: <c>specs/SPEC-matriculas.md</c>. Matriz: sección B, fila 75.
+/// Reglas: RF-52, RN-10, RN-11, RN-18. Spec: <c>specs/SPEC-07-matriculas.md</c>. Matriz: sección B, fila 75.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class WithdrawTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

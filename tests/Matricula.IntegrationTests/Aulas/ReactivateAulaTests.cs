@@ -7,7 +7,7 @@ namespace Matricula.IntegrationTests.Aulas;
 
 /// <summary>
 /// <c>POST /api/v1/aulas/{id}/reactivar</c>: el aula vuelve a estar disponible (RF-37, RN-39).
-/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-catalogos.md</c>. Matriz: sección B, fila 51.
+/// Puede llamarlo: Administrador. Spec: <c>specs/SPEC-05-catalogos.md</c>. Matriz: sección B, fila 51.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
 public class ReactivateAulaTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)

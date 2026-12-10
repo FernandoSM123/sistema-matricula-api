@@ -26,7 +26,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | T7. Estudiantes y profesores | Completada | ✅ | ✅ | ➖ | ✅ |
 | T8. Catálogos: cursos, aulas y periodos | Completada | ✅ | ✅ | ➖ | ✅ |
 | T9. Grupos y oferta | Completada | ✅ | ✅ | ➖ | ✅ |
-| T10. Matrículas y concurrencia | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T10. Matrículas y concurrencia | Completada | ✅ | ✅ | ✅ | ✅ |
 | T11. Cambios de estado, auditoría y errores | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T12. Revisión de la cobertura de código | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T13. Cierre del módulo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -157,6 +157,10 @@ Ninguna.
 - Acceptance: filas 16, 17, 19 a 21 y 73 a 76 de la sección B, incluida `CupoConcurrencyTests`.
 - Verify (manual de la spec): comentar a propósito la validación de RN-05 en `MatriculasGuards` (sin commit) hace fallar su prueba, y se revierte. Correr `CupoConcurrencyTests` diez veces seguidas sin fallos.
 - Files: `Matriculas/*Tests.cs` (5), `Perfil/ListMyMatriculasTests.cs`, `Perfil/EnrollMeTests.cs`, `Perfil/GetMyHorarioTests.cs`, `Estudiantes/GetEstudianteHorarioTests.cs`, `Estudiantes/ListEstudianteMatriculasTests.cs`, `cobertura.md`.
+- Resultado (2026-12-10): 10 clases nuevas, 90 pruebas de matrículas y horarios en verde.
+  - Verificación manual: anular RN-05 en `MatriculasGuards` hizo fallar sus 4 casos que rechazan (el de la matrícula retirada siguió en verde); se revirtió con `git checkout`. `CupoConcurrencyTests` corrió 10 veces seguidas sin fallos.
+  - Suite completa de 1038 en verde dos veces (9 min con la máquina cargada; 3 min sin carga). Sin bugs.
+  - **Ajustes:** notas en Ajustes de `cobertura.md`.
 
 ### T11. Cambios de estado, auditoría y errores
 - Acceptance: filas 61, 62 y 77 a 79 de la sección B, y las filas "Captura de la auditoría" y "Registro de errores" de la sección C. Se intenta provocar el `409 CONCURRENCIA` de la fila 62; si no se logra, queda ➖ con la nota 3.

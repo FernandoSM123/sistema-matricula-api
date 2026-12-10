@@ -146,17 +146,17 @@ Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso,
 |---|---|---|---|---|---|---|---|---|:---:|
 | 14 | `GET /me` | Perfil de cada rol, con `personaId` (COR-01) | ➖ | ➖ | ➖ | ➖ | ➖ | `GetProfileTests` | ✅ |
 | 15 | `PUT /me/datos-contacto` | Teléfono y dirección actualizados | `UpdateContactoRequest` | ➖ | ➖ | ➖ | No cambia el correo ni los demás datos | `UpdateContactoTests` | ✅ |
-| 16 | `GET /me/matriculas` | Sus matrículas, nunca las de otro | ➖ | ➖ | ➖ | Paginación, `estado=Activa` frente al historial, `periodoId`, `search` | ➖ | `ListMyMatriculasTests` | ⬜ |
-| 17 | `POST /me/matriculas` | `201` con `Location` a `/matriculas/{id}` | `EnrollMeRequest` | Grupo inexistente | `409` RN-02, RN-03, RN-04 (con el reloj), RN-05, RN-06, RN-11 | ➖ | `CuposOcupados` +1; auditoría | `EnrollMeTests` | ⬜ |
+| 16 | `GET /me/matriculas` | Sus matrículas, nunca las de otro | ➖ | ➖ | ➖ | Paginación, `estado=Activa` frente al historial, `periodoId`, `search` | ➖ | `ListMyMatriculasTests` | ✅ |
+| 17 | `POST /me/matriculas` | `201` con `Location` a `/matriculas/{id}` | `EnrollMeRequest` | Grupo inexistente | `409` RN-02, RN-03, RN-04 (con el reloj), RN-05, RN-06, RN-11 | ➖ | `CuposOcupados` +1; auditoría | `EnrollMeTests` | ✅ |
 | 18 | `GET /me/grupos` | Sus grupos en todos los estados | ➖ | ➖ | ➖ | Paginación, `periodoId`, `search` (NRC, curso) | ➖ | `ListMyGruposTests` | ✅ |
-| 19 | `GET /me/horario` | Profesor: sus bloques; estudiante: los de sus matrículas activas; sin cancelados | ➖ | Sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetMyHorarioTests` | ⬜ |
+| 19 | `GET /me/horario` | Profesor: sus bloques; estudiante: los de sus matrículas activas; sin cancelados | ➖ | Sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetMyHorarioTests` | ✅ |
 
 ### Estudiantes — `Estudiantes/`
 
 | # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 20 | `GET /estudiantes/{id}/horario` | Bloques de sus matrículas activas, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetEstudianteHorarioTests` | ⬜ |
-| 21 | `GET /estudiantes/{id}/matriculas` | Historial con activas y retiradas | ➖ | Inexistente | ➖ | Paginación, `estado`, `periodoId`, `search` | ➖ | `ListEstudianteMatriculasTests` | ⬜ |
+| 20 | `GET /estudiantes/{id}/horario` | Bloques de sus matrículas activas, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetEstudianteHorarioTests` | ✅ |
+| 21 | `GET /estudiantes/{id}/matriculas` | Historial con activas y retiradas | ➖ | Inexistente | ➖ | Paginación, `estado`, `periodoId`, `search` | ➖ | `ListEstudianteMatriculasTests` | ✅ |
 | 22 | `POST /estudiantes` | `201` con `Location`, sin la temporal | `CreateEstudianteRequest` | ➖ | `409 RN-13` cédula o correo; `409 RN-39` cédula de un estudiante inactivo | ➖ | Correo con la temporal; con el correo fallando, `correoEnviado = false` | `CreateEstudianteTests` | ✅ |
 | 23 | `POST /estudiantes/registro` | `200`; después puede ingresar con su contraseña | `SignUpRequest` (RN-26) | ➖ | `409 RN-21` cédula o correo existentes | ➖ | Siempre rol Estudiante aunque el body traiga otro (RN-19); auditoría con autor Sistema (RN-45); `429` | `SignUpTests` | ✅ |
 | 24 | `GET /estudiantes` | Página con sus datos | `ListEstudiantesRequest` | ➖ | ➖ | Paginación, `search` (nombre, apellidos, cédula, correo), `estado` | ➖ | `ListEstudiantesTests` | ✅ |
@@ -238,10 +238,10 @@ Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso,
 
 | # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 73 | `POST /matriculas` | `201` con `Location`; el administrador matricula en un grupo no Abierto (no Finalizado ni Cancelado) y fuera de fechas | `EnrollRequest` | Estudiante o grupo inexistentes | `409` RN-01, RN-03, RN-05, RN-06, RN-11; `409 CONCURRENCIA`: dos peticiones simultáneas por el último cupo | ➖ | `CuposOcupados` +1; auditoría | `EnrollTests`, `CupoConcurrencyTests` | ⬜ |
-| 74 | `GET /matriculas/{id}` | Detalle | ➖ | Inexistente | `403 RN-18` estudiante en matrícula ajena | ➖ | ➖ | `GetMatriculaTests` | ⬜ |
-| 75 | `POST /matriculas/{id}/retiro` | `204`, Retirada con la fecha de hoy; el administrador sin restricción de estado ni fecha | ➖ | Inexistente | `403 RN-18`; `409 RF-52` ya retirada; `409 RN-10` después de la fecha límite (con el reloj); `409 RN-11` grupo no Abierto | ➖ | `CuposOcupados` −1 | `WithdrawTests` | ⬜ |
-| 76 | `POST /matriculas/{id}/cambio-grupo` | `201` con `Location` a la nueva; la original Retirada con motivo `CambioGrupo` | `ChangeGrupoRequest` | Matrícula o grupo destino inexistentes | `403 RN-18`; `409 RF-53` otro curso, otro periodo o el mismo grupo; RN-10 y RN-11 del origen; RN-02, RN-03, RN-06 y RN-11 del destino | ➖ | Si falla, la original queda intacta (atomicidad); auditoría de las dos con el mismo `operacionId` | `ChangeGrupoTests` | ⬜ |
+| 73 | `POST /matriculas` | `201` con `Location`; el administrador matricula en un grupo no Abierto (no Finalizado ni Cancelado) y fuera de fechas | `EnrollRequest` | Estudiante o grupo inexistentes | `409` RN-01, RN-03, RN-05, RN-06, RN-11; `409 CONCURRENCIA`: dos peticiones simultáneas por el último cupo | ➖ | `CuposOcupados` +1; auditoría | `EnrollTests`, `CupoConcurrencyTests` | ✅ |
+| 74 | `GET /matriculas/{id}` | Detalle | ➖ | Inexistente | `403 RN-18` estudiante en matrícula ajena | ➖ | ➖ | `GetMatriculaTests` | ✅ |
+| 75 | `POST /matriculas/{id}/retiro` | `204`, Retirada con la fecha de hoy; el administrador sin restricción de estado ni fecha | ➖ | Inexistente | `403 RN-18`; `409 RF-52` ya retirada; `409 RN-10` después de la fecha límite (con el reloj); `409 RN-11` grupo no Abierto | ➖ | `CuposOcupados` −1 | `WithdrawTests` | ✅ |
+| 76 | `POST /matriculas/{id}/cambio-grupo` | `201` con `Location` a la nueva; la original Retirada con motivo `CambioGrupo` | `ChangeGrupoRequest` | Matrícula o grupo destino inexistentes | `403 RN-18`; `409 RF-53` otro curso, otro periodo o el mismo grupo; RN-10 y RN-11 del origen; RN-02, RN-03, RN-06 y RN-11 del destino | ➖ | Si falla, la original queda intacta (atomicidad); auditoría de las dos con el mismo `operacionId` | `ChangeGrupoTests` | ✅ |
 
 ### Auditoría y errores — `Auditoria/`, `Errores/`
 
@@ -306,3 +306,10 @@ Cambios a esta matriz durante la implementación, con su motivo.
   - Fila 69: el estudiante también ve un grupo de cualquier estado en el que tiene o tuvo matrícula (activa o retirada). Lo dice el servicio y la prueba lo cubre.
   - Fila 64: RN-17 solo revisa lo que el grupo empieza a usar: conservar un curso, profesor o aula que ya tenía y quedaron inactivos se permite.
   - `TestDataBuilder.CreateMatriculaAsync` admite el id del estudiante (por ejemplo, `TestAccount.PersonaId`).
+- T10 (2026-12-10):
+  - Fila 73: el orden de RF-51 se prueba con un caso que rompe dos reglas: si el estudiante ya está en otro grupo del mismo curso y ese grupo está lleno, responde `RN-05`, no `RN-03`. RN-06 se prueba con periodos cuyas clases comparten días (choca) y con periodos separados, retiradas, grupos cancelados y finalizados (no chocan).
+  - Fila 73: `CupoConcurrencyTests` corre 8 rondas en una prueba. La perdedora puede responder `CONCURRENCIA` o `RN-03`, según cómo se ordenen las peticiones; el contador y el número de matrículas deben quedar en 1. Se corrió 10 veces seguidas sin fallos. El trait `Rule` del caso es `CONCURRENCIA`.
+  - Fila 75: el administrador también recibe `RN-11` en un grupo Finalizado o Cancelado; solo se salta el estado Abierto y la fecha límite. RN-10 se prueba con el reloj en el día de la fecha límite (permitido) y el siguiente.
+  - Fila 76: dejar el grupo de origen no cuenta como choque de horario, aunque el destino tenga el mismo bloque. La atomicidad se prueba con un destino lleno: la original sigue Activa y los cupos no cambian.
+  - Fila 17: RN-04 incluye el primer y el último día de matrícula; el caso "cerró ayer" adelanta el reloj.
+  - Verificación manual de la spec: anular RN-05 en `MatriculasGuards` (sin commit) hizo fallar exactamente sus 4 casos que rechazan; se revirtió.

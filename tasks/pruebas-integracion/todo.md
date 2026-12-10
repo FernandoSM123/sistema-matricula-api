@@ -1,0 +1,150 @@
+# Tareas: pruebas-integracion
+
+Módulo `pruebas-integracion` del [mapa](../../specs/mapa-modulos.md). Spec: [`specs/SPEC-pruebas-integracion.md`](../../specs/SPEC-pruebas-integracion.md) · Plan: [`plan.md`](plan.md) · Matriz: [`cobertura.md`](cobertura.md)
+
+**Estado de la lista:** Aprobada (2026-12-09)
+
+Cada tarea termina con:
+- `dotnet build` sin warnings.
+- `dotnet test tests/Matricula.UnitTests` y `dotnet test tests/Matricula.IntegrationTests` en verde, con el tiempo de la suite de integración anotado en el detalle de la tarea.
+- Sus filas de `cobertura.md` en ✅ o ➖ con motivo.
+- Cada prueba nueva con su `DisplayName`, sus traits, el `<summary>` de su clase y el comentario de la precondición (spec, Code Style).
+- Un commit pequeño que cite el módulo y, si aplica, las reglas.
+
+En esta lista, la columna **Pruebas** es la de integración, y **Verificación manual** la de la tabla de la spec que le corresponde a la tarea.
+
+## Estado
+
+| Tarea | Estado | Código | Pruebas | Verificación manual | Commit |
+|---|---|:---:|:---:|:---:|:---:|
+| T1. Documentación de COR-08 | Completada | ✅ | ➖ | ✅ | ✅ |
+| T2. Infraestructura base | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Helpers, contrato de errores y README | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Matriz de acceso | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T5. Auth, sesiones y rate limiting | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T6. Cuentas, administradores y perfil | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T7. Estudiantes y profesores | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T8. Catálogos: cursos, aulas y periodos | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T9. Grupos y oferta | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T10. Matrículas y concurrencia | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T11. Cambios de estado, auditoría y errores | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T12. Revisión de la cobertura de código | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T13. Cierre del módulo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+
+**Estados de tarea:**
+- **Pendiente:** no se ha empezado.
+- **En progreso:** se está trabajando en ella.
+- **Implementada:** el código está hecho, pero falta alguna columna (pruebas, verificación o commit).
+- **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
+- **Completada:** todas las columnas en ✅, ➖ o ⏳.
+
+**Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica · ⏳ parte diferida a otro módulo (anotada en sus tareas)
+
+## Verificaciones heredadas
+
+Ninguna.
+
+## Detalle
+
+### T1. Documentación de COR-08
+- Acceptance:
+  - C-01: `docs/arquitectura.md` §6 dice `Matricula.Withdraw(fecha, motivo)`.
+  - C-02: los ejemplos de rutas de `docs/arquitectura.md` §3 llevan `/api/v1` y el perfil es `GET /api/v1/me`.
+  - C-03: `orden=nombre` ya no aparece en §3.
+  - C-04: `docs/requerimientos.md` §2.2 tiene la fila "Consultar el registro de errores (RF-59)", solo Administrador.
+  - C-05: la fila `datos-prueba` del mapa dice `TestData:Enabled`; las decisiones 11, 12 y 14 y la verificación heredada de `grupos` T1 llevan el nombre actual entre paréntesis.
+  - COR-08 con sus puntos en Completado, su sección de verificación, su historial y el estado **Cerrado**; el índice de `correcciones/README.md` actualizado.
+- Verify: buscar en `src/` cada nombre nuevo (`Withdraw`, `TimestampsInterceptor`, `EmailDispatcher`, `ErrorLog:RetentionDays`, `JsonSettings`, `Grupo.Update`, `TestData:Enabled`) y la ruta de `MeController`; confirmar que `orden=` no queda en los documentos vivos.
+- Files: `docs/arquitectura.md`, `docs/requerimientos.md`, `specs/mapa-modulos.md`, `correcciones/COR-08-alineacion-documentacion.md`, `correcciones/README.md`.
+- Resultado (2026-12-09): los cinco puntos aplicados y verificados; el detalle está en COR-08 (Implementación y Verificación). Se agregó la decisión 13 del mapa, que no estaba en la lista. Sin pruebas: solo documentos; `dotnet build` sin cambios de código.
+
+### T2. Infraestructura base
+- Acceptance:
+  - `Infrastructure/TestDatabase.cs`: cadena de conexión, guarda `_tests` (método estático), recreación y `TRUNCATE` según el plan; mensaje claro si PostgreSQL no responde.
+  - `Infrastructure/MatriculaApiFactory.cs`, `IntegrationTestCollection.cs` (fixture que recrea la BD antes de crear la factory) e `IntegrationTestBase.cs` (reset antes de cada prueba).
+  - `FakeEmailSender`, `TestTimeProvider`, `TestClientIpStartupFilter`, y la eliminación de `ErrorLogPurgeService` en las pruebas.
+  - `TestTraits.cs` y `TestCases.cs` con las claves y los tipos de caso de la decisión 3 de la spec.
+  - `HealthCheckTests.cs` movido a `Fundacion/`, con traits y `<summary>`.
+  - `Fundacion/TestDatabaseGuardTests.cs`: la guarda acepta `matricula_tests` y rechaza `matricula`.
+  - Pruebas de la propia infraestructura en `Fundacion/InfrastructureTests.cs`: la API usa la BD de pruebas (supuesto 3); una prueba no ve los datos de la anterior; el correo falso captura un mensaje; un token emitido con el reloj adelantado más de 1 minuto da `401` (supuesto 2).
+- Verify:
+  - La suite corre dos veces seguidas en verde.
+  - Con `ConnectionStrings__MatriculaTests` apuntando a `matricula`, la corrida falla en la guarda y `matricula` queda intacta (conteo de filas de `usuario` antes y después).
+  - Con PostgreSQL detenido, el mensaje dice que no hay conexión.
+  - Se anotan aquí los resultados de los supuestos 2 y 3. Si alguno no se cumple, la tarea queda **Bloqueada** y se pregunta.
+- Files: `tests/Matricula.IntegrationTests/Infrastructure/*` (9 archivos), `Fundacion/HealthCheckTests.cs`, `Fundacion/TestDatabaseGuardTests.cs`, `Fundacion/InfrastructureTests.cs`.
+
+### T3. Helpers, contrato de errores y README
+- Acceptance:
+  - `TestAuth`, `TestDataBuilder` (con el hash cacheado), `DbAssertions` y `ProblemDetailsAssertions` según el plan.
+  - `Fundacion/ProblemDetailsTests.cs`: sección C, filas "Contrato de `ProblemDetails`" y "Unicidad en la BD".
+  - `tests/Matricula.IntegrationTests/README.md`: requisitos (PostgreSQL local, `CREATEDB`), variable de la cadena de conexión, comandos, filtros por trait con ejemplos, convenciones de documentación y la lista de verificación para agregar una prueba.
+- Verify: las pruebas de `ProblemDetailsTests` usan todos los helpers; seguir el README desde cero (con la BD de pruebas borrada) deja la suite en verde.
+- Files: `Infrastructure/TestAuth.cs`, `Infrastructure/TestDataBuilder.cs`, `Infrastructure/DbAssertions.cs`, `Infrastructure/ProblemDetailsAssertions.cs`, `Fundacion/ProblemDetailsTests.cs`, `README.md`.
+
+### T4. Matriz de acceso
+- Acceptance:
+  - `Permisos/AccessMatrix.cs` con las 79 filas de la sección A de `cobertura.md` (y sus notas como comentarios).
+  - `Permisos/AuthorizationMatrixTests.cs` con la forma de los traits decidida según el plan; la decisión se anota en Ajustes de `cobertura.md`.
+  - Nota 1 de la sección A confirmada contra `AuthService.RequiredPasswordChangeAsync`.
+  - Sección A completa en ✅.
+- Verify: `--filter "Case=Forbidden"` y `--filter "Case=PasswordChangePending"` listan las pruebas esperadas; cambiar a propósito una política (por ejemplo, quitar `[Authorize(Policy = Policies.Administrador)]` de una acción, sin commit) hace fallar su fila, y se revierte.
+- Files: `Permisos/AccessMatrix.cs`, `Permisos/AuthorizationMatrixTests.cs`, `cobertura.md`.
+
+### T5. Auth, sesiones y rate limiting
+- Acceptance: filas 1 a 6 de la sección B y la fila "Rate limiting" de la sección C, con las clases indicadas en `Auth/` y `Sesiones/`.
+- Verify: `--filter "Rule=RN-51"` y `--filter "Rule=RN-28"` encuentran sus pruebas; el flujo completo de la temporal (crear cuenta → correo → login → `403` RN-24 → cambio obligatorio → aviso → login con la nueva) está en una sola prueba documentada paso a paso.
+- Files: `Auth/LoginTests.cs`, `Auth/ForgotPasswordTests.cs`, `Auth/RequiredPasswordChangeTests.cs`, `Auth/ChangePasswordTests.cs`, `Auth/LogoutTests.cs`, `Auth/RateLimitTests.cs`, `Sesiones/RefreshTokenTests.cs`, `cobertura.md`.
+
+### T6. Cuentas, administradores y perfil
+- Acceptance: filas 7 a 15 de la sección B.
+- Verify: `--filter "Rule=RN-30"` encuentra la prueba del último administrador; el reenvío con el correo fallando deja `correoEnviado = false` y un `registro_error`.
+- Files: `Usuarios/*Tests.cs` (3), `Administradores/*Tests.cs` (4), `Me/GetProfileTests.cs`, `Me/UpdateContactoTests.cs`, `cobertura.md`.
+
+### T7. Estudiantes y profesores
+- Acceptance: filas 22 a 36 de la sección B.
+- Verify: eliminar un estudiante o profesor borra su cuenta y sus refresh tokens, y su correo se puede volver a registrar; RN-19 con un body que trae `rol`.
+- Files: `Estudiantes/*Tests.cs` (8), `Profesores/*Tests.cs` (7), `cobertura.md`.
+
+### T8. Catálogos: cursos, aulas y periodos
+- Acceptance: filas 39 a 60 de la sección B.
+- Verify: `--filter "Rule=RN-39"` lista las pruebas de cursos y aulas (y las de personas de T6 y T7); el periodo vigente se calcula con la fecha local (un periodo que empieza "hoy" en Costa Rica es vigente).
+- Files: `Cursos/*Tests.cs` (8), `Aulas/*Tests.cs` (8), `Periodos/*Tests.cs` (6), `cobertura.md`.
+
+### T9. Grupos y oferta
+- Acceptance: filas 18, 37, 38 y 63 a 72 de la sección B.
+- Verify: `--filter "Rule=RN-18"` incluye las pruebas de `GetGrupoTests` y `ListGrupoEstudiantesTests`; cancelar un grupo con matrículas retira todas con motivo `CancelacionGrupo` (RN-12).
+- Files: `Grupos/*Tests.cs` (9), `OfertaAcademica/ListOfertaAcademicaTests.cs`, `Profesores/ListProfesorGruposTests.cs`, `Profesores/GetProfesorHorarioTests.cs`, `Me/ListMyGruposTests.cs`, `cobertura.md`.
+
+### T10. Matrículas y concurrencia
+- Acceptance: filas 16, 17, 19 a 21 y 73 a 76 de la sección B, incluida `CupoConcurrencyTests`.
+- Verify (manual de la spec): comentar a propósito la validación de RN-05 en `MatriculasGuards` (sin commit) hace fallar su prueba, y se revierte. Correr `CupoConcurrencyTests` diez veces seguidas sin fallos.
+- Files: `Matriculas/*Tests.cs` (5), `Me/ListMyMatriculasTests.cs`, `Me/EnrollMeTests.cs`, `Me/GetMyHorarioTests.cs`, `Estudiantes/GetEstudianteHorarioTests.cs`, `Estudiantes/ListEstudianteMatriculasTests.cs`, `cobertura.md`.
+
+### T11. Cambios de estado, auditoría y errores
+- Acceptance: filas 61, 62 y 77 a 79 de la sección B, y las filas "Captura de la auditoría" y "Registro de errores" de la sección C. Se intenta provocar el `409 CONCURRENCIA` de la fila 62; si no se logra, queda ➖ con la nota 3.
+- Verify: `--filter "Rule=RN-42"` encuentra la prueba de una operación rechazada sin registro; el registro de error de un correo fallido no contiene el cuerpo del correo.
+- Files: `CambiosEstado/*Tests.cs` (2), `Auditoria/ListAuditoriaTests.cs`, `Auditoria/AuditoriaCaptureTests.cs`, `Errores/ListErroresTests.cs`, `Errores/GetErrorTests.cs`, `Errores/ErrorRecordingTests.cs`, `cobertura.md`.
+
+### T12. Revisión de la cobertura de código
+- Acceptance:
+  - Informe de cobertura de las dos suites con `--collect:"XPlat Code Coverage"`.
+  - Lista de las líneas de Application y Api sin ejecutar, generada con un script en el scratchpad (no se agrega al repositorio).
+  - Cada línea con una prueba nueva o una nota en Ajustes de `cobertura.md` con su motivo.
+  - El porcentaje de líneas cubiertas de Application y Api, anotado aquí como referencia (sin mínimo).
+- Verify: volver a generar el informe muestra solo las líneas con nota.
+- Files: las clases de prueba que haga falta completar y `cobertura.md`.
+
+### T13. Cierre del módulo
+- Acceptance:
+  - `AGENTS.md`: sin el bloque "Diferido"; el comando de las pruebas de integración y la variable `ConnectionStrings__MatriculaTests`; la regla "Tests" con las dos suites; el `TRUNCATE` de `TestDatabase` como única excepción al SQL manual, solo en las pruebas; "`dotnet build` sin warnings y las dos suites en verde".
+  - `docs/arquitectura.md` §1 (fila Pruebas) y §9 (paso 1) sin "diferido".
+  - Decisión 5 del mapa actualizada; módulo en Completado.
+  - README: cómo preparar `matricula_tests` y correr las pruebas, remitiendo al README del proyecto de pruebas.
+  - Spec con su historial de cierre.
+- Verify:
+  - Los 10 criterios de éxito de la spec.
+  - Cada clase de la columna Clase de `cobertura.md` existe, y cada clase de prueba aparece en la matriz.
+  - La tabla de verificación manual de la spec completa.
+  - Tiempo total de la suite anotado.
+- Files: `AGENTS.md`, `docs/arquitectura.md`, `specs/mapa-modulos.md`, `specs/SPEC-pruebas-integracion.md`, `README.md`.

@@ -1,0 +1,277 @@
+# Matriz de cobertura: pruebas-integracion
+
+Módulo `pruebas-integracion` del [mapa](../../specs/mapa-modulos.md). Spec: [`specs/SPEC-pruebas-integracion.md`](../../specs/SPEC-pruebas-integracion.md) · Plan: [`plan.md`](plan.md) · Tareas: [`todo.md`](todo.md)
+
+Inventario de los **79 endpoints** (14 controllers) y de los casos que debe probar cada uno, armado a partir de los controllers, sus comentarios XML, los validadores y los `code` que lanzan los servicios y el dominio (2026-12-09). Las rutas van sin el prefijo `/api/v1`.
+
+**Cómo se usa:**
+- Cada prueba lleva los traits `Endpoint`, `Case` y `Rule`: con `dotnet test tests/Matricula.IntegrationTests --filter "Endpoint=POST /api/v1/matriculas"` se listan las pruebas de una fila, y con `--filter "Rule=RN-03"` las de una regla.
+- Al implementar una fila, se confirma contra el código. Si un caso previsto no existe (o aparece uno nuevo), se corrige la fila en el mismo commit y se anota abajo, en **Ajustes**.
+- Cuando una prueba se agrega, se mueve o se elimina, se actualiza su fila en el mismo commit.
+
+**Valores:** ⬜ pendiente · ✅ probado · ➖ no aplica (con el motivo en la fila o en las notas) · ✔ en la matriz de acceso: el rol tiene permiso (no responde `401` ni `403`).
+
+---
+
+## A. Matriz de acceso
+
+La cubre una sola clase, `Permisos/AuthorizationMatrixTests`, con un `[Theory]` cuyas filas reproducen esta tabla (y §2.2 de los requerimientos): por cada endpoint y cada tipo de cuenta, el status esperado. Así los `401`, los `403` por rol y los `403` por cambio de contraseña pendiente (RN-24) quedan en un solo lugar, sin repetirlos en cada clase. Los `403` que dependen del recurso (RN-18: lo propio frente a lo ajeno) **no** van aquí: los prueba la clase de su endpoint.
+
+- **Anónimo:** sin token. **Temporal:** token de un login con contraseña temporal (`must_change_password`).
+- En los endpoints anónimos, las columnas de rol y Temporal son ➖: el token no se mira.
+
+| # | Endpoint | Anónimo | Admin | Profesor | Estudiante | Temporal | Estado |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1 | `POST /auth/login` | ✔ | ➖ | ➖ | ➖ | ➖ | ⬜ |
+| 2 | `POST /auth/refresh` | ✔ | ➖ | ➖ | ➖ | ➖ | ⬜ |
+| 3 | `POST /auth/olvido-contrasena` | ✔ | ➖ | ➖ | ➖ | ➖ | ⬜ |
+| 4 | `POST /auth/cambio-obligatorio` | 401 | 403¹ | 403¹ | 403¹ | ✔ | ⬜ |
+| 5 | `POST /auth/cambiar-contrasena` | 401 | ✔ | ✔ | ✔ | 403 | ⬜ |
+| 6 | `POST /auth/logout` | 401 | ✔ | ✔ | ✔ | ✔ | ⬜ |
+| 7 | `POST /usuarios/{id}/reenviar-temporal` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 8 | `POST /usuarios/{id}/desactivar` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 9 | `POST /usuarios/{id}/reactivar` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 10 | `POST /administradores` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 11 | `GET /administradores` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 12 | `PUT /administradores/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 13 | `GET /administradores/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 14 | `GET /me` | 401 | ✔ | ✔ | ✔ | 403 | ⬜ |
+| 15 | `PUT /me/datos-contacto` | 401 | 403 | 403 | ✔ | 403 | ⬜ |
+| 16 | `GET /me/matriculas` | 401 | 403 | 403 | ✔ | 403 | ⬜ |
+| 17 | `POST /me/matriculas` | 401 | 403 | 403 | ✔ | 403 | ⬜ |
+| 18 | `GET /me/grupos` | 401 | 403 | ✔ | 403 | 403 | ⬜ |
+| 19 | `GET /me/horario` | 401 | 403 | ✔ | ✔ | 403 | ⬜ |
+| 20 | `GET /estudiantes/{id}/horario` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 21 | `GET /estudiantes/{id}/matriculas` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 22 | `POST /estudiantes` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 23 | `POST /estudiantes/registro` | ✔ | ➖ | ➖ | ➖ | ➖ | ⬜ |
+| 24 | `GET /estudiantes` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 25 | `PUT /estudiantes/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 26 | `POST /estudiantes/{id}/desactivar` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 27 | `DELETE /estudiantes/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 28 | `POST /estudiantes/{id}/reactivar` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 29 | `GET /estudiantes/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 30 | `POST /profesores` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 31 | `GET /profesores` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 32 | `PUT /profesores/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 33 | `POST /profesores/{id}/desactivar` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 34 | `POST /profesores/{id}/reactivar` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 35 | `GET /profesores/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 36 | `DELETE /profesores/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 37 | `GET /profesores/{id}/grupos` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 38 | `GET /profesores/{id}/horario` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 39 | `POST /cursos` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 40 | `GET /cursos` | 401 | ✔ | ✔ | ✔ | 403 | ⬜ |
+| 41 | `PUT /cursos/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 42 | `POST /cursos/{id}/desactivar` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 43 | `POST /cursos/{id}/reactivar` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 44 | `DELETE /cursos/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 45 | `GET /cursos/{id}` | 401 | ✔ | ✔ | ✔ | 403 | ⬜ |
+| 46 | `GET /cursos/{id}/grupos` | 401 | ✔ | ✔ | ✔ | 403 | ⬜ |
+| 47 | `POST /aulas` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 48 | `GET /aulas` | 401 | ✔ | ✔ | 403 | 403 | ⬜ |
+| 49 | `PUT /aulas/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 50 | `POST /aulas/{id}/desactivar` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 51 | `POST /aulas/{id}/reactivar` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 52 | `DELETE /aulas/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 53 | `GET /aulas/{id}` | 401 | ✔ | ✔ | 403 | 403 | ⬜ |
+| 54 | `GET /aulas/{id}/ocupacion` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 55 | `POST /periodos` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 56 | `GET /periodos` | 401 | ✔ | ✔ | ✔ | 403 | ⬜ |
+| 57 | `GET /periodos/vigente` | ✔ | ➖ | ➖ | ➖ | ➖ | ⬜ |
+| 58 | `GET /periodos/{id}` | 401 | ✔ | ✔ | ✔ | 403 | ⬜ |
+| 59 | `PUT /periodos/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 60 | `DELETE /periodos/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 61 | `GET /periodos/{id}/cambios-estado/{proceso}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 62 | `POST /periodos/{id}/cambios-estado/{proceso}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 63 | `POST /grupos` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 64 | `PUT /grupos/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 65 | `POST /grupos/{id}/estado` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 66 | `POST /grupos/{id}/horarios` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 67 | `DELETE /grupos/{id}/horarios/{horarioId}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 68 | `GET /grupos` | 401 | ✔ | ✔ | ✔ | 403 | ⬜ |
+| 69 | `GET /grupos/{id}` | 401 | ✔ | ✔² | ✔² | 403 | ⬜ |
+| 70 | `DELETE /grupos/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 71 | `GET /grupos/{id}/estudiantes` | 401 | ✔ | ✔² | 403 | 403 | ⬜ |
+| 72 | `GET /oferta-academica` | ✔ | ➖ | ➖ | ➖ | ➖ | ⬜ |
+| 73 | `POST /matriculas` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 74 | `GET /matriculas/{id}` | 401 | ✔ | 403 | ✔² | 403 | ⬜ |
+| 75 | `POST /matriculas/{id}/retiro` | 401 | ✔ | 403 | ✔² | 403 | ⬜ |
+| 76 | `POST /matriculas/{id}/cambio-grupo` | 401 | ✔ | 403 | ✔² | 403 | ⬜ |
+| 77 | `GET /auditoria` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 78 | `GET /errores` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+| 79 | `GET /errores/{id}` | 401 | ✔ | 403 | 403 | 403 | ⬜ |
+
+1. La política `PasswordChangePending` admite cualquier token; el `403` lo da `AuthService.RequiredPasswordChangeAsync` cuando no hay cambio pendiente. Se confirma en la tarea de acceso.
+2. Permitido solo sobre lo propio (RN-18): lo ajeno responde `403` y se prueba en la clase del endpoint (sección B).
+
+---
+
+## B. Matriz funcional
+
+Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso, que están en la sección A:
+- **Feliz:** status, forma del cuerpo y, en las escrituras, el cambio en la BD (`201` con `Location` donde se crea).
+- **400:** cada regla del validador indicado (`[Theory]` por campo). ➖ si el endpoint no recibe datos validables.
+- **404:** id inexistente (y los otros `404` que se indican).
+- **Reglas:** cada `code` que el endpoint puede devolver, con el caso que lo provoca y, si la regla tiene excepción, el caso que la cumple.
+- **Listado:** paginación, `search`, cada filtro y `estado` (COR-07).
+- **Efectos:** correos, auditoría, sesiones, contadores y demás cambios fuera de la respuesta.
+
+### Auth y sesiones — clases en `Auth/` y `Sesiones/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 1 | `POST /auth/login` | Definitiva: token y refresh token. Temporal: token con cambio pendiente y sin refresh (RN-24, RN-52) | `LoginRequest` | ➖ | `401` con credenciales incorrectas, correo inexistente y temporal vencida (RN-23); cuenta inactiva (RN-29) | ➖ | Ingresar con la definitiva anula la temporal (RF-11, RN-27); limpia las sesiones vencidas de la cuenta; `429` al pasar el límite | `LoginTests` | ⬜ |
+| 2 | `POST /auth/refresh` | Token nuevo y refresh token rotado, con el mismo fin de sesión (RN-50, RN-51) | `RefreshTokenRequest` | ➖ | `401 RF-60`: token inexistente, ya rotado (anula la familia), después del logout, del cambio de contraseña o de la desactivación (RN-52), y con el reloj +8 h (RN-50) | ➖ | Reuso anula la familia; `429` | `RefreshTokenTests` | ⬜ |
+| 3 | `POST /auth/olvido-contrasena` | `200` con el mensaje fijo | `ForgotPasswordRequest` | ➖ | Misma respuesta con correo inexistente y con cuenta inactiva (RN-28, RN-29) | ➖ | Correo con una temporal de 1 h (RN-23); la contraseña actual sigue funcionando (RN-32); una segunda solicitud reemplaza la temporal (RN-27); `429` | `ForgotPasswordTests` | ⬜ |
+| 4 | `POST /auth/cambio-obligatorio` | Token y refresh token nuevos, sin cambio pendiente | `RequiredPasswordChangeRequest` (RN-26, confirmación) | ➖ | `409 RN-23` temporal vencida; `409 RN-25` igual a la temporal o a la actual | ➖ | Aviso por correo (RN-33); el token anterior da `401`; la temporal queda anulada | `RequiredPasswordChangeTests` | ⬜ |
+| 5 | `POST /auth/cambiar-contrasena` | Token y refresh token nuevos | `ChangePasswordRequest` | ➖ | `409 RF-09` contraseña actual incorrecta; `409 RN-25` | ➖ | Aviso por correo (RN-33); tokens y refresh tokens anteriores dejan de servir | `ChangePasswordTests` | ⬜ |
+| 6 | `POST /auth/logout` | `204` | ➖ | ➖ | ➖ | ➖ | El token da `401` y ningún refresh token de la cuenta renueva (RN-52); ningún registro de auditoría (RN-46) | `LogoutTests` | ⬜ |
+
+### Usuarios y administradores — `Usuarios/`, `Administradores/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 7 | `POST /usuarios/{id}/reenviar-temporal` | `200` con `correoEnviado` | ➖ | Cuenta inexistente | `409 RN-29` cuenta inactiva | ➖ | Correo con temporal de 72 h; la anterior deja de funcionar (RN-27); con el correo fallando, `correoEnviado = false` y un `registro_error` | `ResendTemporaryPasswordTests` | ⬜ |
+| 8 | `POST /usuarios/{id}/desactivar` | `204`; repetir responde igual | ➖ | Cuenta inexistente | `409 RN-30` último administrador; `409 RN-37` profesor con grupos activos; `409 RN-36` estudiante con matrículas en el periodo vigente | ➖ | La persona queda inactiva (RN-38); sus tokens dan `401` y no renueva | `DeactivateUsuarioTests` | ⬜ |
+| 9 | `POST /usuarios/{id}/reactivar` | `204`; repetir responde igual | ➖ | Cuenta inexistente | ➖ | ➖ | La persona queda activa y puede ingresar | `ReactivateUsuarioTests` | ⬜ |
+| 10 | `POST /administradores` | `201` con `Location`; sin la temporal en la respuesta | `CreateAdministradorRequest` | ➖ | `409 RN-13` cédula o correo repetidos; `409 RN-39` cédula de un administrador inactivo | ➖ | Correo con la temporal (RN-22, RN-23); con el correo fallando, cuenta creada, `correoEnviado = false` y `registro_error` (RN-48); auditoría de la creación | `CreateAdministradorTests` | ⬜ |
+| 11 | `GET /administradores` | Página con sus datos | `ListAdministradoresRequest` | ➖ | ➖ | Paginación, `search` (nombre, apellidos, cédula, correo), `estado` | ➖ | `ListAdministradoresTests` | ⬜ |
+| 12 | `PUT /administradores/{id}` | `200`, incluido el propio | `UpdateAdministradorRequest` | Inexistente | `409 RN-13` cédula o correo de otro | ➖ | El correo nuevo sirve para ingresar (RN-31) | `UpdateAdministradorTests` | ⬜ |
+| 13 | `GET /administradores/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetAdministradorTests` | ⬜ |
+
+### Perfil propio — `Me/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 14 | `GET /me` | Perfil de cada rol, con `personaId` (COR-01) | ➖ | ➖ | ➖ | ➖ | ➖ | `GetProfileTests` | ⬜ |
+| 15 | `PUT /me/datos-contacto` | Teléfono y dirección actualizados | `UpdateContactoRequest` | ➖ | ➖ | ➖ | No cambia el correo ni los demás datos | `UpdateContactoTests` | ⬜ |
+| 16 | `GET /me/matriculas` | Sus matrículas, nunca las de otro | ➖ | ➖ | ➖ | Paginación, `estado=Activa` frente al historial, `periodoId`, `search` | ➖ | `ListMyMatriculasTests` | ⬜ |
+| 17 | `POST /me/matriculas` | `201` con `Location` a `/matriculas/{id}` | `EnrollMeRequest` | Grupo inexistente | `409` RN-02, RN-03, RN-04 (con el reloj), RN-05, RN-06, RN-11 | ➖ | `CuposOcupados` +1; auditoría | `EnrollMeTests` | ⬜ |
+| 18 | `GET /me/grupos` | Sus grupos en todos los estados | ➖ | ➖ | ➖ | Paginación, `periodoId`, `search` (NRC, curso) | ➖ | `ListMyGruposTests` | ⬜ |
+| 19 | `GET /me/horario` | Profesor: sus bloques; estudiante: los de sus matrículas activas; sin cancelados | ➖ | Sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetMyHorarioTests` | ⬜ |
+
+### Estudiantes — `Estudiantes/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 20 | `GET /estudiantes/{id}/horario` | Bloques de sus matrículas activas, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetEstudianteHorarioTests` | ⬜ |
+| 21 | `GET /estudiantes/{id}/matriculas` | Historial con activas y retiradas | ➖ | Inexistente | ➖ | Paginación, `estado`, `periodoId`, `search` | ➖ | `ListEstudianteMatriculasTests` | ⬜ |
+| 22 | `POST /estudiantes` | `201` con `Location`, sin la temporal | `CreateEstudianteRequest` | ➖ | `409 RN-13` cédula o correo; `409 RN-39` cédula de un estudiante inactivo | ➖ | Correo con la temporal; con el correo fallando, `correoEnviado = false` | `CreateEstudianteTests` | ⬜ |
+| 23 | `POST /estudiantes/registro` | `200`; después puede ingresar con su contraseña | `SignUpRequest` (RN-26) | ➖ | `409 RN-21` cédula o correo existentes | ➖ | Siempre rol Estudiante aunque el body traiga otro (RN-19); auditoría con autor Sistema (RN-45); `429` | `SignUpTests` | ⬜ |
+| 24 | `GET /estudiantes` | Página con sus datos | `ListEstudiantesRequest` | ➖ | ➖ | Paginación, `search` (nombre, apellidos, cédula, correo), `estado` | ➖ | `ListEstudiantesTests` | ⬜ |
+| 25 | `PUT /estudiantes/{id}` | `200`; la fecha de registro no cambia | `UpdateEstudianteRequest` | Inexistente | `409 RN-13` | ➖ | El correo nuevo sirve para ingresar | `UpdateEstudianteTests` | ⬜ |
+| 26 | `POST /estudiantes/{id}/desactivar` | `204` | ➖ | Inexistente | `409 RN-36` con matrículas activas en el periodo vigente | ➖ | La cuenta queda inactiva y sus sesiones terminan (RN-38) | `DeactivateEstudianteTests` | ⬜ |
+| 27 | `DELETE /estudiantes/{id}` | `204` | ➖ | Inexistente | `409 RN-34` si tuvo matrículas, aun retiradas | ➖ | Borra su cuenta y sus refresh tokens (RN-35); el correo se puede volver a registrar | `DeleteEstudianteTests` | ⬜ |
+| 28 | `POST /estudiantes/{id}/reactivar` | `204` | ➖ | Inexistente | ➖ | ➖ | Cuenta activa | `ReactivateEstudianteTests` | ⬜ |
+| 29 | `GET /estudiantes/{id}` | Detalle con estado derivado de la cuenta | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetEstudianteTests` | ⬜ |
+
+### Profesores — `Profesores/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 30 | `POST /profesores` | `201` con `Location`, sin la temporal | `CreateProfesorRequest` | ➖ | `409 RN-13`; `409 RN-39` | ➖ | Correo con la temporal | `CreateProfesorTests` | ⬜ |
+| 31 | `GET /profesores` | Página | `ListProfesoresRequest` | ➖ | ➖ | Paginación, `search` (incluida especialidad), `estado` | ➖ | `ListProfesoresTests` | ⬜ |
+| 32 | `PUT /profesores/{id}` | `200` | `UpdateProfesorRequest` | Inexistente | `409 RN-13` | ➖ | ➖ | `UpdateProfesorTests` | ⬜ |
+| 33 | `POST /profesores/{id}/desactivar` | `204` | ➖ | Inexistente | `409 RN-37` con grupos Planificados, Abiertos, Cerrados o En curso | ➖ | Cuenta inactiva, sesiones terminadas | `DeactivateProfesorTests` | ⬜ |
+| 34 | `POST /profesores/{id}/reactivar` | `204` | ➖ | Inexistente | ➖ | ➖ | Cuenta activa | `ReactivateProfesorTests` | ⬜ |
+| 35 | `GET /profesores/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetProfesorTests` | ⬜ |
+| 36 | `DELETE /profesores/{id}` | `204` | ➖ | Inexistente | `409 RN-34` si tuvo grupos, aun cancelados | ➖ | Borra su cuenta y sus refresh tokens | `DeleteProfesorTests` | ⬜ |
+| 37 | `GET /profesores/{id}/grupos` | Sus grupos en todos los estados | ➖ | Inexistente | ➖ | Paginación, `periodoId`, `search` | ➖ | `ListProfesorGruposTests` | ⬜ |
+| 38 | `GET /profesores/{id}/horario` | Sus bloques, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetProfesorHorarioTests` | ⬜ |
+
+### Cursos — `Cursos/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 39 | `POST /cursos` | `201` con `Location` | `CreateCursoRequest` | ➖ | `409 RN-13` código activo; `409 RN-39` código inactivo, con `cursoId` | ➖ | Auditoría | `CreateCursoTests` | ⬜ |
+| 40 | `GET /cursos` | Página | `ListCursosRequest` (`estado`, `nivel`) | ➖ | ➖ | Paginación, `search` (nombre, código), `nivel`, `estado` | ➖ | `ListCursosTests` | ⬜ |
+| 41 | `PUT /cursos/{id}` | `200`, también inactivo | `UpdateCursoRequest` | Inexistente | `409 RN-13` | ➖ | ➖ | `UpdateCursoTests` | ⬜ |
+| 42 | `POST /cursos/{id}/desactivar` | `204`; repetir igual | ➖ | Inexistente | `409 RN-37` | ➖ | No se puede usar en grupos nuevos (RN-17, en `CreateGrupoTests`) | `DeactivateCursoTests` | ⬜ |
+| 43 | `POST /cursos/{id}/reactivar` | `204`; repetir igual | ➖ | Inexistente | ➖ | ➖ | ➖ | `ReactivateCursoTests` | ⬜ |
+| 44 | `DELETE /cursos/{id}` | `204` | ➖ | Inexistente | `409 RN-34` si tuvo grupos, aun cancelados | ➖ | ➖ | `DeleteCursoTests` | ⬜ |
+| 45 | `GET /cursos/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetCursoTests` | ⬜ |
+| 46 | `GET /cursos/{id}/grupos` | Admin: todos los estados; profesor y estudiante: solo Abierto | ➖ | Curso inexistente | ➖ | Paginación, `periodoId`, `estado`, `search` (COR-06) | ➖ | `ListCursoGruposTests` | ⬜ |
+
+### Aulas — `Aulas/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 47 | `POST /aulas` | `201` con `Location` | `CreateAulaRequest` | ➖ | `409 RN-13`; `409 RN-39` con `aulaId` | ➖ | ➖ | `CreateAulaTests` | ⬜ |
+| 48 | `GET /aulas` | Página | `ListAulasRequest` | ➖ | ➖ | Paginación, `search` (código, ubicación), `estado` | ➖ | `ListAulasTests` | ⬜ |
+| 49 | `PUT /aulas/{id}` | `200`, también inactiva | `UpdateAulaRequest` | Inexistente | `409 RN-13`; `409 RN-09` capacidad menor que el cupo de sus grupos | ➖ | ➖ | `UpdateAulaTests` | ⬜ |
+| 50 | `POST /aulas/{id}/desactivar` | `204`; repetir igual | ➖ | Inexistente | `409 RN-37` | ➖ | ➖ | `DeactivateAulaTests` | ⬜ |
+| 51 | `POST /aulas/{id}/reactivar` | `204`; repetir igual | ➖ | Inexistente | ➖ | ➖ | ➖ | `ReactivateAulaTests` | ⬜ |
+| 52 | `DELETE /aulas/{id}` | `204` | ➖ | Inexistente | `409 RN-34` | ➖ | ➖ | `DeleteAulaTests` | ⬜ |
+| 53 | `GET /aulas/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetAulaTests` | ⬜ |
+| 54 | `GET /aulas/{id}/ocupacion` | Bloques del periodo, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetAulaOcupacionTests` | ⬜ |
+
+### Periodos y cambios de estado — `Periodos/`, `CambiosEstado/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 55 | `POST /periodos` | `201` con `Location` | `CreatePeriodoRequest` (RN-16 en el campo) | ➖ | `409 RN-13` nombre | ➖ | ➖ | `CreatePeriodoTests` | ⬜ |
+| 56 | `GET /periodos` | Los más recientes primero | ➖ | ➖ | ➖ | Paginación, `search` | ➖ | `ListPeriodosTests` | ⬜ |
+| 57 | `GET /periodos/vigente` | El que contiene hoy (fecha local, decisión 9), desde el inicio de la matrícula hasta el fin de clases | ➖ | Sin vigente | ➖ | ➖ | ➖ | `GetPeriodoVigenteTests` | ⬜ |
+| 58 | `GET /periodos/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetPeriodoTests` | ⬜ |
+| 59 | `PUT /periodos/{id}` | `200`, también pasado | `UpdatePeriodoRequest` | Inexistente | `409 RN-13`; `RN-16` | ➖ | ➖ | `UpdatePeriodoTests` | ⬜ |
+| 60 | `DELETE /periodos/{id}` | `204` | ➖ | Inexistente | `409 RN-34` con grupos, aun cancelados | ➖ | ➖ | `DeletePeriodoTests` | ⬜ |
+| 61 | `GET /periodos/{id}/cambios-estado/{proceso}` | Los cuatro procesos con `aCambiar`, `aCancelar`, `excluidos` y `aviso` | `{proceso}` desconocido | Periodo inexistente; `{proceso}` numérico | ➖ | ➖ | No cambia nada ni audita | `PreviewCambioEstadoTests` | ⬜ |
+| 62 | `POST /periodos/{id}/cambios-estado/{proceso}` | Cambia los confirmados; `inicio` cancela los sin matrículas | `ExecuteCambioEstadoRequest` | Periodo inexistente | Omitidos: otro estado, otro periodo, inexistente, sin horarios; `409 CONCURRENCIA` ➖³ | ➖ | Un registro de auditoría por grupo con el mismo `operacionId` | `ExecuteCambioEstadoTests` | ⬜ |
+
+### Grupos y oferta — `Grupos/`, `OfertaAcademica/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 63 | `POST /grupos` | `201` Planificado sin horarios | `CreateGrupoRequest` (`GrupoData`) | Curso, profesor, periodo o aula inexistentes | `409 RN-17` curso, profesor o aula inactivos; `409 RN-09` cupo mayor que la capacidad (no en Virtual); `409 RN-13` NRC | ➖ | ➖ | `CreateGrupoTests` | ⬜ |
+| 64 | `PUT /grupos/{id}` | Planificado: todo; Abierto a En curso: solo profesor, aula, modalidad y cupo | `UpdateGrupoRequest` | Inexistente | `409 RF-45` campo no editable en su estado, Finalizado o Cancelado, cupo menor que `CuposOcupados`; RN-17; RN-09; RN-13; RN-07; RN-08 | ➖ | ➖ | `UpdateGrupoTests` | ⬜ |
+| 65 | `POST /grupos/{id}/estado` | Cada transición del flujo; repetir el estado responde igual | `ChangeEstadoRequest` | Inexistente | `409 RF-47` transición inválida y abrir sin horarios | ➖ | Cancelar retira las matrículas activas con motivo `CancelacionGrupo` y libera cupos (RN-12), aun después de la fecha límite | `ChangeGrupoEstadoTests` | ⬜ |
+| 66 | `POST /grupos/{id}/horarios` | `200` con el grupo | `AddHorarioRequest` (RN-15) | Inexistente | `409 RN-14` traslape en el grupo; `RN-07` profesor; `RN-08` aula; `RN-06` estudiantes matriculados; `RF-48` Finalizado o Cancelado | ➖ | ➖ | `AddHorarioTests` | ⬜ |
+| 67 | `DELETE /grupos/{id}/horarios/{horarioId}` | `204` en Planificado | ➖ | Grupo u horario inexistentes | `409 RF-48` fuera de Planificado | ➖ | ➖ | `RemoveHorarioTests` | ⬜ |
+| 68 | `GET /grupos` | Admin: todos; profesor: solo los suyos; estudiante: solo Abierto, aunque filtren otra cosa (RN-18) | ➖ | ➖ | ➖ | Paginación, `cursoId`, `profesorId`, `periodoId`, `estado`, `modalidad`, `search` (COR-06); horarios ordenados (COR-05) | ➖ | `ListGruposTests` | ⬜ |
+| 69 | `GET /grupos/{id}` | Detalle con horarios y cupos | ➖ | Inexistente | `403 RN-18` profesor ajeno; estudiante en grupo no Abierto | ➖ | ➖ | `GetGrupoTests` | ⬜ |
+| 70 | `DELETE /grupos/{id}` | `204` en cualquier estado, con sus horarios | ➖ | Inexistente | `409 RN-34` si tuvo matrículas, aun retiradas | ➖ | ➖ | `DeleteGrupoTests` | ⬜ |
+| 71 | `GET /grupos/{id}/estudiantes` | Activos por defecto, sin teléfono ni dirección | ➖ | Inexistente | `403 RN-18` profesor ajeno | Paginación, `estado=Retirada`, `search` | ➖ | `ListGrupoEstudiantesTests` | ⬜ |
+| 72 | `GET /oferta-academica` | Abiertos del periodo vigente, incluidos los llenos (`cuposDisponibles = 0`) | ➖ | ➖ | ➖ | Paginación, `cursoId`, `modalidad`, `search`; sin vigente, lista vacía | ➖ | `ListOfertaAcademicaTests` | ⬜ |
+
+### Matrículas — `Matriculas/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 73 | `POST /matriculas` | `201` con `Location`; el administrador matricula en un grupo no Abierto (no Finalizado ni Cancelado) y fuera de fechas | `EnrollRequest` | Estudiante o grupo inexistentes | `409` RN-01, RN-03, RN-05, RN-06, RN-11; `409 CONCURRENCIA`: dos peticiones simultáneas por el último cupo | ➖ | `CuposOcupados` +1; auditoría | `EnrollTests`, `CupoConcurrencyTests` | ⬜ |
+| 74 | `GET /matriculas/{id}` | Detalle | ➖ | Inexistente | `403 RN-18` estudiante en matrícula ajena | ➖ | ➖ | `GetMatriculaTests` | ⬜ |
+| 75 | `POST /matriculas/{id}/retiro` | `204`, Retirada con la fecha de hoy; el administrador sin restricción de estado ni fecha | ➖ | Inexistente | `403 RN-18`; `409 RF-52` ya retirada; `409 RN-10` después de la fecha límite (con el reloj); `409 RN-11` grupo no Abierto | ➖ | `CuposOcupados` −1 | `WithdrawTests` | ⬜ |
+| 76 | `POST /matriculas/{id}/cambio-grupo` | `201` con `Location` a la nueva; la original Retirada con motivo `CambioGrupo` | `ChangeGrupoRequest` | Matrícula o grupo destino inexistentes | `403 RN-18`; `409 RF-53` otro curso, otro periodo o el mismo grupo; RN-10 y RN-11 del origen; RN-02, RN-03, RN-06 y RN-11 del destino | ➖ | Si falla, la original queda intacta (atomicidad); auditoría de las dos con el mismo `operacionId` | `ChangeGrupoTests` | ⬜ |
+
+### Auditoría y errores — `Auditoria/`, `Errores/`
+
+| # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 77 | `GET /auditoria` | Del más reciente al más antiguo; `cambios` como objeto | `ListAuditoriaRequest` (`entidadId` exige `entidad`) | ➖ | ➖ | Paginación, `entidad`, `entidadId`, `usuarioId`, `accion`, `desde`/`hasta` (fecha local), `operacionId`, `search` | ➖ | `ListAuditoriaTests` | ⬜ |
+| 78 | `GET /errores` | Del más reciente al más antiguo, sin detalle | `ListErroresRequest` | ➖ | ➖ | Paginación, `desde`/`hasta`, `origen`, `traceId` (completo o 32 caracteres), `search` | ➖ | `ListErroresTests` | ⬜ |
+| 79 | `GET /errores/{id}` | Detalle técnico | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetErrorTests` | ⬜ |
+
+3. El `409 CONCURRENCIA` de la ejecución en lote no se puede provocar de forma estable: dos ejecuciones simultáneas se serializan (historial de `SPEC-cambios-estado`, T3). Se intenta en la tarea; si no se logra, queda ➖ con este motivo. La concurrencia sí se prueba en la matrícula (fila 73).
+
+---
+
+## C. Comportamientos transversales
+
+No dependen de un solo endpoint.
+
+| Comportamiento | Qué se verifica | Clase | Estado |
+|---|---|---|:---:|
+| Health check | `GET /health` responde `200` | `Fundacion/HealthCheckTests` | ⬜ |
+| Guarda de la BD | Una cadena de conexión cuya BD no termina en `_tests` hace fallar la corrida sin borrar nada | `Fundacion/TestDatabaseGuardTests` | ⬜ |
+| Contrato de `ProblemDetails` | `400` con `errors` y `traceId`; `409` con `code`; `404` y `403` con `ProblemDetails`; un número enviado como texto da `400` (COR-03) | `Fundacion/ProblemDetailsTests` | ⬜ |
+| Unicidad en la BD | Un duplicado que llega a la BD responde `409 RN-13` sin el nombre de la restricción | `Fundacion/ProblemDetailsTests` | ⬜ |
+| Captura de la auditoría | Creación, modificación y eliminación con sus cambios; secretos como `"***"` (RN-44); sin registro si solo cambian datos técnicos (RN-46); autor Sistema sin sesión (RN-45); una operación rechazada no deja registro (RN-42) | `Auditoria/AuditoriaCaptureTests` | ⬜ |
+| Registro de errores | Un correo que falla deja un `registro_error` con origen `Correo`, sin el contenido (RN-47), y la respuesta no cambia (RN-48) | `Errores/ErrorRecordingTests` | ⬜ |
+| Rate limiting | Login, olvido, registro público y refresh responden `429` con `Retry-After` al pasar su límite | `Auth/RateLimitTests` | ⬜ |
+| `500` del manejador global | ➖ No hay forma estable de provocarlo desde la API (spec, fuera de alcance) | — | ➖ |
+
+## Ajustes
+
+Cambios a esta matriz durante la implementación, con su motivo.
+
+- (ninguno todavía)

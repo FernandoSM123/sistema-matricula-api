@@ -27,7 +27,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | T8. Catálogos: cursos, aulas y periodos | Completada | ✅ | ✅ | ➖ | ✅ |
 | T9. Grupos y oferta | Completada | ✅ | ✅ | ➖ | ✅ |
 | T10. Matrículas y concurrencia | Completada | ✅ | ✅ | ✅ | ✅ |
-| T11. Cambios de estado, auditoría y errores | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T11. Cambios de estado, auditoría y errores | Completada | ✅ | ✅ | ➖ | ✅ |
 | T12. Revisión de la cobertura de código | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T13. Cierre del módulo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
@@ -166,6 +166,11 @@ Ninguna.
 - Acceptance: filas 61, 62 y 77 a 79 de la sección B, y las filas "Captura de la auditoría" y "Registro de errores" de la sección C. Se intenta provocar el `409 CONCURRENCIA` de la fila 62; si no se logra, queda ➖ con la nota 3.
 - Verify: `--filter "Rule=RN-42"` encuentra la prueba de una operación rechazada sin registro; el registro de error de un correo fallido no contiene el cuerpo del correo.
 - Files: `CambiosEstado/*Tests.cs` (2), `Auditoria/ListAuditoriaTests.cs`, `Auditoria/AuditoriaCaptureTests.cs`, `Errores/ListErroresTests.cs`, `Errores/GetErrorTests.cs`, `Errores/ErrorRecordingTests.cs`, `cobertura.md`.
+- Resultado (2026-12-10): 7 clases nuevas, 60 pruebas en verde a la primera.
+  - `--filter "Rule=RN-42"` incluye `Capture_RejectedOperation_NoRecord` (operación rechazada sin registro). `ErrorRecordingTests` comprueba que el registro de un correo fallido no contiene la temporal ni el HTML del correo.
+  - El `409 CONCURRENCIA` de la ejecución en lote no se provocó: queda ➖ con la nota 3, y una prueba de invariante cubre las ejecuciones simultáneas.
+  - Suite completa de 1098 en verde dos veces seguidas (~4 min). Sin bugs.
+  - **Ajustes:** `FakeEmailSender.Failed` y `TestDataBuilder.CreateRegistroErrorAsync`. Notas en Ajustes de `cobertura.md`.
 
 ### T12. Revisión de la cobertura de código
 - Acceptance:

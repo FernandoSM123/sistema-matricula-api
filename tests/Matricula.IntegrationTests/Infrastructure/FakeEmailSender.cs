@@ -13,16 +13,22 @@ namespace Matricula.IntegrationTests.Infrastructure;
 public sealed partial class FakeEmailSender : IEmailSender
 {
     private readonly ConcurrentQueue<SentEmail> _sent = new();
+    private readonly ConcurrentQueue<SentEmail> _failed = new();
 
     /// <summary>Si es verdadero, cada envío lanza una excepción, como un servidor SMTP que no responde.</summary>
     public bool FailAll { get; set; }
 
     public IReadOnlyList<SentEmail> Sent => [.. _sent];
 
+    /// <summary>Los correos que se intentaron enviar con <see cref="FailAll"/> activo.</summary>
+    public IReadOnlyList<SentEmail> Failed => [.. _failed];
+
     public Task SendAsync(string recipient, string subject, string htmlBody, CancellationToken cancellationToken = default)
     {
         if (FailAll)
         {
+            // Se guarda el intento para comprobar que su contenido no llega al registro de errores (RN-47).
+            _failed.Enqueue(new SentEmail(recipient, subject, htmlBody));
             throw new InvalidOperationException("Fallo simulado del servidor de correo.");
         }
 
@@ -48,6 +54,7 @@ public sealed partial class FakeEmailSender : IEmailSender
     public void Reset()
     {
         _sent.Clear();
+        _failed.Clear();
         FailAll = false;
     }
 

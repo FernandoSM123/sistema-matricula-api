@@ -216,8 +216,8 @@ Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso,
 | 58 | `GET /periodos/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetPeriodoTests` | ✅ |
 | 59 | `PUT /periodos/{id}` | `200`, también pasado | `UpdatePeriodoRequest` | Inexistente | `409 RN-13`; `RN-16` | ➖ | ➖ | `UpdatePeriodoTests` | ✅ |
 | 60 | `DELETE /periodos/{id}` | `204` | ➖ | Inexistente | `409 RN-34` con grupos, aun cancelados | ➖ | ➖ | `DeletePeriodoTests` | ✅ |
-| 61 | `GET /periodos/{id}/cambios-estado/{proceso}` | Los cuatro procesos con `aCambiar`, `aCancelar`, `excluidos` y `aviso` | `{proceso}` desconocido | Periodo inexistente; `{proceso}` numérico | ➖ | ➖ | No cambia nada ni audita | `PreviewCambioEstadoTests` | ⬜ |
-| 62 | `POST /periodos/{id}/cambios-estado/{proceso}` | Cambia los confirmados; `inicio` cancela los sin matrículas | `ExecuteCambioEstadoRequest` | Periodo inexistente | Omitidos: otro estado, otro periodo, inexistente, sin horarios; `409 CONCURRENCIA` ➖³ | ➖ | Un registro de auditoría por grupo con el mismo `operacionId` | `ExecuteCambioEstadoTests` | ⬜ |
+| 61 | `GET /periodos/{id}/cambios-estado/{proceso}` | Los cuatro procesos con `aCambiar`, `aCancelar`, `excluidos` y `aviso` | `{proceso}` desconocido | Periodo inexistente; `{proceso}` numérico | ➖ | ➖ | No cambia nada ni audita | `PreviewCambioEstadoTests` | ✅ |
+| 62 | `POST /periodos/{id}/cambios-estado/{proceso}` | Cambia los confirmados; `inicio` cancela los sin matrículas | `ExecuteCambioEstadoRequest` | Periodo inexistente | Omitidos: otro estado, otro periodo, inexistente, sin horarios; `409 CONCURRENCIA` ➖³ | ➖ | Un registro de auditoría por grupo con el mismo `operacionId` | `ExecuteCambioEstadoTests` | ✅ |
 
 ### Grupos y oferta — `Grupos/`, `OfertaAcademica/`
 
@@ -247,9 +247,9 @@ Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso,
 
 | # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 77 | `GET /auditoria` | Del más reciente al más antiguo; `cambios` como objeto | `ListAuditoriaRequest` (`entidadId` exige `entidad`) | ➖ | ➖ | Paginación, `entidad`, `entidadId`, `usuarioId`, `accion`, `desde`/`hasta` (fecha local), `operacionId`, `search` | ➖ | `ListAuditoriaTests` | ⬜ |
-| 78 | `GET /errores` | Del más reciente al más antiguo, sin detalle | `ListErroresRequest` | ➖ | ➖ | Paginación, `desde`/`hasta`, `origen`, `traceId` (completo o 32 caracteres), `search` | ➖ | `ListErroresTests` | ⬜ |
-| 79 | `GET /errores/{id}` | Detalle técnico | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetErrorTests` | ⬜ |
+| 77 | `GET /auditoria` | Del más reciente al más antiguo; `cambios` como objeto | `ListAuditoriaRequest` (`entidadId` exige `entidad`) | ➖ | ➖ | Paginación, `entidad`, `entidadId`, `usuarioId`, `accion`, `desde`/`hasta` (fecha local), `operacionId`, `search` | ➖ | `ListAuditoriaTests` | ✅ |
+| 78 | `GET /errores` | Del más reciente al más antiguo, sin detalle | `ListErroresRequest` | ➖ | ➖ | Paginación, `desde`/`hasta`, `origen`, `traceId` (completo o 32 caracteres), `search` | ➖ | `ListErroresTests` | ✅ |
+| 79 | `GET /errores/{id}` | Detalle técnico | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetErrorTests` | ✅ |
 
 3. El `409 CONCURRENCIA` de la ejecución en lote no se puede provocar de forma estable: dos ejecuciones simultáneas se serializan (historial de `SPEC-cambios-estado`, T3). Se intenta en la tarea; si no se logra, queda ➖ con este motivo. La concurrencia sí se prueba en la matrícula (fila 73).
 
@@ -266,8 +266,8 @@ No dependen de un solo endpoint.
 | Infraestructura de pruebas | La API usa la BD de pruebas (supuesto 3); vaciar la BD borra los datos de la prueba anterior; el correo falso captura la temporal; un token emitido con el reloj adelantado da `401` (supuesto 2) | `Fundacion/InfrastructureTests`, `Fundacion/TestHelpersTests` | ✅ |
 | Contrato de `ProblemDetails` | `400` con `errors` y `traceId`; `409` con `code`; `404` y `403` con `ProblemDetails`; un número enviado como texto da `400` (COR-03) | `Fundacion/ProblemDetailsTests` | ✅ |
 | Unicidad en la BD | Un duplicado que llega a la BD responde `409 RN-13` sin el nombre de la restricción | `Fundacion/ProblemDetailsTests` | ✅ |
-| Captura de la auditoría | Creación, modificación y eliminación con sus cambios; secretos como `"***"` (RN-44); sin registro si solo cambian datos técnicos (RN-46); autor Sistema sin sesión (RN-45); una operación rechazada no deja registro (RN-42) | `Auditoria/AuditoriaCaptureTests` | ⬜ |
-| Registro de errores | Un correo que falla deja un `registro_error` con origen `Correo`, sin el contenido (RN-47), y la respuesta no cambia (RN-48) | `Errores/ErrorRecordingTests` | ⬜ |
+| Captura de la auditoría | Creación, modificación y eliminación con sus cambios; secretos como `"***"` (RN-44); sin registro si solo cambian datos técnicos (RN-46); autor Sistema sin sesión (RN-45); una operación rechazada no deja registro (RN-42) | `Auditoria/AuditoriaCaptureTests` | ✅ |
+| Registro de errores | Un correo que falla deja un `registro_error` con origen `Correo`, sin el contenido (RN-47), y la respuesta no cambia (RN-48) | `Errores/ErrorRecordingTests` | ✅ |
 | Rate limiting | Login, olvido, registro público y refresh responden `429` con `Retry-After` al pasar su límite | `Auth/RateLimitTests` | ✅ |
 | `500` del manejador global | ➖ No hay forma estable de provocarlo desde la API (spec, fuera de alcance) | — | ➖ |
 
@@ -313,3 +313,9 @@ Cambios a esta matriz durante la implementación, con su motivo.
   - Fila 76: dejar el grupo de origen no cuenta como choque de horario, aunque el destino tenga el mismo bloque. La atomicidad se prueba con un destino lleno: la original sigue Activa y los cupos no cambian.
   - Fila 17: RN-04 incluye el primer y el último día de matrícula; el caso "cerró ayer" adelanta el reloj.
   - Verificación manual de la spec: anular RN-05 en `MatriculasGuards` (sin commit) hizo fallar exactamente sus 4 casos que rechazan; se revirtió.
+- T11 (2026-12-10):
+  - Fila 62: el `409 CONCURRENCIA` queda ➖ (nota 3). `Execute_Concurrently_ChangesEachGrupoOnce` lanza dos ejecuciones simultáneas del mismo lote y exige que cada grupo cambie una sola vez: la segunda omite los grupos o, si llegara a chocar, responde `CONCURRENCIA`. En las corridas de la tarea siempre se serializaron.
+  - Fila 61: `{proceso}` numérico responde 404 sin cuerpo de ProblemDetails, porque la ruta (`{proceso:alpha}`) no coincide; un nombre desconocido responde 400.
+  - Sección C, auditoría: la operación rechazada se prueba con una edición de grupo que el servicio aplica en memoria y luego rechaza por RN-07, sin registro ni cambio guardado. Las contraseñas se ven como `"***"` en `antes` y `despues`, y el `securityStamp` no aparece. Iniciar sesión solo cambia `ultimoIngreso` y no deja registro (RN-46).
+  - Sección C, errores: `FakeEmailSender` guarda los intentos fallidos (`Failed`) para comprobar que la temporal del correo no llega a ninguna columna del `registro_error` (RN-47).
+  - `TestDataBuilder.CreateRegistroErrorAsync` siembra errores con fecha, origen, mensaje, ruta y traceId para los listados de `/errores`. Los filtros de fecha se prueban con registros a las 23:00 y a la 01:00 hora de Costa Rica, que en UTC caen el mismo día.

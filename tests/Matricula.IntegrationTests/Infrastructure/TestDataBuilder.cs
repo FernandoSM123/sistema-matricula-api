@@ -211,6 +211,31 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
     }
 
     /// <summary>
+    /// Un registro de error con la fecha indicada, para los listados de <c>/errores</c>. Los errores reales los registra
+    /// <c>IErrorRecorder</c>; aquí solo se prepara el estado previo de una prueba.
+    /// </summary>
+    public async Task<RegistroError> CreateRegistroErrorAsync(
+        DateTimeOffset fecha,
+        OrigenError origen = OrigenError.Peticion,
+        string mensaje = "Fallo de prueba",
+        string? ruta = "/api/v1/pruebas",
+        string? traceId = null)
+    {
+        var error = new RegistroError(
+            fecha,
+            origen,
+            $"Error de prueba {Next()}",
+            new InvalidOperationException(mensaje),
+            ruta is null ? null : "GET",
+            ruta,
+            usuarioId: null,
+            usuarioRol: null,
+            traceId ?? Guid.NewGuid().ToString("N"));
+        await SaveAsync(db => db.Set<RegistroError>().Add(error));
+        return error;
+    }
+
+    /// <summary>
     /// Retira una matrícula hoy, liberando su cupo, como lo hace el retiro real (<c>Matricula.Withdraw</c> y
     /// <c>Grupo.ReleaseCupo</c>). Sin validar RN-10: prepara el estado previo de una prueba.
     /// </summary>

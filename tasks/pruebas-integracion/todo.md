@@ -21,7 +21,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | T2. Infraestructura base | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Helpers, contrato de errores y README | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Matriz de acceso | Completada | ✅ | ✅ | ➖ | ✅ |
-| T5. Auth, sesiones y rate limiting | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T5. Auth, sesiones y rate limiting | Completada | ✅ | ✅ | ➖ | ✅ |
 | T6. Cuentas, administradores y perfil | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T7. Estudiantes y profesores | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T8. Catálogos: cursos, aulas y periodos | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
@@ -111,6 +111,11 @@ Ninguna.
 - Acceptance: filas 1 a 6 de la sección B y la fila "Rate limiting" de la sección C, con las clases indicadas en `Auth/` y `Sesiones/`.
 - Verify: `--filter "Rule=RN-51"` y `--filter "Rule=RN-28"` encuentran sus pruebas; el flujo completo de la temporal (crear cuenta → correo → login → `403` RN-24 → cambio obligatorio → aviso → login con la nueva) está en una sola prueba documentada paso a paso.
 - Files: `Auth/LoginTests.cs`, `Auth/ForgotPasswordTests.cs`, `Auth/RequiredPasswordChangeTests.cs`, `Auth/ChangePasswordTests.cs`, `Auth/LogoutTests.cs`, `Auth/RateLimitTests.cs`, `Sesiones/RefreshTokenTests.cs`, `cobertura.md`.
+- Resultado (2026-12-09): 57 pruebas nuevas, tres corridas seguidas en verde; suite completa de 460 en verde dos veces seguidas.
+  - `--filter "Rule=RN-51"` encuentra 3 pruebas y `--filter "Rule=RN-28"` 1. El flujo completo de la temporal está en `RequiredChange_NewAccountFullFlow_Works`, en siete pasos comentados.
+  - Sin bugs. Notas en Ajustes de `cobertura.md`: `403 RN-29` en el login, el rate limiting sin `Rule` y la precisión de `RefreshExpiraEn`.
+  - **Ajustes:** `Infrastructure/HttpExtensions.cs` (atajos HTTP con rutas literales) y, en `TestAuth`, `ClientWithToken` y `Anonymous`.
+  - Tiempo: la suite tardó ~3 min 20 s porque la máquina tenía otro proceso pesado; la matriz sola subió de 1 min 15 s a 3 min sin cambios en su código. Se vuelve a medir en T12.
 
 ### T6. Cuentas, administradores y perfil
 - Acceptance: filas 7 a 15 de la sección B.

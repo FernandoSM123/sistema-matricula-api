@@ -67,6 +67,17 @@ public sealed class TestAuth(MatriculaApiFactory factory, TestDataBuilder data) 
         return new TestAccount(client, correo, usuarioId, personaId, token);
     }
 
+    /// <summary>Un cliente con el token de acceso indicado, por ejemplo uno que debería haber dejado de servir.</summary>
+    public HttpClient ClientWithToken(string accessToken)
+    {
+        var client = Track(factory.CreateClient());
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        return client;
+    }
+
+    /// <summary>Un cliente sin token que se libera al terminar la prueba.</summary>
+    public HttpClient Anonymous() => Track(factory.CreateClient());
+
     public void Dispose()
     {
         foreach (var client in _clients)

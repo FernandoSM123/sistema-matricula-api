@@ -146,6 +146,26 @@ public class AddHorarioTests(MatriculaApiFactory factory) : IntegrationTestBase(
             await admin.Client.PostJsonAsync(Path(grupo.Id), Bloque(DiaSemana.Martes, 19, 21)), HttpStatusCode.Conflict, "RN-06");
     }
 
+    [Fact(DisplayName = "Un bloque que no choca con los demás grupos de los estudiantes matriculados se agrega (RN-06)")]
+    [Trait(TestTraits.Endpoint, Endpoint)]
+    [Trait(TestTraits.Case, TestCases.BusinessRule)]
+    [Trait(TestTraits.Rule, "RN-06")]
+    public async Task Add_NoConflictForEnrolledEstudiante_Returns201()
+    {
+        var periodo = await Data.CreatePeriodoAsync();
+        var grupo = await Data.CreateGrupoAsync(EstadoGrupo.Abierto, periodoId: periodo.Id);
+        var otro = await Data.CreateGrupoAsync(EstadoGrupo.Abierto, periodoId: periodo.Id, horarios: [MartesNoche]);
+        var estudiante = await Data.CreateEstudianteAsync();
+        await Data.CreateMatriculaAsync(estudiante, grupo);
+        await Data.CreateMatriculaAsync(estudiante, otro);
+        var admin = await Auth.AsAdministradorAsync();
+
+        var actualizado = await (await admin.Client.PostJsonAsync(Path(grupo.Id), Bloque(DiaSemana.Martes, 20, 22)))
+            .ReadAsAsync<GrupoDetailResponse>(HttpStatusCode.Created);
+
+        Assert.Equal(2, actualizado.Horarios.Count);
+    }
+
     [Theory(DisplayName = "Un grupo Finalizado o Cancelado no admite bloques (RF-48)")]
     [Trait(TestTraits.Endpoint, Endpoint)]
     [Trait(TestTraits.Case, TestCases.BusinessRule)]

@@ -44,6 +44,25 @@ public class UpdateGrupoTests(MatriculaApiFactory factory) : IntegrationTestBase
             (actualizado.Nrc, actualizado.CursoId, actualizado.ProfesorId, actualizado.PeriodoId, actualizado.AulaId, actualizado.Cupo, actualizado.Modalidad));
     }
 
+    [Fact(DisplayName = "Un grupo sin horarios se modifica sin revisar choques de profesor ni de aula")]
+    [Trait(TestTraits.Endpoint, Endpoint)]
+    [Trait(TestTraits.Case, TestCases.HappyPath)]
+    [Trait(TestTraits.Rule, "RN-07")]
+    public async Task Update_WithoutHorarios_Succeeds()
+    {
+        // El otro grupo ocupa al profesor el lunes de 8 a 10; el editado no tiene bloques, así que no choca.
+        var periodo = await Data.CreatePeriodoAsync();
+        var grupo = await Data.CreateGrupoAsync(periodoId: periodo.Id, horarios: []);
+        var otro = await Data.CreateGrupoAsync(periodoId: periodo.Id);
+        var admin = await Auth.AsAdministradorAsync();
+
+        var actualizado = await (await admin.Client.PutJsonAsync(Path(grupo.Id),
+                new UpdateGrupoRequest(grupo.Nrc, grupo.CursoId, otro.ProfesorId, periodo.Id, grupo.AulaId, grupo.Cupo, grupo.Modalidad)))
+            .ReadAsAsync<GrupoDetailResponse>();
+
+        Assert.Equal(otro.ProfesorId, actualizado.ProfesorId);
+    }
+
     [Theory(DisplayName = "De Abierto a En curso cambia el profesor, el aula, la modalidad y el cupo (RF-45)")]
     [Trait(TestTraits.Endpoint, Endpoint)]
     [Trait(TestTraits.Case, TestCases.HappyPath)]

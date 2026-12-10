@@ -4,7 +4,7 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 11/13 tareas |
+| **Aprobada** | [Aprobado](../tasks/pruebas-integracion/plan.md) | [Aprobadas](../tasks/pruebas-integracion/todo.md) | 12/13 tareas |
 
 **Historial:**
 - 2026-12-09: v1 en revisión. El usuario preguntó si las pruebas de integración servirían para automatizar la prueba de los endpoints y si requerían Docker. Antes de redactar decidió:
@@ -27,6 +27,7 @@ Módulo `pruebas-integracion` del [mapa de módulos](mapa-modulos.md): retoma la
 - 2026-12-09: T9 completada: grupos, horarios y oferta académica (13 clases). Sin bugs; notas en Ajustes de la matriz.
 - 2026-12-10: T10 completada: matrículas, horarios y concurrencia por el último cupo (10 clases). Sin bugs; verificación manual de RN-05 por mutación.
 - 2026-12-10: T11 completada: cambios de estado en lote, auditoría y registro de errores (7 clases). Sin bugs; el 409 CONCURRENCIA del lote queda ➖ (nota 3).
+- 2026-12-10: T12 completada: revisión de la cobertura de código (Application 99,8 %, Api 91,5 % sin el código generado). 8 pruebas nuevas; las líneas restantes quedan anotadas.
 - 2026-12-09: el usuario aprobó quitar `orden=nombre` de la arquitectura (C-03 de COR-08), porque nunca se implementó.
 
 ## Objetivo

@@ -28,7 +28,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | T9. Grupos y oferta | Completada | ✅ | ✅ | ➖ | ✅ |
 | T10. Matrículas y concurrencia | Completada | ✅ | ✅ | ✅ | ✅ |
 | T11. Cambios de estado, auditoría y errores | Completada | ✅ | ✅ | ➖ | ✅ |
-| T12. Revisión de la cobertura de código | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T12. Revisión de la cobertura de código | Completada | ✅ | ✅ | ✅ | ✅ |
 | T13. Cierre del módulo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -180,6 +180,12 @@ Ninguna.
   - El porcentaje de líneas cubiertas de Application y Api, anotado aquí como referencia (sin mínimo).
 - Verify: volver a generar el informe muestra solo las líneas con nota.
 - Files: las clases de prueba que haga falta completar y `cobertura.md`.
+- Resultado (2026-12-10): informe de las dos suites unidas con un script de Node en el scratchpad (Python no está instalado), que suma los hits por línea de los dos `coverage.cobertura.xml`.
+  - Cobertura de líneas: **Application 99,8 %** (2855/2862). **Api 56,8 %** (571/1005), o 91,5 % sin el código generado de OpenAPI (385 líneas, solo Development). Como referencia: Domain 98,8 % e Infrastructure 48,1 %, sin revisar porque la tarea solo cubre Application y Api.
+  - 8 pruebas nuevas en 5 clases (una nueva, `Sesiones/AccessTokenTests`) para las líneas alcanzables: rehash de la contraseña al ingresar, grupo sin horarios, bloque sin choque con matrículas, token sin los datos de la sesión, y error no controlado con su 500 y su registro sin el query string.
+  - La prueba del rehash pasó la primera vez sin ejecutar el rehash: preparaba el hash con `Db.QueryAsync`, que no sigue cambios. Se corrigió con `TestDataBuilder.SetPasswordHashAsync`, y no hay otra escritura de ese tipo en las pruebas.
+  - Verify: el informe regenerado muestra solo las líneas con nota en Ajustes de `cobertura.md` (Development, carreras, código sin uso y ramas defensivas). Suite de 1106 en verde dos veces (~3 min), 1171 unitarias en verde y compilación sin advertencias.
+  - Sin bugs. Código sin uso en `src`, que se informa y no se cambia: `ConflictException` y `ICurrentUser.IsAuthenticated`.
 
 ### T13. Cierre del módulo
 - Acceptance:

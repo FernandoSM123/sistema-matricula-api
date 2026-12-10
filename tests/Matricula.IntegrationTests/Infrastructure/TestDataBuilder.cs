@@ -210,6 +210,15 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
         return matricula;
     }
 
+    /// <summary>Reemplaza el hash de la contraseña de una cuenta, por ejemplo por uno con parámetros antiguos.</summary>
+    public async Task SetPasswordHashAsync(int usuarioId, string hash)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        (await db.Usuarios.SingleAsync(u => u.Id == usuarioId)).RehashPassword(hash);
+        await db.SaveChangesAsync();
+    }
+
     /// <summary>
     /// Un registro de error con la fecha indicada, para los listados de <c>/errores</c>. Los errores reales los registra
     /// <c>IErrorRecorder</c>; aquí solo se prepara el estado previo de una prueba.

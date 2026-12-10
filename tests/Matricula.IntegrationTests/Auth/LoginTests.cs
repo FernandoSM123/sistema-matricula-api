@@ -1,9 +1,12 @@
 using System.Net;
 
 using Matricula.Application.Auth;
+using Matricula.Domain.Entities;
 using Matricula.Domain.Enums;
 using Matricula.IntegrationTests.Infrastructure;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Matricula.IntegrationTests.Auth;
 
@@ -37,6 +40,26 @@ public class LoginTests(MatriculaApiFactory factory) : IntegrationTestBase(facto
         Assert.NotNull(token.RefreshExpiraEn);
         // El ingreso queda registrado.
         Assert.NotNull(await Db.QueryAsync(db => db.Usuarios.Where(u => u.Id == estudiante.UsuarioId).Select(u => u.UltimoIngreso).SingleAsync()));
+    }
+
+    [Fact(DisplayName = "Con un hash de parámetros antiguos ingresa y guarda la contraseña con un hash nuevo")]
+    [Trait(TestTraits.Endpoint, Endpoint)]
+    [Trait(TestTraits.Case, TestCases.SideEffect)]
+    [Trait(TestTraits.Rule, "RF-06")]
+    public async Task Login_OutdatedHash_RehashesPassword()
+    {
+        // Un hash con menos iteraciones de las actuales: PasswordHasher responde SuccessRehashNeeded.
+        var estudiante = await Data.CreateEstudianteAsync();
+        var antiguo = new PasswordHasher<Usuario>(Options.Create(new PasswordHasherOptions { IterationCount = 1000 }))
+            .HashPassword(null!, TestDataBuilder.Password);
+        await Data.SetPasswordHashAsync(estudiante.UsuarioId, antiguo);
+        Assert.Equal(antiguo, await Db.QueryAsync(db => db.Usuarios.Where(u => u.Id == estudiante.UsuarioId).Select(u => u.PasswordHash).SingleAsync()));
+
+        await (await Auth.Anonymous().PostJsonAsync(Login, new LoginRequest(estudiante.Usuario.Correo, TestDataBuilder.Password))).ShouldBeAsync(HttpStatusCode.OK);
+
+        var nuevo = await Db.QueryAsync(db => db.Usuarios.Where(u => u.Id == estudiante.UsuarioId).Select(u => u.PasswordHash).SingleAsync());
+        Assert.NotEqual(antiguo, nuevo);
+        await (await Auth.Anonymous().PostJsonAsync(Login, new LoginRequest(estudiante.Usuario.Correo, TestDataBuilder.Password))).ShouldBeAsync(HttpStatusCode.OK);
     }
 
     [Fact(DisplayName = "El correo no distingue mayúsculas ni espacios al inicio o al final")]

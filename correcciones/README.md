@@ -32,3 +32,4 @@ Si un ajuste cambia el alcance de un módulo, también se anota en el historial 
 | [COR-06](COR-06-busqueda-grupos-curso.md) | La búsqueda de los listados de grupos no encuentra por curso | 2026-12-07 | Cerrado | 1 completado |
 | [COR-07](COR-07-filtro-estado-y-datos-prueba.md) | Filtro por estado en los listados y ajustes a los datos de prueba | 2026-12-09 | Cerrado | 3 completados |
 | [COR-08](COR-08-alineacion-documentacion.md) | Alineación de la documentación viva con el código (dentro de SPEC-pruebas-integracion) | 2026-12-09 | Cerrado | 5 completados |
+| [COR-09](COR-09-content-type-validacion.md) | Los 400 de validación salen como `application/json` (detectado en SPEC-pruebas-integracion T3) | 2026-12-09 | Cerrado | 1 completado |

@@ -33,13 +33,14 @@ dotnet test                                             # unitarias + integraci�
 dotnet test tests/Matricula.IntegrationTests --filter "Rule=RN-03"                          # todo lo que verifica una regla
 dotnet test tests/Matricula.IntegrationTests --filter "Endpoint=POST /api/v1/matriculas"    # todo lo de un endpoint
 dotnet test tests/Matricula.IntegrationTests --filter "Case=Forbidden"                      # un tipo de caso
+dotnet test tests/Matricula.IntegrationTests --filter "DisplayName~POST /api/v1/aulas"     # una fila de la matriz de acceso
 dotnet test tests/Matricula.IntegrationTests --filter "FullyQualifiedName~Matriculas"       # una carpeta
 dotnet test tests/Matricula.IntegrationTests --list-tests                                   # ver todas, con su descripción
 ```
 
 | Trait | Valores |
 |---|---|
-| `Endpoint` | Método y ruta completa: `GET /api/v1/aulas/{id}` |
+| `Endpoint` | Método y ruta completa: `GET /api/v1/aulas/{id}`. En `Permisos/AuthorizationMatrixTests` el endpoint va en el nombre del caso, no en el trait (Ajustes de la matriz) |
 | `Case` | `HappyPath`, `Unauthenticated`, `Forbidden`, `PasswordChangePending`, `Validation`, `NotFound`, `BusinessRule`, `Listing`, `SideEffect`, `Infrastructure` |
 | `Rule` | Código de la regla: `RN-03`, `RF-53`, `COR-03`; puede repetirse |
 

@@ -20,7 +20,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | T1. Documentación de COR-08 | Completada | ✅ | ➖ | ✅ | ✅ |
 | T2. Infraestructura base | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Helpers, contrato de errores y README | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. Matriz de acceso | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T4. Matriz de acceso | Completada | ✅ | ✅ | ➖ | ✅ |
 | T5. Auth, sesiones y rate limiting | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T6. Cuentas, administradores y perfil | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T7. Estudiantes y profesores | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
@@ -101,6 +101,11 @@ Ninguna.
   - Sección A completa en ✅.
 - Verify: `--filter "Case=Forbidden"` y `--filter "Case=PasswordChangePending"` listan las pruebas esperadas; cambiar a propósito una política (por ejemplo, quitar `[Authorize(Policy = Policies.Administrador)]` de una acción, sin commit) hace fallar su fila, y se revierte.
 - Files: `Permisos/AccessMatrix.cs`, `Permisos/AuthorizationMatrixTests.cs`, `cobertura.md`.
+- Resultado (2026-12-09): 372 casos de la matriz más la prueba que la compara con los endpoints registrados; suite completa de 403 pruebas en verde, dos veces seguidas, en ~1 min 10 s (la matriz ocupa ~1 min: cada caso vacía la BD y hace un login real).
+  - Nota 1 confirmada: `cambio-obligatorio` con un token sin cambio pendiente da `403` desde `AuthService.RequiredPasswordChangeAsync`, con un cuerpo válido.
+  - Filtros: `Case=Forbidden` 121 (120 de la matriz y 1 del contrato), `Case=PasswordChangePending` 73 (71 rechazos RN-24 y 2 permitidos), `Case=Unauthenticated` 80.
+  - Mutación: sin `[Authorize(Policy = Policies.Administrador)]` en `POST /aulas` fallan exactamente sus filas de Profesor y Estudiante; revertido (`git diff src/` vacío).
+  - La API cumple la sección A fila por fila; no se encontraron bugs. **Ajustes:** forma de los traits y `Matrix_ListsEveryApiEndpoint` (Ajustes de `cobertura.md`); README con el filtro por `DisplayName`.
 
 ### T5. Auth, sesiones y rate limiting
 - Acceptance: filas 1 a 6 de la sección B y la fila "Rate limiting" de la sección C, con las clases indicadas en `Auth/` y `Sesiones/`.

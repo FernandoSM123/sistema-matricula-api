@@ -24,7 +24,7 @@ En esta lista, la columna **Pruebas** es la de integración, y **Verificación m
 | T5. Auth, sesiones y rate limiting | Completada | ✅ | ✅ | ➖ | ✅ |
 | T6. Cuentas, administradores y perfil | Completada | ✅ | ✅ | ➖ | ✅ |
 | T7. Estudiantes y profesores | Completada | ✅ | ✅ | ➖ | ✅ |
-| T8. Catálogos: cursos, aulas y periodos | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T8. Catálogos: cursos, aulas y periodos | Completada | ✅ | ✅ | ➖ | ✅ |
 | T9. Grupos y oferta | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T10. Matrículas y concurrencia | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Cambios de estado, auditoría y errores | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
@@ -139,6 +139,10 @@ Ninguna.
 - Acceptance: filas 39 a 60 de la sección B.
 - Verify: `--filter "Rule=RN-39"` lista las pruebas de cursos y aulas (y las de personas de T6 y T7); el periodo vigente se calcula con la fecha local (un periodo que empieza "hoy" en Costa Rica es vigente).
 - Files: `Cursos/*Tests.cs` (8), `Aulas/*Tests.cs` (8), `Periodos/*Tests.cs` (6), `cobertura.md`.
+- Resultado (2026-12-09): 22 clases nuevas, 137 pruebas de catálogos en verde.
+  - `--filter "Rule=RN-39"` incluye `CreateCursoTests`, `CreateAulaTests` y las de personas. El periodo vigente usa la fecha de Costa Rica: `GetPeriodoVigenteTests.Get_UsesLocalDate` lleva el reloj a las 20:00 locales, cuando en UTC ya es el día siguiente.
+  - Suite completa de 799 en verde dos veces seguidas (~7 min). Sin bugs.
+  - **Ajustes:** los atajos HTTP envían los cuerpos con los enums como texto; el builder admite código, ubicación y nombre. Notas en Ajustes de `cobertura.md`.
 
 ### T9. Grupos y oferta
 - Acceptance: filas 18, 37, 38 y 63 a 72 de la sección B.

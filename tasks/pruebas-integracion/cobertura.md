@@ -184,38 +184,38 @@ Por cada endpoint, los casos de la spec (Alcance, punto 3), salvo los de acceso,
 
 | # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 39 | `POST /cursos` | `201` con `Location` | `CreateCursoRequest` | ➖ | `409 RN-13` código activo; `409 RN-39` código inactivo, con `cursoId` | ➖ | Auditoría | `CreateCursoTests` | ⬜ |
-| 40 | `GET /cursos` | Página | `ListCursosRequest` (`estado`, `nivel`) | ➖ | ➖ | Paginación, `search` (nombre, código), `nivel`, `estado` | ➖ | `ListCursosTests` | ⬜ |
-| 41 | `PUT /cursos/{id}` | `200`, también inactivo | `UpdateCursoRequest` | Inexistente | `409 RN-13` | ➖ | ➖ | `UpdateCursoTests` | ⬜ |
-| 42 | `POST /cursos/{id}/desactivar` | `204`; repetir igual | ➖ | Inexistente | `409 RN-37` | ➖ | No se puede usar en grupos nuevos (RN-17, en `CreateGrupoTests`) | `DeactivateCursoTests` | ⬜ |
-| 43 | `POST /cursos/{id}/reactivar` | `204`; repetir igual | ➖ | Inexistente | ➖ | ➖ | ➖ | `ReactivateCursoTests` | ⬜ |
-| 44 | `DELETE /cursos/{id}` | `204` | ➖ | Inexistente | `409 RN-34` si tuvo grupos, aun cancelados | ➖ | ➖ | `DeleteCursoTests` | ⬜ |
-| 45 | `GET /cursos/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetCursoTests` | ⬜ |
-| 46 | `GET /cursos/{id}/grupos` | Admin: todos los estados; profesor y estudiante: solo Abierto | ➖ | Curso inexistente | ➖ | Paginación, `periodoId`, `estado`, `search` (COR-06) | ➖ | `ListCursoGruposTests` | ⬜ |
+| 39 | `POST /cursos` | `201` con `Location` | `CreateCursoRequest` | ➖ | `409 RN-13` código activo; `409 RN-39` código inactivo, con `cursoId` | ➖ | Auditoría | `CreateCursoTests` | ✅ |
+| 40 | `GET /cursos` | Página | `ListCursosRequest` (`estado`, `nivel`) | ➖ | ➖ | Paginación, `search` (nombre, código), `nivel`, `estado` | ➖ | `ListCursosTests` | ✅ |
+| 41 | `PUT /cursos/{id}` | `200`, también inactivo | `UpdateCursoRequest` | Inexistente | `409 RN-13` | ➖ | ➖ | `UpdateCursoTests` | ✅ |
+| 42 | `POST /cursos/{id}/desactivar` | `204`; repetir igual | ➖ | Inexistente | `409 RN-37` | ➖ | No se puede usar en grupos nuevos (RN-17, en `CreateGrupoTests`) | `DeactivateCursoTests` | ✅ |
+| 43 | `POST /cursos/{id}/reactivar` | `204`; repetir igual | ➖ | Inexistente | ➖ | ➖ | ➖ | `ReactivateCursoTests` | ✅ |
+| 44 | `DELETE /cursos/{id}` | `204` | ➖ | Inexistente | `409 RN-34` si tuvo grupos, aun cancelados | ➖ | ➖ | `DeleteCursoTests` | ✅ |
+| 45 | `GET /cursos/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetCursoTests` | ✅ |
+| 46 | `GET /cursos/{id}/grupos` | Admin: todos los estados; profesor y estudiante: solo Abierto | ➖ | Curso inexistente | ➖ | Paginación, `periodoId`, `estado`, `search` (COR-06) | ➖ | `ListCursoGruposTests` | ✅ |
 
 ### Aulas — `Aulas/`
 
 | # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 47 | `POST /aulas` | `201` con `Location` | `CreateAulaRequest` | ➖ | `409 RN-13`; `409 RN-39` con `aulaId` | ➖ | ➖ | `CreateAulaTests` | ⬜ |
-| 48 | `GET /aulas` | Página | `ListAulasRequest` | ➖ | ➖ | Paginación, `search` (código, ubicación), `estado` | ➖ | `ListAulasTests` | ⬜ |
-| 49 | `PUT /aulas/{id}` | `200`, también inactiva | `UpdateAulaRequest` | Inexistente | `409 RN-13`; `409 RN-09` capacidad menor que el cupo de sus grupos | ➖ | ➖ | `UpdateAulaTests` | ⬜ |
-| 50 | `POST /aulas/{id}/desactivar` | `204`; repetir igual | ➖ | Inexistente | `409 RN-37` | ➖ | ➖ | `DeactivateAulaTests` | ⬜ |
-| 51 | `POST /aulas/{id}/reactivar` | `204`; repetir igual | ➖ | Inexistente | ➖ | ➖ | ➖ | `ReactivateAulaTests` | ⬜ |
-| 52 | `DELETE /aulas/{id}` | `204` | ➖ | Inexistente | `409 RN-34` | ➖ | ➖ | `DeleteAulaTests` | ⬜ |
-| 53 | `GET /aulas/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetAulaTests` | ⬜ |
-| 54 | `GET /aulas/{id}/ocupacion` | Bloques del periodo, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetAulaOcupacionTests` | ⬜ |
+| 47 | `POST /aulas` | `201` con `Location` | `CreateAulaRequest` | ➖ | `409 RN-13`; `409 RN-39` con `aulaId` | ➖ | ➖ | `CreateAulaTests` | ✅ |
+| 48 | `GET /aulas` | Página | `ListAulasRequest` | ➖ | ➖ | Paginación, `search` (código, ubicación), `estado` | ➖ | `ListAulasTests` | ✅ |
+| 49 | `PUT /aulas/{id}` | `200`, también inactiva | `UpdateAulaRequest` | Inexistente | `409 RN-13`; `409 RN-09` capacidad menor que el cupo de sus grupos | ➖ | ➖ | `UpdateAulaTests` | ✅ |
+| 50 | `POST /aulas/{id}/desactivar` | `204`; repetir igual | ➖ | Inexistente | `409 RN-37` | ➖ | ➖ | `DeactivateAulaTests` | ✅ |
+| 51 | `POST /aulas/{id}/reactivar` | `204`; repetir igual | ➖ | Inexistente | ➖ | ➖ | ➖ | `ReactivateAulaTests` | ✅ |
+| 52 | `DELETE /aulas/{id}` | `204` | ➖ | Inexistente | `409 RN-34` | ➖ | ➖ | `DeleteAulaTests` | ✅ |
+| 53 | `GET /aulas/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetAulaTests` | ✅ |
+| 54 | `GET /aulas/{id}/ocupacion` | Bloques del periodo, sin cancelados | ➖ | Inexistente; sin periodo vigente ni `periodoId` | ➖ | Orden por día y hora | ➖ | `GetAulaOcupacionTests` | ✅ |
 
 ### Periodos y cambios de estado — `Periodos/`, `CambiosEstado/`
 
 | # | Endpoint | Feliz | 400 | 404 | Reglas | Listado | Efectos | Clase | Estado |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 55 | `POST /periodos` | `201` con `Location` | `CreatePeriodoRequest` (RN-16 en el campo) | ➖ | `409 RN-13` nombre | ➖ | ➖ | `CreatePeriodoTests` | ⬜ |
-| 56 | `GET /periodos` | Los más recientes primero | ➖ | ➖ | ➖ | Paginación, `search` | ➖ | `ListPeriodosTests` | ⬜ |
-| 57 | `GET /periodos/vigente` | El que contiene hoy (fecha local, decisión 9), desde el inicio de la matrícula hasta el fin de clases | ➖ | Sin vigente | ➖ | ➖ | ➖ | `GetPeriodoVigenteTests` | ⬜ |
-| 58 | `GET /periodos/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetPeriodoTests` | ⬜ |
-| 59 | `PUT /periodos/{id}` | `200`, también pasado | `UpdatePeriodoRequest` | Inexistente | `409 RN-13`; `RN-16` | ➖ | ➖ | `UpdatePeriodoTests` | ⬜ |
-| 60 | `DELETE /periodos/{id}` | `204` | ➖ | Inexistente | `409 RN-34` con grupos, aun cancelados | ➖ | ➖ | `DeletePeriodoTests` | ⬜ |
+| 55 | `POST /periodos` | `201` con `Location` | `CreatePeriodoRequest` (RN-16 en el campo) | ➖ | `409 RN-13` nombre | ➖ | ➖ | `CreatePeriodoTests` | ✅ |
+| 56 | `GET /periodos` | Los más recientes primero | ➖ | ➖ | ➖ | Paginación, `search` | ➖ | `ListPeriodosTests` | ✅ |
+| 57 | `GET /periodos/vigente` | El que contiene hoy (fecha local, decisión 9), desde el inicio de la matrícula hasta el fin de clases | ➖ | Sin vigente | ➖ | ➖ | ➖ | `GetPeriodoVigenteTests` | ✅ |
+| 58 | `GET /periodos/{id}` | Detalle | ➖ | Inexistente | ➖ | ➖ | ➖ | `GetPeriodoTests` | ✅ |
+| 59 | `PUT /periodos/{id}` | `200`, también pasado | `UpdatePeriodoRequest` | Inexistente | `409 RN-13`; `RN-16` | ➖ | ➖ | `UpdatePeriodoTests` | ✅ |
+| 60 | `DELETE /periodos/{id}` | `204` | ➖ | Inexistente | `409 RN-34` con grupos, aun cancelados | ➖ | ➖ | `DeletePeriodoTests` | ✅ |
 | 61 | `GET /periodos/{id}/cambios-estado/{proceso}` | Los cuatro procesos con `aCambiar`, `aCancelar`, `excluidos` y `aviso` | `{proceso}` desconocido | Periodo inexistente; `{proceso}` numérico | ➖ | ➖ | No cambia nada ni audita | `PreviewCambioEstadoTests` | ⬜ |
 | 62 | `POST /periodos/{id}/cambios-estado/{proceso}` | Cambia los confirmados; `inicio` cancela los sin matrículas | `ExecuteCambioEstadoRequest` | Periodo inexistente | Omitidos: otro estado, otro periodo, inexistente, sin horarios; `409 CONCURRENCIA` ➖³ | ➖ | Un registro de auditoría por grupo con el mismo `operacionId` | `ExecuteCambioEstadoTests` | ⬜ |
 
@@ -293,3 +293,10 @@ Cambios a esta matriz durante la implementación, con su motivo.
   - Filas 22 y 30: la cédula es única dentro de cada tipo de persona. La de un profesor no choca al crear un estudiante.
   - Filas 26 y 33: los rechazos de RN-36 y RN-37 también se prueban con sus casos permitidos (matrícula retirada) y con cada estado activo de grupo.
   - `Infrastructure/DatosPersonalesData` reúne los datos personales inválidos que comparten administradores, estudiantes y profesores (antes estaban en `CreateAdministradorTests`).
+- T8 (2026-12-09):
+  - `HttpExtensions.PostJsonAsync` y `PutJsonAsync` envían los cuerpos con `TestJson.Options`, para que los enums viajen como texto, igual que los manda el SPA. Antes solo se leían así.
+  - Filas 39, 47 y 55: el código del curso y del aula y el nombre del periodo se guardan en mayúsculas y sin espacios, y RN-13 no distingue mayúsculas. Las pruebas lo exigen.
+  - Filas 41 y 49: al editar, el código de un curso o aula *inactivo* responde `409 RN-13` (no RN-39), porque reactivar el otro no resolvería el conflicto. Lo dice el servicio y la prueba lo cubre.
+  - Fila 49: RN-09 solo cuenta los grupos activos (no Finalizado ni Cancelado), y la capacidad puede igualar el cupo.
+  - Fila 57: la fecha local se prueba llevando el reloj a las 02:00 UTC del día siguiente (20:00 en Costa Rica). Un periodo que abre ese día UTC todavía no es vigente. El trait `Rule` de ese caso es `Decision-9`. Con dos candidatos gana el que abrió la matrícula más tarde.
+  - `TestDataBuilder`: `CreateCursoAsync` admite el código; `CreateAulaAsync`, el código y la ubicación; `CreatePeriodoAsync`, el nombre.

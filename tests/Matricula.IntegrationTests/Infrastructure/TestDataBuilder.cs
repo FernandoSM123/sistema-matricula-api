@@ -91,10 +91,11 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
         return usuario;
     }
 
-    public async Task<Curso> CreateCursoAsync(bool activo = true, NivelCurso nivel = NivelCurso.Basico, string? nombre = null)
+    public async Task<Curso> CreateCursoAsync(
+        bool activo = true, NivelCurso nivel = NivelCurso.Basico, string? nombre = null, string? codigo = null)
     {
         var n = Next();
-        var curso = new Curso($"CUR{n}", nombre ?? $"Curso {n}", null, 40, 50000m, nivel);
+        var curso = new Curso(codigo ?? $"CUR{n}", nombre ?? $"Curso {n}", null, 40, 50000m, nivel);
         if (!activo)
         {
             curso.Deactivate();
@@ -104,10 +105,11 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
         return curso;
     }
 
-    public async Task<Aula> CreateAulaAsync(int capacidad = 30, bool activo = true)
+    public async Task<Aula> CreateAulaAsync(
+        int capacidad = 30, bool activo = true, string? codigo = null, string? ubicacion = "Edificio de pruebas")
     {
         var n = Next();
-        var aula = new Aula($"AULA{n}", "Edificio de pruebas", capacidad);
+        var aula = new Aula(codigo ?? $"AULA{n}", ubicacion, capacidad);
         if (!activo)
         {
             aula.Deactivate();
@@ -127,11 +129,12 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
         int finMatricula = 10,
         int inicioClases = 11,
         int finClases = 90,
-        int limiteRetiro = 30)
+        int limiteRetiro = 30,
+        string? nombre = null)
     {
         var hoy = Today;
         var periodo = new Periodo(
-            $"Periodo {Next()}",
+            nombre ?? $"Periodo {Next()}",
             hoy.AddDays(inicioClases),
             hoy.AddDays(finClases),
             hoy.AddDays(inicioMatricula),

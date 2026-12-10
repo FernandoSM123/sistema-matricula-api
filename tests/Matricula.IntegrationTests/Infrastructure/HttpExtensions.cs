@@ -5,7 +5,7 @@ namespace Matricula.IntegrationTests.Infrastructure;
 
 /// <summary>
 /// Atajos para las peticiones de las pruebas: las rutas se escriben literales (<c>"/api/v1/me"</c>), como en la matriz,
-/// y las respuestas se leen con <see cref="TestJson.Options"/> (enums como texto).
+/// y los cuerpos se envían y se leen con <see cref="TestJson.Options"/> (enums como texto, como los espera la API).
 /// </summary>
 public static class HttpExtensions
 {
@@ -18,13 +18,13 @@ public static class HttpExtensions
     public static Task<HttpResponseMessage> PostJsonAsync(this HttpClient client, string path, object? body)
     {
         ArgumentNullException.ThrowIfNull(client);
-        return client.PostAsJsonAsync(new Uri(path, UriKind.Relative), body ?? new { });
+        return client.PostAsJsonAsync(new Uri(path, UriKind.Relative), body ?? new { }, TestJson.Options);
     }
 
     public static Task<HttpResponseMessage> PutJsonAsync(this HttpClient client, string path, object body)
     {
         ArgumentNullException.ThrowIfNull(client);
-        return client.PutAsJsonAsync(new Uri(path, UriKind.Relative), body);
+        return client.PutAsJsonAsync(new Uri(path, UriKind.Relative), body, TestJson.Options);
     }
 
     public static Task<HttpResponseMessage> DeletePathAsync(this HttpClient client, string path)

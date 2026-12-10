@@ -19,6 +19,7 @@ Módulo `datos-prueba` del [mapa de módulos](mapa-modulos.md). Siembra datos de
 - 2026-11-16: **cambio de alcance aprobado por el usuario.** La siembra también asigna `DatosPrueba:Contrasena` como contraseña definitiva del administrador inicial (punto 6), para usarlo de inmediato en desarrollo. Se descartó cambiar el `AdminSeed` general, porque los requerimientos piden que el administrador inicial nazca con una temporal y eso protege a producción. Se implementa en T5.
 - 2026-11-16: T5 (matrículas y estados finales) completada, con el cambio del administrador inicial. Se cumplió la verificación de RF-47 pendiente de T4. Ajuste menor: `profesor1` da el primer grupo de los periodos pasado y vigente, para garantizar la tabla de cuentas fijas del punto 6.
 - 2026-11-16: T6 (cierre) completada: README y AGENTS.md al día, tabla de verificación y criterios de éxito cumplidos. **Módulo completado.** La BD de desarrollo queda sembrada.
+- 2026-12-09: corrección posterior al cierre ([COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md)): los periodos se llaman `<año> - <romano> ciclo` (punto 5). También siembra errores de prueba marcados como tales (punto 9, nuevo; deja de estar fuera del alcance) con la cantidad en `TestData:Errores`.
 
 ## Objetivo
 
@@ -95,7 +96,7 @@ No cubre ningún RF ni RN nuevo. Es una herramienta de desarrollo que **respeta*
    | Vigente | hoy−10 a hoy+10 | hoy+30 | hoy+15 a hoy+120 | Ver abajo |
    | Futuro | hoy+130 a hoy+145 | hoy+170 | hoy+150 a hoy+260 | `Planificado`; uno sin horarios |
 
-   - Nombre único con el formato `<año>-T<trimestre>` de su inicio de clases, por ejemplo `2027-T1`.
+   - Nombre único con el formato `<año> - <romano> ciclo` del cuatrimestre de su inicio de clases (I: enero-abril, II: mayo-agosto, III: septiembre-diciembre), por ejemplo `2027 - II ciclo` (COR-07; antes `<año>-T<trimestre>`). Al guardarse, `Periodo` lo pasa a mayúsculas: `2027 - II CICLO`.
    - **Grupos del periodo vigente**, en este orden de prioridad hasta agotar `GruposPorPeriodo`:
      1. `Abierto` con cupos;
      2. `Abierto` lleno (`CuposOcupados = Cupo`);
@@ -167,9 +168,15 @@ No cubre ningún RF ni RN nuevo. Es una herramienta de desarrollo que **respeta*
    - Bogus solo genera textos y números; las entidades se crean con los constructores del dominio.
    - La unicidad de cédulas, correos, códigos y NRC se garantiza con un `HashSet` y reintentos, no confiando en el azar.
 
+9. **Errores de prueba** (agregado por [COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md) C-03), para desarrollar el listado de errores (RF-59):
+   - `TestData:Errores` (40 por defecto, de 0 a 500) registros en `registro_error`, generados por `RegistroErrorSeeder` en un cuarto guardado, dentro de la misma transacción. `RegistroError` no hereda de `EntidadBase`: la auditoría no los registra.
+   - La descripción y el mensaje empiezan con `[DATO DE PRUEBA]`, y la descripción aclara que no es un error real.
+   - Origen `Peticion` (unos dos tercios, con método y ruta reales de la API, sin query string) y `Correo` (sin método ni ruta); usuario de una cuenta de profesor o estudiante de la siembra, o anónimos; excepciones de varios tipos, lanzadas y capturadas para que el detalle traiga un stack trace; `traceId` generado con el `Faker`.
+   - Los vigentes caen en los últimos 85 días; si hay alguno, se agregan 3 con más de 90 días, que la depuración borra al arrancar (RN-49).
+   - Es la única forma de crear un `RegistroError` fuera de `IErrorRecorder`, y solo con la siembra (Development y el flag activo). `registro_error` no cuenta como dato de negocio en la guarda del punto 3.
+
 ### Fuera de alcance
 
-- Sembrar `registro_error`: solo se llena con errores reales.
 - Escribir registros de auditoría a mano: los genera la captura automática.
 - Administradores adicionales: solo existe el administrador inicial.
 - Grupos `EnCurso`: el periodo vigente aún no empezó clases. Se puede probar avanzando un grupo `Cerrado` desde la API.

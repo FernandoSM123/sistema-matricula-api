@@ -61,12 +61,14 @@ public class TestDatesTests
         Assert.True(periodos.Futuro.InicioMatricula > hoy);
     }
 
-    [Theory(DisplayName = "El nombre del periodo es el año y el trimestre del inicio de clases, como 2027-T2")]
-    [InlineData(2027, 5, 10, "2027-T2")]
-    [InlineData(2027, 1, 1, "2027-T1")]
-    [InlineData(2027, 3, 31, "2027-T1")]
-    [InlineData(2027, 12, 31, "2027-T4")]
-    public void PeriodoNombre_ClasesStart_YearAndQuarter(int anio, int mes, int dia, string esperado)
+    [Theory(DisplayName = "El nombre del periodo es el año y el ciclo del cuatrimestre del inicio de clases, como 2027 - II ciclo")]
+    [InlineData(2027, 1, 1, "2027 - I ciclo")]
+    [InlineData(2027, 4, 30, "2027 - I ciclo")]
+    [InlineData(2027, 5, 1, "2027 - II ciclo")]
+    [InlineData(2027, 8, 31, "2027 - II ciclo")]
+    [InlineData(2027, 9, 1, "2027 - III ciclo")]
+    [InlineData(2027, 12, 31, "2027 - III ciclo")]
+    public void PeriodoNombre_ClasesStart_YearAndCycle(int anio, int mes, int dia, string esperado)
     {
         Assert.Equal(esperado, TestDates.PeriodoNombre(new DateOnly(anio, mes, dia)));
     }

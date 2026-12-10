@@ -26,7 +26,7 @@ public class AulaService(IAppDbContext db)
     }
 
     /// <summary>
-    /// RF-40: listado paginado, solo activas salvo que se pidan las inactivas (RN-41).
+    /// RF-40: listado paginado, filtrado por estado: por defecto solo las activas (RN-41, COR-07).
     /// </summary>
     public Task<PagedResult<AulaResponse>> ListAsync(ListAulasRequest request, CancellationToken cancellationToken)
     {
@@ -34,10 +34,7 @@ public class AulaService(IAppDbContext db)
 
         var query = db.Aulas.AsNoTracking();
 
-        if (!request.IncluirInactivos)
-        {
-            query = query.Where(a => a.Activo);
-        }
+        query = query.WhereEstado(request.Estado, a => a.Activo);
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {

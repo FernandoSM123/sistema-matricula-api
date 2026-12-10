@@ -21,12 +21,13 @@ public class TestDataOptionsTests
         {
             Password = ContrasenaValida,
             Cursos = 1, Aulas = 1, Profesores = 1, Estudiantes = 0, GruposPerPeriodo = 0, MaxMatriculasPerEstudiante = 0,
+            Errores = 0,
         };
         var maximos = new TestDataOptions
         {
             Password = ContrasenaValida,
             Cursos = 200, Aulas = 100, Profesores = 200, Estudiantes = 5000, GruposPerPeriodo = 200,
-            MaxMatriculasPerEstudiante = 6,
+            MaxMatriculasPerEstudiante = 6, Errores = 500,
         };
 
         Assert.Empty(minimos.Validate());
@@ -46,6 +47,8 @@ public class TestDataOptionsTests
     [InlineData("GruposPerPeriodo", 201)]
     [InlineData("MaxMatriculasPerEstudiante", -1)]
     [InlineData("MaxMatriculasPerEstudiante", 7)]
+    [InlineData("Errores", -1)]
+    [InlineData("Errores", 501)]
     public void Validate_KeyOutOfRange_ReturnsErrorNamingIt(string clave, int valor)
     {
         var options = With(clave, valor);
@@ -87,6 +90,7 @@ public class TestDataOptionsTests
         {
             Password = ContrasenaValida, MaxMatriculasPerEstudiante = valor,
         },
+        "Errores" => new TestDataOptions { Password = ContrasenaValida, Errores = valor },
         _ => throw new ArgumentOutOfRangeException(nameof(clave), clave, null),
     };
 }

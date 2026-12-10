@@ -2,6 +2,7 @@ using FluentValidation;
 using Matricula.Application.Administradores;
 using Matricula.Application.Auditoria;
 using Matricula.Application.Aulas;
+using Matricula.Application.CambiosEstado;
 using Matricula.Application.Auth;
 using Matricula.Application.Email;
 using Matricula.Application.Cuentas;
@@ -39,6 +40,7 @@ public static class DependencyInjection
         services.AddScoped<MatriculaService>();
         services.AddScoped<AuditoriaService>();
         services.AddScoped<ErroresService>();
+        services.AddScoped<CambioEstadoService>();
 
         return services;
     }

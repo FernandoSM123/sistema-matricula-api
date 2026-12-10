@@ -38,7 +38,7 @@ public class ProfesorService(IAppDbContext db, CuentaService cuentaService, Usua
     }
 
     /// <summary>
-    /// RF-23: listado paginado, solo activos salvo que se pidan los inactivos (RN-41).
+    /// RF-23: listado paginado, filtrado por estado: por defecto solo los activos (RN-41, COR-07).
     /// </summary>
     public Task<PagedResult<ProfesorResponse>> ListAsync(ListProfesoresRequest request, CancellationToken cancellationToken)
     {
@@ -46,10 +46,7 @@ public class ProfesorService(IAppDbContext db, CuentaService cuentaService, Usua
 
         var query = db.Profesores.AsNoTracking();
 
-        if (!request.IncluirInactivos)
-        {
-            query = query.Where(p => p.Usuario.Activo);
-        }
+        query = query.WhereEstado(request.Estado, p => p.Usuario.Activo);
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {

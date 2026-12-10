@@ -73,8 +73,8 @@ public class EstudiantesController(
         StatusCode(StatusCodes.Status201Created, await estudianteService.SignUpAsync(request, cancellationToken));
 
     /// <summary>
-    /// Lista los estudiantes (RF-16). Por defecto solo los activos; search busca en nombre, apellidos, cédula
-    /// y correo.
+    /// Lista los estudiantes (RF-16). estado filtra por Activos (por defecto), Inactivos o Todos; search busca en
+    /// nombre, apellidos, cédula y correo.
     /// </summary>
     [HttpGet]
     [ProducesResponseType<PagedResult<EstudianteResponse>>(StatusCodes.Status200OK)]

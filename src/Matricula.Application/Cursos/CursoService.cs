@@ -32,7 +32,7 @@ public class CursoService(IAppDbContext db)
     }
 
     /// <summary>
-    /// RF-30: listado paginado, solo activos salvo que se pidan los inactivos (RN-41).
+    /// RF-30: listado paginado, filtrado por estado: por defecto solo los activos (RN-41, COR-07).
     /// </summary>
     public Task<PagedResult<CursoResponse>> ListAsync(ListCursosRequest request, CancellationToken cancellationToken)
     {
@@ -40,10 +40,7 @@ public class CursoService(IAppDbContext db)
 
         var query = db.Cursos.AsNoTracking();
 
-        if (!request.IncluirInactivos)
-        {
-            query = query.Where(c => c.Activo);
-        }
+        query = query.WhereEstado(request.Estado, c => c.Activo);
 
         if (request.Nivel is { } nivel)
         {

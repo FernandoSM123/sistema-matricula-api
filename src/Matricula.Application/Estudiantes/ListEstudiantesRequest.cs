@@ -7,6 +7,6 @@ namespace Matricula.Application.Estudiantes;
 /// </summary>
 public class ListEstudiantesRequest : PageRequest
 {
-    /// <summary>RN-41: por defecto solo se listan los activos.</summary>
-    public bool IncluirInactivos { get; set; }
+    /// <summary>RN-41: por defecto solo los activos (COR-07).</summary>
+    public EstadoFilter Estado { get; set; } = EstadoFilter.Activos;
 }

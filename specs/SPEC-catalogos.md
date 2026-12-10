@@ -13,6 +13,7 @@ Módulo `catalogos` del [mapa de módulos](mapa-modulos.md). Depende de `acceso`
 - 2026-11-02: plan y lista de tareas aprobados; la implementación empieza por T1.
 - 2026-11-02: módulo completado (10/10 tareas), sin cambios de alcance. Detalles de implementación que la spec no fijaba: `Costo`, `Nivel` y las fechas del periodo son anulables en los DTO para que un dato omitido responda `400`, y las reglas compartidas viven en `CursoRules`, `AulaRules` y `DatosPeriodoValidator`.
 - 2026-11-17: corrección posterior al cierre ([COR-01](../correcciones/COR-01-brechas-frontend.md), B-01, aprobada por el usuario): `GET /api/v1/periodos/vigente` pasa a ser público, para que el visitante sepa de qué periodo es la oferta y hasta cuándo puede matricular. Se actualizaron §2, §2.2, RF-38 y §7 de los requerimientos. Los demás endpoints de periodos siguen exigiendo sesión.
+- 2026-12-09: corrección posterior al cierre ([COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md)): `incluirInactivos` del listado se reemplaza por `estado` (`Activos`, `Inactivos` o `Todos`, por defecto `Activos`), validado.
 
 ## Objetivo
 

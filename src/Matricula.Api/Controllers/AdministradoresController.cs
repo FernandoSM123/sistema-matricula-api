@@ -28,8 +28,8 @@ public class AdministradoresController(AdministradorService administradorService
     }
 
     /// <summary>
-    /// Lista los administradores (RF-55). Por defecto solo los activos; search busca en nombre, apellidos,
-    /// cédula y correo.
+    /// Lista los administradores (RF-55). estado filtra por Activos (por defecto), Inactivos o Todos; search busca
+    /// en nombre, apellidos, cédula y correo.
     /// </summary>
     [HttpGet]
     [ProducesResponseType<PagedResult<AdministradorResponse>>(StatusCodes.Status200OK)]

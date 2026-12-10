@@ -97,6 +97,7 @@ Infrastructure implementa las interfaces definidas en Application (inversión de
 - **Subrecursos para las relaciones:** `GET /api/grupos/{id}/estudiantes`, `GET /api/estudiantes/{id}/matriculas?periodoId=`, `GET /api/profesores/{id}/horario`, `POST /api/grupos/{id}/horarios`, `DELETE /api/grupos/{id}/horarios/{horarioId}`.
 - **Acciones de negocio** que no son un CRUD se modelan como sub-recurso con POST:
   - `POST /api/grupos/{id}/estado` con body `{ "estado": "Abierto" }`
+  - `GET` y `POST /api/periodos/{id}/cambios-estado/{proceso}` (RF-61): vista previa y ejecución de un cambio de estado en lote de los grupos del periodo
   - `POST /api/estudiantes/{id}/desactivar` y `.../reactivar`
   - `POST /api/matriculas` (matricular), `POST /api/matriculas/{id}/retiro`, `POST /api/matriculas/{id}/cambio-grupo`
   - `POST /api/auth/login`, `/api/auth/refresh` (RF-60), `/api/auth/olvido-contrasena`, `/api/auth/cambio-obligatorio` (RF-07), `/api/auth/cambiar-contrasena` (RF-09), `/api/auth/logout`, `GET /api/auth/perfil` (o `/api/me`)
@@ -106,7 +107,7 @@ Infrastructure implementa las interfaces definidas en Application (inversión de
 - **"Lo mío":** usa `/api/me/matriculas`, `/api/me/horario` y `/api/me/grupos`, en lugar de que el cliente envíe su propio id.
 - **Códigos HTTP coherentes:** `200` · `201` + `Location` al crear · `204` sin contenido · `400` validación · `401` sin sesión · `403` sin permiso o con cambio de contraseña pendiente · `404` · `409` choque con una regla de negocio, un dato duplicado o concurrencia.
 - **Errores con `ProblemDetails` (RFC 9457)** en todas las respuestas, con una extensión `code` que referencie la regla, por ejemplo `"code": "RN-05"`, más un mensaje legible. Esto cubre el requisito de "mensajes claros".
-- **Paginación estándar:** `?page=1&pageSize=20&search=...&incluirInactivos=false&orden=nombre`. La respuesta es `{ items, page, pageSize, totalCount }`. Pon un `pageSize` máximo (por ejemplo, 100).
+- **Paginación estándar:** `?page=1&pageSize=20&search=...&estado=Activos&orden=nombre` (`estado`: `Activos`, `Inactivos` o `Todos`, COR-07). La respuesta es `{ items, page, pageSize, totalCount }`. Pon un `pageSize` máximo (por ejemplo, 100).
 - **DTOs separados** para entrada y salida (`CreateGrupoRequest`, `GrupoResponse`, `GrupoDetailResponse`). **Nunca expongas las entidades.** Haz el mapeo a mano o con métodos de extensión.
 - **Tipos:** `DateOnly` para fechas, `TimeOnly` para las horas del horario, `DateTimeOffset`/UTC para marcas de tiempo. Serializa los enums como string (`JsonStringEnumConverter`) y lee los números en modo estricto (`JsonNumberHandling.Strict`). La configuración vive en `JsonSettings` y se aplica a las opciones de MVC y a las HTTP (`ConfigureHttpJsonOptions`), porque el generador del OpenAPI lee estas últimas; si difieren, el contrato no coincide con la API (COR-03).
 - Versionado: basta con el prefijo `/api/v1` desde el inicio; no hace falta una librería de versionado.
@@ -273,7 +274,7 @@ Así las reglas puras se prueban con tests unitarios sin BD, y los servicios orq
 
 - **En español:**
   - Las entidades y conceptos del instituto: `Curso`, `Matricula`, `Periodo`, `Estudiante`, `Grupo`, `Aula`, `Horario`, `Rol`, `Usuario`, `Cuenta`, `RegistroAuditoria`, `RegistroError`, `DatosPersonales`, `BloqueHorario`, `OfertaAcademica`…, también dentro de un nombre técnico.
-  - Las propiedades de las entidades y de los DTO, es decir, las columnas de la BD y el JSON (`Nombre`, `FechaMatricula`, `debeCambiarContrasena`, `incluirInactivos`), aunque estén dentro de una pieza con nombre en inglés.
+  - Las propiedades de las entidades y de los DTO, es decir, las columnas de la BD y el JSON (`Nombre`, `FechaMatricula`, `debeCambiarContrasena`, `fechaRegistro`), aunque estén dentro de una pieza con nombre en inglés.
   - Los enums de dominio y sus valores (`EstadoGrupo.EnCurso`, `MotivoRetiro.CambioGrupo`).
   - Las rutas y sus parámetros, y por eso el nombre de los controllers, del que sale la ruta (`CursosController` → `/api/v1/cursos`).
   - Las carpetas de funcionalidad de Application (`Estudiantes/`, `Matriculas/`, `Auditoria/`…), los ids de módulo y los códigos `RF`/`RN`.

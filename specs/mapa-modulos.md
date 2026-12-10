@@ -15,8 +15,9 @@
 | `errores` | Registro automático de los errores inesperados (`registro_error`): los `500` del manejador global y los envíos de correo fallidos, en un guardado aparte que nunca afecta la respuesta; sin datos secretos ni contenido de las peticiones; depuración automática a los 90 días (configurable); consulta paginada y detalle solo para el administrador (`GET /api/v1/errores`, `GET /api/v1/errores/{id}`) | RF-58, RF-59 | RN-47…RN-49 | acceso, auditoria (comparte el identificador de operación) |
 | `datos-prueba` | Herramienta de desarrollo: al arrancar en `Development` con `DatosPrueba:Habilitado`, siembra en una BD vacía cursos, aulas, 3 periodos (pasado, vigente, futuro), profesores, estudiantes con sus cuentas, grupos con horarios y matrículas, con Bogus, cantidades configurables y una semilla opcional; respeta las reglas del dominio y pasa por la auditoría | — | Respeta RN-03…RN-16, RN-26, RN-42 | acceso, estudiantes, profesores, catalogos, grupos, matriculas |
 | `sesiones` | Renovación de la sesión con refresh token: access token de 15 minutos y sesión de 8 horas desde el ingreso, rotación del refresh token con detección de reuso (tabla `refresh_token`, solo hashes, sin auditoría), fin de las sesiones por el `SecurityStamp` (logout, cambio de contraseña, desactivación), borrado de las sesiones al eliminar a la persona y limpieza de las vencidas al iniciar sesión (`POST /api/v1/auth/refresh`) | RF-60 | RN-50…RN-52 (nuevas), RN-24, RN-29, RN-35, RN-46 | acceso, estudiantes, profesores (y la corrección `nombres`) |
+| `cambios-estado` | Cambios de estado de los grupos de un periodo en lote, ejecutados a mano por el administrador: un proceso por transición (apertura, cierre, inicio, finalización), con vista previa de los grupos que cambian, se cancelan (sin matrículas al iniciar) o se excluyen, y aviso si todavía no llegó la fecha del periodo; sin cambios automáticos (`GET` y `POST /api/v1/periodos/{id}/cambios-estado/{proceso}`) | RF-61 (nuevo) | RF-47, RN-12, RN-42 | grupos, matriculas |
 
-**Orden de construcción:** `fundacion` → `acceso` → (`estudiantes`, `profesores`, `catalogos` en cualquier orden) → `grupos` → `matriculas` → `auditoria` → `errores` → `datos-prueba` → corrección [`nombres`](SPEC-nombres.md) → `sesiones`
+**Orden de construcción:** `fundacion` → `acceso` → (`estudiantes`, `profesores`, `catalogos` en cualquier orden) → `grupos` → `matriculas` → `auditoria` → `errores` → `datos-prueba` → corrección [`nombres`](SPEC-nombres.md) → `sesiones` → `cambios-estado`
 
 ## Estado de los módulos
 
@@ -33,6 +34,7 @@
 | `errores` | [Aprobada](SPEC-errores.md) | [Aprobado](../tasks/errores/plan.md) | [Aprobadas](../tasks/errores/todo.md) | 6/6 | Completado |
 | `datos-prueba` | [Aprobada](SPEC-datos-prueba.md) | [Aprobado](../tasks/datos-prueba/plan.md) | [Aprobadas](../tasks/datos-prueba/todo.md) | 6/6 | Completado |
 | `sesiones` | [Aprobada](SPEC-sesiones.md) | [Aprobado](../tasks/sesiones/plan.md) | [Aprobadas](../tasks/sesiones/todo.md) | 6/6 | Completado |
+| `cambios-estado` | [Aprobada](SPEC-cambios-estado.md) | [Aprobado](../tasks/cambios-estado/plan.md) | [Aprobadas](../tasks/cambios-estado/todo.md) | 4/4 | Completado |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 
@@ -119,6 +121,8 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
 
     [COR-06](../correcciones/COR-06-busqueda-grupos-curso.md) (2026-12-07): `search` de los cuatro listados de grupos busca también en el código y el nombre del curso, como la oferta (brecha B-09 del frontend).
 
+    [COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md) (2026-12-09): `incluirInactivos` de los cinco listados con estado (administradores, estudiantes, profesores, cursos y aulas) se reemplaza por `estado` = `Activos` (por defecto), `Inactivos` o `Todos` (`EstadoFilter`), validado; el listado de cursos valida también `nivel`. Los periodos de prueba se llaman `<año> - <romano> ciclo` y la siembra agrega errores de prueba marcados como tales.
+
 15. **Idioma de los nombres** (2026-11-26, corrección `nombres`). El dominio del instituto se nombra en español (entidades y sus propiedades, enums y sus valores, rutas, controllers, carpetas de funcionalidad, mensajes y comentarios) y todo lo técnico en inglés (clases técnicas, métodos, constantes, carpetas técnicas, opciones y sus claves). Los nombres combinados van primero con el dominio (`CursoService`, `CreateCursoRequest`) y los verbos en inglés (`EnrollAsync`). La regla está en `docs/arquitectura.md` §8.1 y las tablas completas de los renombres en [SPEC-nombres](SPEC-nombres.md). No cambian las tablas, el JSON ni las rutas; sí los nombres de los esquemas del OpenAPI y las claves de configuración (ver el README).
 
     **Los documentos históricos conservan los nombres viejos:** las specs, planes y tareas de los módulos ya cerrados y las correcciones COR-01 a COR-03 describen el código como era cuando se escribieron y no se reescriben. Para el nombre actual de algo, ver las tablas de SPEC-nombres.
@@ -128,3 +132,8 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
     - Rotación en cada renovación y anulación de la familia ante un reuso, sin margen de gracia. Todos los rechazos dan el mismo `401` con `code: "RF-60"`.
     - El fin de las sesiones se apoya en el `SecurityStamp`: logout (cierra todas las sesiones de la cuenta), cambio de contraseña y desactivación. Eliminar a un estudiante o profesor borra sus sesiones en el mismo guardado; las vencidas se limpian al iniciar sesión.
     - La ruta `POST /api/v1/auth/refresh` es anónima y aparece en el OpenAPI con el candado de Bearer, como las demás rutas anónimas, porque el esquema se declara para todo el documento (decisión del usuario).
+17. **Cambios de estado en lote** (2026-12-09, módulo [`cambios-estado`](SPEC-cambios-estado.md), RF-61). El usuario preguntó si los grupos pasan solos a En curso y Finalizado; hoy no, y se decidió que **siga sin haber cambios automáticos** (ni `BackgroundService` ni Hangfire). En su lugar:
+    - Cuatro procesos por periodo, que el administrador ejecuta por separado desde el SPA: apertura, cierre, inicio y finalización. Cada uno avanza un solo paso de RF-47; los estados intermedios se respetan.
+    - Una **vista previa** (`GET /api/v1/periodos/{id}/cambios-estado/{proceso}`) con los grupos que cambian, los que se cancelan y los excluidos con su motivo, y un aviso (que no bloquea) si todavía no llegó la fecha del periodo.
+    - Una **ejecución** (`POST` en la misma ruta) con los grupos que el administrador confirmó; cada uno se reevalúa y los que ya no cumplen se omiten. Un solo guardado, auditado con el mismo identificador de operación.
+    - En la apertura se excluyen los grupos sin horarios; en el inicio, los grupos sin matrículas se cancelan.

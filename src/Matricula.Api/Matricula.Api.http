@@ -160,8 +160,8 @@ Authorization: Bearer {{token}}
 
 ###
 
-# Listar administradores (RF-55): paginado, solo activos salvo incluirInactivos=true.
-GET {{host}}/api/v1/administradores?page=1&pageSize=20&search=&incluirInactivos=false
+# Listar administradores (RF-55): paginado, estado=Activos (por defecto), Inactivos o Todos.
+GET {{host}}/api/v1/administradores?page=1&pageSize=20&search=&estado=Activos
 Authorization: Bearer {{token}}
 
 ###
@@ -226,8 +226,8 @@ Authorization: Bearer {{token}}
 ###
 
 
-# Listar estudiantes (RF-16): paginado, solo activos salvo incluirInactivos=true; search en nombre, apellidos, cédula y correo.
-GET {{host}}/api/v1/estudiantes?page=1&pageSize=20&search=&incluirInactivos=false
+# Listar estudiantes (RF-16): paginado, estado=Activos (por defecto), Inactivos o Todos; search en nombre, apellidos, cédula y correo.
+GET {{host}}/api/v1/estudiantes?page=1&pageSize=20&search=&estado=Activos
 Authorization: Bearer {{token}}
 
 ###
@@ -335,9 +335,9 @@ Authorization: Bearer {{token}}
 
 ###
 
-# Listar profesores (RF-23): paginado, solo activos salvo incluirInactivos=true; search en nombre, apellidos, cédula,
+# Listar profesores (RF-23): paginado, estado=Activos (por defecto), Inactivos o Todos; search en nombre, apellidos, cédula,
 # especialidad y correo.
-GET {{host}}/api/v1/profesores?page=1&pageSize=20&search=redes&incluirInactivos=false
+GET {{host}}/api/v1/profesores?page=1&pageSize=20&search=redes&estado=Activos
 Authorization: Bearer {{token}}
 
 ###
@@ -406,9 +406,9 @@ Authorization: Bearer {{token}}
 
 ###
 
-# Listar cursos (RF-30), con cualquier sesión: paginado por nombre, solo activos salvo incluirInactivos=true (RN-41).
+# Listar cursos (RF-30), con cualquier sesión: paginado por nombre, estado=Activos (por defecto), Inactivos o Todos (RN-41).
 # search busca en nombre y código; nivel es Basico, Intermedio o Avanzado (otro valor → 400).
-GET {{host}}/api/v1/cursos?page=1&pageSize=20&search=prog&nivel=Basico&incluirInactivos=false
+GET {{host}}/api/v1/cursos?page=1&pageSize=20&search=prog&nivel=Basico&estado=Activos
 Authorization: Bearer {{token}}
 
 ###
@@ -461,9 +461,9 @@ Authorization: Bearer {{token}}
 
 ###
 
-# Listar aulas (RF-40), para administrador o profesor: paginado por código, solo activas salvo incluirInactivos=true.
+# Listar aulas (RF-40), para administrador o profesor: paginado por código, estado=Activos (por defecto), Inactivos o Todos.
 # search busca en código y ubicación.
-GET {{host}}/api/v1/aulas?page=1&pageSize=20&search=edificio&incluirInactivos=false
+GET {{host}}/api/v1/aulas?page=1&pageSize=20&search=edificio&estado=Activos
 Authorization: Bearer {{token}}
 
 ###
@@ -877,5 +877,35 @@ Authorization: Bearer {{token}}
 # traceId inválido, desde > hasta u origen desconocido → 400 con el campo. Estudiante o profesor → 403.
 GET {{host}}/api/v1/errores?traceId=abc&desde=2026-11-14&hasta=2026-11-13
 Authorization: Bearer {{token}}
+
+###
+
+# --- Módulo cambios-estado ---
+
+# Vista previa de un cambio de estado en lote (RF-61), solo administrador: proceso apertura (Planificado → Abierto),
+# cierre (Abierto → Cerrado), inicio (Cerrado → EnCurso; sin matrículas → Cancelado) o finalizacion (EnCurso →
+# Finalizado). Devuelve aCambiar, aCancelar, excluidos (con motivo) y un aviso si todavía no llegó la fecha. No cambia
+# nada. Proceso desconocido → 400; un número (/cambios-estado/1) → 404; periodo inexistente → 404.
+GET {{host}}/api/v1/periodos/1/cambios-estado/apertura
+Authorization: Bearer {{token}}
+
+###
+
+GET {{host}}/api/v1/periodos/2/cambios-estado/inicio
+Authorization: Bearer {{token}}
+
+###
+
+# Ejecutar un cambio de estado en lote (RF-61), solo administrador, con los grupoIds confirmados en la vista previa
+# (de 1 a 500, sin repetidos). Cada grupo se reevalúa: inexistente, de otro periodo o que ya no está en el estado de
+# origen → omitidos con su motivo. En el inicio, sin matrículas → cancelados. Todo o nada; un grupo modificado mientras
+# tanto → 409 CONCURRENCIA. Lista vacía, repetidos o ids ≤ 0 → 400.
+POST {{host}}/api/v1/periodos/2/cambios-estado/cierre
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "grupoIds": [6, 7]
+}
 
 ###

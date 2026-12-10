@@ -12,6 +12,7 @@ Módulo `estudiantes` del [mapa de módulos](mapa-modulos.md). Depende de `acces
 - 2026-10-27: plan aprobado; lista de 9 tareas en revisión.
 - 2026-10-27: lista de tareas aprobada; empieza la implementación (T1).
 - 2026-10-27: módulo completado (9/9 tareas). Desviaciones registradas: el perfil de `PUT /me/datos-contacto` lo arma el controller con `AuthService` (T8); una cédula con espacios al inicio o al final responde `400`, igual que en administradores (regla de `acceso`); en una carrera entre dos registros públicos con los mismos datos, el segundo recibe `409 RN-13` desde la BD en lugar de `RN-21` (riesgo aceptado en el plan).
+- 2026-12-09: corrección posterior al cierre ([COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md)): `incluirInactivos` del listado se reemplaza por `estado` (`Activos`, `Inactivos` o `Todos`, por defecto `Activos`), validado.
 
 ## Objetivo
 

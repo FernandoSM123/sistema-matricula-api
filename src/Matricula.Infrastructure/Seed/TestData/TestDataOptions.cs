@@ -21,6 +21,9 @@ public class TestDataOptions
     public int GruposPerPeriodo { get; init; } = 5;
     public int MaxMatriculasPerEstudiante { get; init; } = 2;
 
+    /// <summary>Errores de prueba vigentes (COR-07). Con alguno, se agregan además los vencidos que borra la depuración.</summary>
+    public int Errores { get; init; } = 40;
+
     /// <summary>Contraseña de todas las cuentas de prueba (RN-26).</summary>
     public string? Password { get; init; }
 
@@ -38,6 +41,7 @@ public class TestDataOptions
         ValidateRange(errores, nameof(Estudiantes), Estudiantes, 0, 5000);
         ValidateRange(errores, nameof(GruposPerPeriodo), GruposPerPeriodo, 0, 200);
         ValidateRange(errores, nameof(MaxMatriculasPerEstudiante), MaxMatriculasPerEstudiante, 0, 6);
+        ValidateRange(errores, nameof(Errores), Errores, 0, 500);
 
         if (!PasswordPolicy.IsValid(Password))
         {

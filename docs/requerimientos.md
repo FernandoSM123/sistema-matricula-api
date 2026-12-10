@@ -86,6 +86,7 @@ Para que un estudiante se pueda matricular en un grupo, se deben cumplir dos con
 | Consultar la oferta académica | ✔ | ✔ | ✔ | ✔ |
 | Consultar el periodo vigente | ✔ | ✔ | ✔ | ✔ |
 | Cambiar el estado de un grupo | — | ✔ | — | — |
+| Cambiar el estado de los grupos de un periodo en lote (RF-61) | — | ✔ | — | — |
 | Matricular, retirar o cambiar de grupo | — | ✔ (a cualquier estudiante) | — | ✔ (solo a sí mismo) |
 | Ver los estudiantes de un grupo | — | ✔ | Solo de sus grupos | — |
 | Ver los cursos matriculados de un estudiante | — | ✔ | — | Solo los suyos |
@@ -238,9 +239,17 @@ Sesión iniciada ─► Vence el token de acceso (15 min) ─► Renovar con el 
 - **RF-47 Cambiar el estado de un grupo:**
   - El flujo normal es Planificado → Abierto → Cerrado → En curso → Finalizado.
   - Un grupo se puede cancelar mientras no haya finalizado.
+  - Los cambios de estado los hace el administrador; ninguno ocurre solo por las fechas del periodo. Para cambiar varios grupos de un periodo a la vez, ver RF-61.
 - **RF-48 Asignar los horarios de un grupo:** se agregan o quitan bloques con un día, una hora de inicio y una hora de fin. Un grupo puede tener varios bloques. Los bloques solo se pueden quitar mientras el grupo esté **Planificado**.
 - **RF-49 Listar los estudiantes matriculados en un grupo.**
 - **RF-50 Consultar la oferta académica:** lista los grupos abiertos del periodo vigente con sus cupos disponibles.
+- **RF-61 Cambiar el estado de los grupos de un periodo en lote:**
+  - El administrador elige un periodo y uno de cuatro procesos, que se ejecutan por separado y avanzan un solo paso del flujo de RF-47: **apertura** (Planificado → Abierto), **cierre** (Abierto → Cerrado), **inicio** (Cerrado → En curso) y **finalización** (En curso → Finalizado).
+  - Antes de ejecutarlo, ve una **vista previa** con los grupos del periodo que cambiarán, los que se cancelarán y los que no pueden cambiar, con el motivo. Si todavía no llegó la fecha del periodo que corresponde al proceso (inicio o fin de la matrícula, inicio o fin de clases), la vista previa lo avisa, pero no lo impide.
+  - En la apertura no cambian los grupos sin horarios. En el inicio, los grupos sin matrículas activas se **cancelan** en lugar de pasar a En curso.
+  - El administrador confirma los grupos que incluye, y puede quitar algunos. Al ejecutar, el sistema vuelve a revisar cada grupo: los que cambiaron mientras tanto o ya no cumplen se informan como omitidos, con el motivo.
+  - El cambio de todos los grupos se hace por completo o no se hace, y cada grupo queda en la auditoría (RN-42).
+  - Nada cambia de estado de forma automática.
 
 ### 3.10 Matrícula
 - **RF-51 Matricular a un estudiante en un grupo:** el sistema valida todas las reglas de la sección 4.
@@ -368,7 +377,7 @@ Los registros de auditoría **no cuentan como datos relacionados**: no impiden e
 | RN-38 | Desactivar o reactivar a un estudiante o profesor también desactiva o reactiva su cuenta de usuario, y viceversa. |
 | RN-39 | Un registro inactivo se **reactiva**; no se vuelve a crear. Si se intenta registrar una cédula o un código que pertenece a un registro inactivo, el sistema lo indica y ofrece reactivarlo. Solo un administrador puede reactivar. |
 | RN-40 | Desactivar un registro no modifica su historial. Las matrículas, los grupos y los periodos pasados siguen mostrando sus datos. |
-| RN-41 | Los listados muestran solo los registros activos por defecto, con un filtro para incluir los inactivos. |
+| RN-41 | Los listados muestran solo los registros activos por defecto, con un filtro por estado: activos, inactivos o todos. |
 
 ### 4.3 Reglas de auditoría
 

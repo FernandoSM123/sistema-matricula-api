@@ -15,6 +15,7 @@ public partial class EmailDispatcher(
     IEmailSender emailSender,
     IAppDbContext db,
     IErrorRecorder errorRecorder,
+    IEmailQuota emailQuota,
     ILogger<EmailDispatcher> logger)
 {
     public async Task<bool> SendTemporaryPasswordAsync(Usuario usuario, string temporal, MotivoTemporal motivo, CancellationToken cancellationToken)
@@ -50,6 +51,14 @@ public partial class EmailDispatcher(
 
     private async Task<bool> SendAsync(string destinatario, EmailTemplate correo, string tipo, CancellationToken cancellationToken)
     {
+        // RN-54: sin cupo no se envía; se informa como un envío fallido, pero no es un error inesperado y no va al
+        // registro de errores. Un intento que el servidor rechaza también consume cupo.
+        if (!emailQuota.TryConsume(destinatario))
+        {
+            LogQuotaExceeded(logger, tipo, destinatario);
+            return false;
+        }
+
         try
         {
             await emailSender.SendAsync(destinatario, correo.Subject, correo.HtmlBody, cancellationToken);
@@ -69,4 +78,7 @@ public partial class EmailDispatcher(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo enviar el correo de {Tipo} a {Destinatario}")]
     private static partial void LogSendFailed(ILogger logger, Exception exception, string tipo, string destinatario);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Tope de correos alcanzado: no se envió el correo de {Tipo} a {Destinatario}")]
+    private static partial void LogQuotaExceeded(ILogger logger, string tipo, string destinatario);
 }

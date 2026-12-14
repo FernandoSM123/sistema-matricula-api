@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 
 using Matricula.Application.Abstractions;
+using Matricula.Infrastructure.Email;
 using Matricula.Infrastructure.Persistence.ErrorLog;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -42,6 +43,7 @@ public sealed class MatriculaApiFactory : WebApplicationFactory<Program>, IAsync
         await Database.ResetAsync();
         Email.Reset();
         Clock.Reset();
+        Services.GetRequiredService<MemoryEmailQuota>().Reset();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -57,6 +59,9 @@ public sealed class MatriculaApiFactory : WebApplicationFactory<Program>, IAsync
         builder.UseSetting("AdminSeed:Password", AdminSeedPassword);
         builder.UseSetting("Demo:Enabled", "false");
         builder.UseSetting("Demo:Password", DemoPassword);
+        // Topes altos: la suite manda muchos correos. Los topes bajos se prueban en Correo/EmailQuotaTests (RN-54).
+        builder.UseSetting("EmailLimits:DailyTotal", "100000");
+        builder.UseSetting("EmailLimits:DailyPerRecipient", "100000");
         builder.UseSetting("Smtp:Host", "smtp.pruebas.invalid");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
 

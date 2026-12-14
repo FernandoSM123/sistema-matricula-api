@@ -13,4 +13,7 @@ public interface ICurrentUser
 
     /// <summary>Ingresó con una temporal y aún no define su nueva contraseña (RN-24).</summary>
     bool DebeCambiarContrasena { get; }
+
+    /// <summary>Sesión del token: la familia de su refresh token (claim sid). Null en un ingreso con temporal.</summary>
+    Guid? SessionId { get; }
 }

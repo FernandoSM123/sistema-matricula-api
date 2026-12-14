@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T1. Dominio y migración `AgregaProteccionCuenta` | Completada | ✅ | ✅ | ➖ | ✅ | ✅ |
 | T2. RN-53 sobre otras cuentas | Completada | ✅ | ➖ | ✅ | ➖ | ✅ |
 | T3. RN-53 sobre la propia cuenta y `proteccion` en las respuestas | Completada | ✅ | ➖ | ✅ | ✅ | ✅ |
-| T4. Logout por sesión en las cuentas demo (RN-52) | Pendiente | ⬜ | ➖ | ⬜ | ➖ | ⬜ |
+| T4. Logout por sesión en las cuentas demo (RN-52) | Completada | ✅ | ➖ | ✅ | ➖ | ✅ |
 | T5. Propietario con `AdminSeed:Password` y datos de prueba sin `Development` | Pendiente | ⬜ | ➖ | ⬜ | ⬜ | ⬜ |
 | T6. Cuentas de demostración (RF-62) | Pendiente | ⬜ | ➖ | ⬜ | ⬜ | ⬜ |
 | T7. Topes de correo (RN-54) | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |

@@ -73,11 +73,11 @@ public class AuthService(
         EnsureDifferentFromCurrent(usuario, request.NuevaContrasena);
 
         usuario.SetPassword(hasher.Hash(request.NuevaContrasena), ahora);
-        var (refreshToken, refreshExpiraEn) = StartSession(usuario, ahora);
+        var sesion = StartSession(usuario, ahora);
         await db.SaveChangesAsync(cancellationToken);
 
         await emailDispatcher.SendPasswordChangedAsync(usuario, cancellationToken);
-        return await IssueTokensAsync(usuario, debeCambiarContrasena: false, refreshToken, refreshExpiraEn, cancellationToken);
+        return await IssueTokensAsync(usuario, debeCambiarContrasena: false, sesion, cancellationToken);
     }
 
     /// <summary>
@@ -101,19 +101,31 @@ public class AuthService(
 
         var ahora = timeProvider.GetUtcNow();
         usuario.SetPassword(hasher.Hash(request.NuevaContrasena), ahora);
-        var (refreshToken, refreshExpiraEn) = StartSession(usuario, ahora);
+        var sesion = StartSession(usuario, ahora);
         await db.SaveChangesAsync(cancellationToken);
 
         await emailDispatcher.SendPasswordChangedAsync(usuario, cancellationToken);
-        return await IssueTokensAsync(usuario, debeCambiarContrasena: false, refreshToken, refreshExpiraEn, cancellationToken);
+        return await IssueTokensAsync(usuario, debeCambiarContrasena: false, sesion, cancellationToken);
     }
 
     /// <summary>
-    /// RF-08: cierra todas las sesiones del usuario, porque regenera el stamp.
+    /// RF-08: cierra todas las sesiones del usuario, porque regenera el stamp. En una cuenta de demostración, que
+    /// comparten muchos visitantes, solo anula la sesión del token (claim sid) y no toca el stamp (RN-52); ese token de
+    /// acceso sirve hasta que vence. Un token sin sid, emitido antes de este cambio, no anula nada y vence igual.
     /// </summary>
     public async Task LogoutAsync(CancellationToken cancellationToken)
     {
         var usuario = await LoadCurrentUsuarioAsync(cancellationToken);
+
+        if (usuario.Proteccion == ProteccionCuenta.Demo)
+        {
+            if (currentUser.SessionId is { } sessionId)
+            {
+                await RevokeFamilyAsync(sessionId, timeProvider.GetUtcNow(), cancellationToken);
+            }
+
+            return;
+        }
 
         usuario.EndSessions();
         await db.SaveChangesAsync(cancellationToken);
@@ -203,9 +215,9 @@ public class AuthService(
 
             usuario.RecordLogin(ahora);
             await RemoveExpiredSessionsAsync(usuario.Id, ahora, cancellationToken);
-            var (refreshToken, refreshExpiraEn) = StartSession(usuario, ahora);
+            var sesion = StartSession(usuario, ahora);
             await db.SaveChangesAsync(cancellationToken);
-            return await IssueTokensAsync(usuario, debeCambiarContrasena: false, refreshToken, refreshExpiraEn, cancellationToken);
+            return await IssueTokensAsync(usuario, debeCambiarContrasena: false, sesion, cancellationToken);
         }
 
         if (usuario.HasValidTemporaryPassword(ahora)
@@ -215,7 +227,7 @@ public class AuthService(
             usuario.RecordTemporaryPasswordLogin(ahora);
             await db.SaveChangesAsync(cancellationToken);
             // RN-24: la sesión con una temporal solo sirve para el cambio obligatorio; no se puede renovar (RN-52).
-            return await IssueTokensAsync(usuario, debeCambiarContrasena: true, null, null, cancellationToken);
+            return await IssueTokensAsync(usuario, debeCambiarContrasena: true, sesion: null, cancellationToken);
         }
 
         throw new UnauthorizedException();
@@ -261,7 +273,8 @@ public class AuthService(
             throw SessionEnded();
         }
 
-        return await IssueTokensAsync(usuario, debeCambiarContrasena: false, siguiente.Token, actual.ExpiresAt, cancellationToken);
+        return await IssueTokensAsync(
+            usuario, debeCambiarContrasena: false, new IssuedSession(siguiente.Token, actual.ExpiresAt, actual.FamilyId), cancellationToken);
     }
 
     /// <summary>
@@ -301,16 +314,17 @@ public class AuthService(
 
     /// <summary>
     /// Abre una familia nueva de refresh tokens con el stamp actual de la cuenta. Va después de SetPassword, que
-    /// regenera el stamp, y antes del guardado de la operación. Devuelve el token en claro, que solo viaja en la respuesta.
+    /// regenera el stamp, y antes del guardado de la operación. Devuelve el token en claro, que solo viaja en la respuesta,
+    /// y la familia, que viaja en el claim sid del token de acceso.
     /// </summary>
-    private (string Token, DateTimeOffset ExpiraEn) StartSession(Usuario usuario, DateTimeOffset ahora)
+    private IssuedSession StartSession(Usuario usuario, DateTimeOffset ahora)
     {
         var generado = tokenGenerator.GenerateRefreshToken();
         var refreshToken = RefreshToken.Issue(
             usuario.Id, generado.Hash, usuario.SecurityStamp, ahora, tokenGenerator.RefreshTokenLifetime);
         db.RefreshTokens.Add(refreshToken);
 
-        return (generado.Token, refreshToken.ExpiresAt);
+        return new IssuedSession(generado.Token, refreshToken.ExpiresAt, refreshToken.FamilyId);
     }
 
     /// <summary>
@@ -361,8 +375,7 @@ public class AuthService(
     private async Task<TokenResponse> IssueTokensAsync(
         Usuario usuario,
         bool debeCambiarContrasena,
-        string? refreshToken,
-        DateTimeOffset? refreshExpiraEn,
+        IssuedSession? sesion,
         CancellationToken cancellationToken)
     {
         // RN-18: matriculas y grupos identifican a la persona por estos claims, sin que el cliente envíe su id.
@@ -380,9 +393,15 @@ public class AuthService(
             : null;
 
         var token = tokenGenerator.Generate(new TokenData(
-            usuario.Id, usuario.Correo, usuario.Rol, usuario.SecurityStamp, debeCambiarContrasena, estudianteId, profesorId));
+            usuario.Id, usuario.Correo, usuario.Rol, usuario.SecurityStamp, debeCambiarContrasena, estudianteId, profesorId,
+            sesion?.SessionId));
 
         return new TokenResponse(
-            token.AccessToken, token.ExpiraEn, usuario.Rol, debeCambiarContrasena, refreshToken, refreshExpiraEn);
+            token.AccessToken, token.ExpiraEn, usuario.Rol, debeCambiarContrasena, sesion?.Token, sesion?.ExpiraEn);
     }
+
+    /// <summary>
+    /// Refresh token en claro, fin de la sesión y familia (RF-60). La familia identifica la sesión en el claim sid.
+    /// </summary>
+    private sealed record IssuedSession(string Token, DateTimeOffset ExpiraEn, Guid SessionId);
 }

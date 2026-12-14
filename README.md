@@ -96,6 +96,15 @@ Como variable de entorno, cada clave usa `__` en lugar de `:` (por ejemplo `Jwt_
 
 > **Si ya tenías user-secrets de antes de la corrección `nombres`**, renombra las claves en tu `secrets.json` (`%APPDATA%\Microsoft\UserSecrets\<id>\secrets.json`, o *Manage User Secrets* en Visual Studio): `Jwt:Clave` → `Jwt:Key`, `AdminSeed:ContrasenaTemporal` → `AdminSeed:TemporaryPassword`, `Smtp:Usuario`/`Contrasena` → `Smtp:User`/`Password` y `DatosPrueba:Habilitado`/`Contrasena`/`Semilla` → `TestData:Enabled`/`Password`/`Seed`. Sin `Jwt:Key` la API no arranca y el error lo dice; en cambio, las claves viejas de `DatosPrueba` se ignoran **sin aviso** y la siembra no se ejecuta.
 
+> **Si ya tenías user-secrets de antes del módulo `modo-demo`**, renombra `AdminSeed:TemporaryPassword` → `AdminSeed:Password`:
+>
+> ```powershell
+> dotnet user-secrets remove "AdminSeed:TemporaryPassword" --project src/Matricula.Api
+> dotnet user-secrets set "AdminSeed:Password" "<tu contraseña>" --project src/Matricula.Api
+> ```
+>
+> En una BD que ya tiene administradores, la clave vieja ya no se usa: al arrancar, el administrador inicial queda marcado como propietario y conserva su contraseña.
+
 | Clave | Secreto | Por defecto | Para qué |
 |---|---|---|---|
 | `ConnectionStrings:Matricula` | **Sí** | En Development, `postgres`/`postgres` en `localhost:5432` | Conexión a PostgreSQL. Sin ella, la API no arranca |
@@ -103,7 +112,7 @@ Como variable de entorno, cada clave usa `__` en lugar de `:` (por ejemplo `Jwt_
 | `Jwt:Issuer`, `Jwt:Audience` | No | `matricula-api`, `matricula-app` | Emisor y audiencia de los tokens |
 | `Jwt:AccessTokenMinutes` | No | `15` | Vigencia del token de acceso (RN-50) |
 | `Jwt:RefreshTokenMinutes` | No | `480` | Duración máxima de la sesión desde el ingreso; renovarla no la extiende (RF-60, RN-50). Debe ser mayor que `AccessTokenMinutes` |
-| `AdminSeed:TemporaryPassword` | **Sí** | — | Temporal del administrador inicial. Obligatoria mientras no haya administradores |
+| `AdminSeed:Password` | **Sí** | — | Contraseña definitiva del administrador inicial (propietario). Obligatoria mientras no haya administradores; solo se usa al crearlo |
 | `AdminSeed:Correo`, `Cedula`, `Nombre`, `Apellidos`, `Telefono` | No | Datos genéricos (`admin@instituto.local`, John Doe) | Datos del administrador inicial |
 | `Smtp:Host`, `Smtp:Port`, `Smtp:UseSsl` | No | En Development, `localhost:2525` (smtp4dev), sin SSL | Servidor de correo |
 | `Smtp:User`, `Smtp:Password` | **Sí** | Vacíos | Solo si el servidor SMTP pide autenticación |
@@ -111,10 +120,14 @@ Como variable de entorno, cada clave usa `__` en lugar de `:` (por ejemplo `Jwt_
 | `Cors:AllowedOrigins` | No | En Development, `http://localhost:5173` | Orígenes de los frontends |
 | `Institute:TimeZone` | No | `America/Costa_Rica` | Zona de la fecha de hoy |
 | `ErrorLog:RetentionDays` | No | `90` | Días que se guarda el registro de errores |
-| `TestData:Enabled` | No | `false` | Activa la siembra de datos de prueba (solo Development) |
-| `TestData:Password` | **Sí** | — | Contraseña de las cuentas de prueba y del administrador inicial |
+| `TestData:Enabled` | No | `false` | Activa la siembra de datos de prueba, en cualquier entorno |
+| `TestData:Password` | **Sí** | — | Contraseña de las cuentas de prueba (no la del administrador inicial) |
 | `TestData:Seed`, `Cursos`, `Aulas`, `Profesores`, `Estudiantes`, `GruposPerPeriodo`, `MaxMatriculasPerEstudiante`, `Errores` | No | Ver "Datos de prueba" | Cantidades de la siembra |
-| `ASPNETCORE_ENVIRONMENT` | No | `Development` con `dotnet run` | Entorno. User-secrets y datos de prueba solo funcionan en `Development` |
+| `Demo:Enabled` | No | `false` | Crea las cuentas de demostración (RF-62) |
+| `Demo:Password` | **Sí** | — | Contraseña común de las cuentas de demostración. Obligatoria con `Demo:Enabled`; se publica para los visitantes |
+| `Demo:Administrador`, `Demo:Profesor`, `Demo:Estudiante` (`Correo`, `Cedula`, `Nombre`, `Apellidos`, `Telefono`) | No | `admin.demo@demo.local`, `profesor.demo@demo.local`, `estudiante.demo@demo.local` | Datos de cada cuenta de demostración |
+| `EmailLimits:DailyTotal`, `EmailLimits:DailyPerRecipient` | No | `50`, `3` | Topes diarios de correos, en total y por destinatario (RN-54). Mayores que cero, y el segundo no mayor que el primero |
+| `ASPNETCORE_ENVIRONMENT` | No | `Development` con `dotnet run` | Entorno. Los user-secrets y Scalar solo funcionan en `Development` |
 
 ### CORS
 
@@ -182,27 +195,27 @@ Cambiar la clave invalida todos los tokens emitidos (hay que volver a iniciar se
 
 ### AdminSeed (primer administrador)
 
-Al arrancar, si no existe ningún administrador, la API crea uno con los datos genéricos de `appsettings.json` (`admin@instituto.local`, John Doe, cédula `000000000`) y la contraseña temporal de `AdminSeed:TemporaryPassword`, que va solo en user-secrets o en `AdminSeed__TemporaryPassword`:
+Al arrancar, si no existe ningún administrador, la API crea uno con los datos genéricos de `appsettings.json` (`admin@instituto.local`, John Doe, cédula `000000000`) y la contraseña definitiva de `AdminSeed:Password`, que va solo en user-secrets o en `AdminSeed__Password`. Es la cuenta del **propietario** (RN-53): solo ella misma puede modificarla, desactivarla o reenviarse una temporal.
 
 ```json
-"AdminSeed": { "TemporaryPassword": "TuTemporal123" }
+"AdminSeed": { "Password": "TuClave123" }
 ```
 
-- La temporal debe cumplir la política de contraseñas: al menos 8 caracteres, una mayúscula y un número.
-- No se envía por correo: es la que configuras.
-- Si no hay administradores y falta la temporal, la API no arranca y lo indica.
-- Mientras el administrador inicial no defina su contraseña, cada arranque renueva su temporal desde la configuración (vence a las 72 horas). Después de definirla, `TemporaryPassword` deja de usarse.
+- Debe cumplir la política de contraseñas: al menos 8 caracteres, una mayúscula y un número.
+- No se envía por correo: es la que configuras. Entra directo, sin cambio obligatorio.
+- Si no hay administradores y falta la clave, la API no arranca y lo indica.
+- Solo se usa al crear la cuenta. Después se cambia desde la API (`POST /api/v1/auth/cambiar-contrasena`) o se recupera con el olvido de contraseña; si reinicias la BD, vuelve al valor de la clave.
+- En una BD de antes del módulo `modo-demo`, el arranque marca como propietario al primer administrador sin creador, sin cambiar su contraseña.
 
 **Primer ingreso:**
 
 1. Aplica las migraciones y arranca la API (ver arriba).
-2. `POST /api/v1/auth/login` con `admin@instituto.local` y la temporal → la respuesta trae `debeCambiarContrasena: true`. Ese token solo sirve para el cambio obligatorio y el logout.
-3. `POST /api/v1/auth/cambio-obligatorio` con la nueva contraseña y su confirmación → devuelve un token normal.
-4. Con ese token, `PUT /api/v1/administradores/1` reemplaza los datos genéricos por los reales.
+2. `POST /api/v1/auth/login` con `admin@instituto.local` y la contraseña de `AdminSeed:Password`.
+3. Con ese token, `PUT /api/v1/administradores/1` reemplaza los datos genéricos por los reales.
 
 En Scalar, pega el `accessToken` en la autenticación Bearer. `src/Matricula.Api/Matricula.Api.http` tiene el recorrido completo.
 
-### Datos de prueba (solo desarrollo)
+### Datos de prueba
 
 Para no crear datos a mano, la API puede sembrar al arrancar cursos, aulas, tres periodos (pasado, vigente y futuro), profesores, estudiantes, grupos con horarios y matrículas. Los datos se generan con [Bogus](https://github.com/bchavez/Bogus) y cumplen las reglas del sistema: sin traslapes, con cupos consistentes y con grupos y matrículas en todos sus estados. El detalle está en `specs/SPEC-10-datos-prueba.md`.
 
@@ -212,10 +225,9 @@ Para no crear datos a mano, la API puede sembrar al arrancar cursos, aulas, tres
 "TestData": { "Enabled": true, "Password": "TuPrueba123" }
 ```
 
-La siembra solo se ejecuta si se cumplen las tres condiciones:
+La siembra se ejecuta en cualquier entorno (también en la demo publicada) si se cumplen las dos condiciones:
 
 - `TestData:Enabled` es `true`;
-- el entorno es `Development` (en otro entorno escribe una advertencia y no hace nada);
 - la BD no tiene datos de negocio (con datos, escribe "La BD ya tiene datos" y no hace nada).
 
 Si la configuración no es válida, por ejemplo sin `Password` o con una cantidad fuera de rango, la API no arranca y el error nombra la clave. La siembra no envía correos y nunca escribe la contraseña en el log.
@@ -230,13 +242,15 @@ dotnet run --project src/Matricula.Api
 
 Al arrancar, el log muestra un resumen con la semilla usada, los totales y los grupos y matrículas por estado.
 
+Fuera de desarrollo, los datos de prueba también crean los errores de prueba de `registro_error`. Para no crearlos, configura `TestData__Errores=0`.
+
 Los periodos se llaman `<año> - <romano> ciclo` (por ejemplo, `2026 - II ciclo`) según el cuatrimestre de su inicio de clases. La siembra también crea errores de prueba en `registro_error` para el listado de errores (`GET /api/v1/errores`): su descripción y su mensaje empiezan con `[DATO DE PRUEBA]` y no son errores reales.
 
-**Cuentas** (todas con `TestData:Password`):
+**Cuentas** (con `TestData:Password`, salvo el administrador inicial):
 
 | Correo | Caso |
 |---|---|
-| `admin@instituto.local` | El administrador inicial. La siembra le asigna la contraseña de prueba como definitiva, así que no pide el cambio obligatorio |
+| `admin@instituto.local` | El administrador inicial. No es una cuenta de prueba: conserva la contraseña de `AdminSeed:Password` |
 | `profesor1@prueba.test` | Profesor con grupos en los periodos pasado y vigente |
 | `estudiante1@prueba.test` | Estudiante con matrículas en los periodos pasado y vigente |
 | `profesor2@prueba.test`, `estudiante2@prueba.test` | Con cambio obligatorio pendiente: la contraseña es una temporal que vence a las 72 horas. Para renovarla, se vuelve a sembrar |
@@ -256,6 +270,34 @@ Los periodos se llaman `<año> - <romano> ciclo` (por ejemplo, `2026 - II ciclo`
 | `Errores` | 40 | 0–500. Errores de prueba para el listado de errores; con alguno, se agregan 3 vencidos que la depuración borra al arrancar |
 
 Si los profesores o las aulas no alcanzan para todos los grupos sin traslapes, se crean menos grupos y el log lo advierte. Con los valores por defecto, la siembra tarda alrededor de 1 segundo.
+
+### Modo demo (publicar la API para que otros la prueben)
+
+Para una demo pública, la API puede crear una cuenta fija por rol con una contraseña conocida (RF-62). Nadie puede modificar, desactivar ni eliminar esas cuentas, ni cambiarles la contraseña, ni siquiera desde la propia cuenta (RN-53). Cerrar sesión en ellas termina solo la sesión actual, para no sacar a los demás visitantes (RN-52). El detalle está en `specs/SPEC-15-modo-demo.md`.
+
+```json
+"Demo": { "Enabled": true, "Password": "TuDemo123" }
+```
+
+| Correo | Rol |
+|---|---|
+| `admin.demo@demo.local` | Administrador |
+| `profesor.demo@demo.local` | Profesor |
+| `estudiante.demo@demo.local` | Estudiante |
+
+- Se crean al arrancar, después de los datos de prueba. En cada arranque, si ya existen, solo se vuelve a aplicar la contraseña si cambiaste `Demo:Password`.
+- Si alguien ya registró uno de esos correos, esa cuenta no se toca y el log lo advierte.
+- Las respuestas de administrador, estudiante, profesor y perfil traen `proteccion` (`Ninguna`, `Propietario` o `Demo`), para que el frontend oculte las acciones bloqueadas. Intentarlas responde `409` con `code: "RN-53"`.
+- Los datos que los visitantes crean se conservan. Para limpiar, reinicia la BD (ver "Empezar de cero").
+
+**Topes de correo (RN-54).** Aplican siempre, con o sin demo: como máximo `EmailLimits:DailyTotal` correos al día (50) y `EmailLimits:DailyPerRecipient` al mismo destinatario (3). Los que pasan el tope no se envían: la operación se completa igual (con `correoEnviado: false` donde existe) y el log lo advierte. Los contadores están en memoria y se reinician al reiniciar la API.
+
+En producción, todo va por variables de entorno, por ejemplo:
+
+```
+AdminSeed__Password=...  Demo__Enabled=true  Demo__Password=...  TestData__Enabled=true  TestData__Password=...
+EmailLimits__DailyTotal=50  EmailLimits__DailyPerRecipient=3
+```
 
 ## Endpoints sin sesión y límites de peticiones
 

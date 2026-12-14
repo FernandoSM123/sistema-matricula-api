@@ -19,6 +19,7 @@ Módulo `acceso` del [mapa de módulos](mapa-modulos.md). Depende de `fundacion`
   - B-04: el mensaje del olvido de contraseña trata de usted ("recibirá"), como el resto de la API.
 - 2026-11-26: el módulo [`sesiones`](SPEC-12-sesiones.md) agrega la renovación de la sesión con refresh token (RF-60, RN-50 a RN-52): el login con la definitiva, el cambio obligatorio y cambiar contraseña devuelven también `refreshToken` y `refreshExpiraEn`, y el token de acceso pasa a durar 15 minutos. Ya no aplica "refresh token" en *Fuera de alcance*.
 - 2026-12-09: corrección posterior al cierre ([COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md)): `incluirInactivos` del listado se reemplaza por `estado` (`Activos`, `Inactivos` o `Todos`, por defecto `Activos`), validado.
+- 2026-12-14: el módulo [`modo-demo`](SPEC-15-modo-demo.md) cambia el administrador inicial: se crea con la contraseña definitiva de `AdminSeed:Password` (antes `AdminSeed:TemporaryPassword`, temporal renovada en cada arranque) y es el propietario (RN-53). También agrega las cuentas protegidas (RN-53), el logout por sesión en las cuentas de demostración (ajuste de RN-52) y los topes de correo (RN-54).
 
 ## Objetivo
 

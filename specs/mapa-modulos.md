@@ -38,7 +38,7 @@
 | `sesiones` | [Aprobada](SPEC-12-sesiones.md) | [Aprobado](../tasks/12-sesiones/plan.md) | [Aprobadas](../tasks/12-sesiones/todo.md) | 6/6 | Completado |
 | `cambios-estado` | [Aprobada](SPEC-13-cambios-estado.md) | [Aprobado](../tasks/13-cambios-estado/plan.md) | [Aprobadas](../tasks/13-cambios-estado/todo.md) | 4/4 | Completado |
 | `pruebas-integracion` | [Aprobada](SPEC-14-pruebas-integracion.md) | [Aprobado](../tasks/14-pruebas-integracion/plan.md) | [Aprobadas](../tasks/14-pruebas-integracion/todo.md) | 13/13 | Completado |
-| `modo-demo` | [Aprobada](SPEC-15-modo-demo.md) | [Aprobado](../tasks/15-modo-demo/plan.md) | [Aprobadas](../tasks/15-modo-demo/todo.md) | 7/8 | En implementación |
+| `modo-demo` | [Aprobada](SPEC-15-modo-demo.md) | [Aprobado](../tasks/15-modo-demo/plan.md) | [Aprobadas](../tasks/15-modo-demo/todo.md) | 8/8 | Completado |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 
@@ -104,7 +104,7 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
     - **Guardado aparte** en un scope y un `AppDbContext` nuevos, nunca en la transacción de la petición, y sin lanzar excepciones: si el registro falla, queda solo el log (RN-48).
     - Un solo paquete NuGet nuevo, aprobado por el usuario en T4 (2026-11-13): `Microsoft.Extensions.Hosting.Abstractions` 10.0.12 en Infrastructure, para el `BackgroundService` de la depuración. Es de Microsoft y ya forma parte del framework con el que corre la API.
 13. **Datos de prueba** (2026-11-13). Nuevo módulo `datos-prueba`, una herramienta de desarrollo sin RF ni RN nuevos. Se decidió:
-    - **Siembra al arrancar**, después del administrador inicial, solo con `DatosPrueba:Habilitado = true` (hoy `TestData:Enabled`) y en `Development`.
+    - **Siembra al arrancar**, después del administrador inicial, solo con `DatosPrueba:Habilitado = true` (hoy `TestData:Enabled`) y en `Development`. *Ajuste (2026-12-14, decisión 19): ya no exige `Development`, y el administrador inicial conserva su contraseña.*
     - **Solo en una BD sin datos de negocio.** Para volver a sembrar, se borra la BD y se recrea con las migraciones (`dotnet ef database drop` + `update`).
     - **Datos variados con Bogus** (35.6.5, paquete nuevo aprobado por el usuario) y una semilla opcional para reproducirlos. Las cantidades se configuran en `appsettings`.
     - **Las entidades se crean con su dominio** y se guardan con el change tracker y `SaveChangesAsync`, en una transacción: la auditoría las registra con autor Sistema. No se usa `HasData` ni SQL.
@@ -142,3 +142,10 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
     - Una **ejecución** (`POST` en la misma ruta) con los grupos que el administrador confirmó; cada uno se reevalúa y los que ya no cumplen se omiten. Un solo guardado, auditado con el mismo identificador de operación.
     - En la apertura se excluyen los grupos sin horarios; en el inicio, los grupos sin matrículas se cancelan.
 18. **Numeración de specs y tareas** (2026-12-10, a pedido del usuario). Los archivos de spec y las carpetas de tareas llevan el número de dos cifras del módulo en el orden de construcción (`specs/SPEC-01-fundacion.md` … `specs/SPEC-14-pruebas-integracion.md`, `tasks/01-fundacion/` … `tasks/14-pruebas-integracion/`), para que se listen en ese orden. La corrección `nombres` lleva el 11, su lugar en el orden. Los ids de los módulos no cambian; un módulo nuevo toma el siguiente número.
+
+19. **Modo demo** (2026-12-14, módulo [`modo-demo`](SPEC-15-modo-demo.md), RF-62, RN-53, RN-54, ajuste de RN-52). Para publicar la API y que otros la prueben, en lugar de un rol de superadmin:
+    - **Cuentas protegidas:** `Usuario.Proteccion` (`Ninguna`, `Propietario`, `Demo`). Las cuentas de demostración no las cambia nadie; la del propietario (el administrador inicial), solo ella misma.
+    - **Una cuenta de demostración por rol**, con una contraseña conocida (`Demo:Password`), creada al arrancar con `Demo:Enabled`. Su logout termina solo la sesión actual. Los datos de los visitantes se conservan; para limpiar se reinicia la BD.
+    - **El propietario** se crea con la contraseña definitiva de `AdminSeed:Password` (antes una temporal); la puede cambiar desde la API, y vuelve al valor de la clave si se reinicia la BD.
+    - **Topes de correo** configurables (50 al día y 3 por destinatario), para todas las cuentas.
+    - **Los datos de prueba ya no exigen `Development`** (ajuste de la decisión 13).

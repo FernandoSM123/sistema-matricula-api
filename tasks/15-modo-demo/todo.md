@@ -22,7 +22,7 @@ Cada tarea termina con:
 | T5. Propietario con `AdminSeed:Password` y datos de prueba sin `Development` | Completada | ✅ | ➖ | ✅ | ✅ | ✅ |
 | T6. Cuentas de demostración (RF-62) | Completada | ✅ | ➖ | ✅ | ✅ | ✅ |
 | T7. Topes de correo (RN-54) | Completada | ✅ | ✅ | ✅ | ✅ | ✅ |
-| T8. Cierre del módulo | Pendiente | ⬜ | ➖ | ➖ | ⬜ | ⬜ |
+| T8. Cierre del módulo | Completada | ✅ | ➖ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.

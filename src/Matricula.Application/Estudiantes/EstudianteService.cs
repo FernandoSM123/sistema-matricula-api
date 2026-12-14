@@ -123,6 +123,7 @@ public class EstudianteService(
             .Include(e => e.Usuario)
             .SingleOrDefaultAsync(e => e.Id == id, cancellationToken)
             ?? throw new NotFoundException($"No existe el estudiante {id}.");
+        estudiante.Usuario.EnsureCanBeChanged(currentUser);
 
         var cedula = request.Cedula.Trim();
         if (cedula != estudiante.Cedula
@@ -183,6 +184,7 @@ public class EstudianteService(
             .Include(e => e.Usuario)
             .SingleOrDefaultAsync(e => e.Id == id, cancellationToken)
             ?? throw new NotFoundException($"No existe el estudiante {id}.");
+        estudiante.Usuario.EnsureCanBeChanged(currentUser);
 
         if (await db.Matriculas.AnyAsync(m => m.EstudianteId == id, cancellationToken))
         {

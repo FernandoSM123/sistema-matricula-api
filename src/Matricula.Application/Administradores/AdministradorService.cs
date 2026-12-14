@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Matricula.Application.Administradores;
 
-public class AdministradorService(IAppDbContext db, CuentaService cuentaService)
+public class AdministradorService(IAppDbContext db, CuentaService cuentaService, ICurrentUser currentUser)
 {
     /// <summary>
     /// RF-04: crea la cuenta (rol Administrador, temporal de 72 horas) y el registro del administrador en un solo
@@ -73,6 +73,7 @@ public class AdministradorService(IAppDbContext db, CuentaService cuentaService)
             .Include(a => a.Usuario)
             .SingleOrDefaultAsync(a => a.Id == id, cancellationToken)
             ?? throw new NotFoundException($"No existe el administrador {id}.");
+        administrador.Usuario.EnsureCanBeChanged(currentUser);
 
         var cedula = request.Cedula.Trim();
         if (cedula != administrador.Cedula

@@ -16,7 +16,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Unitarias | Integración | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|:---:|
 | T1. Dominio y migración `AgregaProteccionCuenta` | Completada | ✅ | ✅ | ➖ | ✅ | ✅ |
-| T2. RN-53 sobre otras cuentas | Pendiente | ⬜ | ➖ | ⬜ | ➖ | ⬜ |
+| T2. RN-53 sobre otras cuentas | Completada | ✅ | ➖ | ✅ | ➖ | ✅ |
 | T3. RN-53 sobre la propia cuenta y `proteccion` en las respuestas | Pendiente | ⬜ | ➖ | ⬜ | ⬜ | ⬜ |
 | T4. Logout por sesión en las cuentas demo (RN-52) | Pendiente | ⬜ | ➖ | ⬜ | ➖ | ⬜ |
 | T5. Propietario con `AdminSeed:Password` y datos de prueba sin `Development` | Pendiente | ⬜ | ➖ | ⬜ | ⬜ | ⬜ |

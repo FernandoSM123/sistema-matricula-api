@@ -4,7 +4,7 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md): preparar la API par
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/15-modo-demo/plan.md) | [Aprobadas](../tasks/15-modo-demo/todo.md) | 1/8 tareas |
+| **Aprobada** | [Aprobado](../tasks/15-modo-demo/plan.md) | [Aprobadas](../tasks/15-modo-demo/todo.md) | 2/8 tareas |
 
 **Historial:**
 - 2026-12-14: v1 en revisión. El usuario quiere publicar el sistema (API y SPA en Angular) para que otras personas lo prueben. Propuso un rol de superadmin para que nadie pueda desactivar su cuenta. Se analizó y se descartó: el rol choca con RN-31 y con la matriz §2.2, y no aporta permisos nuevos, porque el administrador ya tiene control total. Además, un rol nuevo no cubre los otros riesgos de una demo pública: que alguien se quede con la cuenta del propietario cambiándole el correo y reenviando la temporal (RF-55 + RF-12), que deje fuera a los demás visitantes cambiando la contraseña de la cuenta compartida, que un logout cierre la sesión de todos (RN-52) y que se use el servidor de correo para enviar spam. Antes de redactar, el usuario decidió:
@@ -21,6 +21,7 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md): preparar la API par
 - 2026-12-14: v1 aprobada por el usuario. Plan y tareas (8) en revisión.
 - 2026-12-14: plan y tareas aprobados. Empieza T1.
 - 2026-12-14: T1 completada: `ProteccionCuenta`, `Usuario.Proteccion`, `Protect` y `CanBeChangedBy`, con `UsuarioProteccionTests`, y la migración `AgregaProteccionCuenta` aplicada a la BD de desarrollo (las 99 cuentas existentes quedan con `Ninguna`). Detalle no previsto en el plan: la columna mide 30 caracteres, por la convención global de enums de `AppDbContext`, y el valor por defecto `Ninguna` está solo en la migración, no en el modelo, para evitar el aviso de EF sobre un default igual al valor CLR por defecto; EF siempre envía el valor al insertar.
+- 2026-12-14: T2 completada: `CuentaGuards.EnsureCanBeChanged` (`409 RN-53`) en `UsuarioService` (desactivar, reactivar y reenviar la temporal, que también cubren las rutas de `estudiantes` y `profesores`), `AdministradorService.UpdateAsync`, y `UpdateAsync` y `DeleteAsync` de estudiantes y profesores. `Cuentas/ProteccionCuentaTests` (18 pruebas) cubre cada ruta contra una cuenta `Demo` y contra el propietario desde otro administrador, y al propietario sobre sí mismo. Además de lo previsto, se probaron la reactivación por `estudiantes` y `profesores` y la autodesactivación del propietario.
 
 ## Objetivo
 

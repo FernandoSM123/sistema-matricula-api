@@ -833,6 +833,12 @@ namespace Matricula.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("password_hash");
 
+                    b.Property<string>("Proteccion")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("proteccion");
+
                     b.Property<string>("Rol")
                         .IsRequired()
                         .HasMaxLength(30)

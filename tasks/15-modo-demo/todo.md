@@ -20,7 +20,7 @@ Cada tarea termina con:
 | T3. RN-53 sobre la propia cuenta y `proteccion` en las respuestas | Completada | ✅ | ➖ | ✅ | ✅ | ✅ |
 | T4. Logout por sesión en las cuentas demo (RN-52) | Completada | ✅ | ➖ | ✅ | ➖ | ✅ |
 | T5. Propietario con `AdminSeed:Password` y datos de prueba sin `Development` | Completada | ✅ | ➖ | ✅ | ✅ | ✅ |
-| T6. Cuentas de demostración (RF-62) | Pendiente | ⬜ | ➖ | ⬜ | ⬜ | ⬜ |
+| T6. Cuentas de demostración (RF-62) | Completada | ✅ | ➖ | ✅ | ✅ | ✅ |
 | T7. Topes de correo (RN-54) | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. Cierre del módulo | Pendiente | ⬜ | ➖ | ➖ | ⬜ | ⬜ |
 

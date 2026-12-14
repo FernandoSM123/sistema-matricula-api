@@ -22,6 +22,9 @@ public sealed class MatriculaApiFactory : WebApplicationFactory<Program>, IAsync
     /// <summary>Contraseña del administrador inicial (propietario) que siembra la API al arrancar; no es un secreto real.</summary>
     public const string AdminSeedPassword = "Semilla2026";
 
+    /// <summary>Contraseña de las cuentas de demostración. La siembra de arranque no las crea (Demo:Enabled = false).</summary>
+    public const string DemoPassword = "Demostracion2026";
+
     public TestDatabase Database { get; } = new();
 
     public FakeEmailSender Email { get; } = new();
@@ -52,6 +55,8 @@ public sealed class MatriculaApiFactory : WebApplicationFactory<Program>, IAsync
         builder.UseSetting("ConnectionStrings:Matricula", Database.ConnectionString);
         builder.UseSetting("Jwt:Key", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
         builder.UseSetting("AdminSeed:Password", AdminSeedPassword);
+        builder.UseSetting("Demo:Enabled", "false");
+        builder.UseSetting("Demo:Password", DemoPassword);
         builder.UseSetting("Smtp:Host", "smtp.pruebas.invalid");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
 

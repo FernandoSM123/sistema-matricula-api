@@ -23,4 +23,14 @@ public static class SeedExtensions
         await using var scope = services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<TestDataSeedService>().RunAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// Crea o actualiza las cuentas de demostración en su propio scope, si están habilitadas (RF-62). Va después de los
+    /// datos de prueba: sus profesor y estudiante harían que esa siembra viera la BD con datos y no se ejecutara.
+    /// </summary>
+    public static async Task SeedDemoAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<DemoSeedService>().RunAsync(cancellationToken);
+    }
 }

@@ -60,6 +60,10 @@ public static class DependencyInjection
         services.AddOptions<TestDataOptions>().Bind(configuration.GetSection(TestDataOptions.SectionName));
         services.AddScoped<TestDataSeedService>();
 
+        // Igual que los datos de prueba: Demo:Password se valida solo si Demo:Enabled está activo (SPEC-15, RF-62).
+        services.AddOptions<DemoOptions>().Bind(configuration.GetSection(DemoOptions.SectionName));
+        services.AddScoped<DemoSeedService>();
+
         return services;
     }
 }

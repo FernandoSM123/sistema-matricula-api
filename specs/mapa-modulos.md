@@ -17,8 +17,9 @@
 | `sesiones` | Renovación de la sesión con refresh token: access token de 15 minutos y sesión de 8 horas desde el ingreso, rotación del refresh token con detección de reuso (tabla `refresh_token`, solo hashes, sin auditoría), fin de las sesiones por el `SecurityStamp` (logout, cambio de contraseña, desactivación), borrado de las sesiones al eliminar a la persona y limpieza de las vencidas al iniciar sesión (`POST /api/v1/auth/refresh`) | RF-60 | RN-50…RN-52 (nuevas), RN-24, RN-29, RN-35, RN-46 | acceso, estudiantes, profesores (y la corrección `nombres`) |
 | `cambios-estado` | Cambios de estado de los grupos de un periodo en lote, ejecutados a mano por el administrador: un proceso por transición (apertura, cierre, inicio, finalización), con vista previa de los grupos que cambian, se cancelan (sin matrículas al iniciar) o se excluyen, y aviso si todavía no llegó la fecha del periodo; sin cambios automáticos (`GET` y `POST /api/v1/periodos/{id}/cambios-estado/{proceso}`) | RF-61 (nuevo) | RF-47, RN-12, RN-42 | grupos, matriculas |
 | `pruebas-integracion` | Pruebas de integración automáticas de los endpoints sobre PostgreSQL local (`matricula_tests`, recreada en cada corrida con las migraciones y vaciada con `TRUNCATE` antes de cada prueba, sin Docker), con `WebApplicationFactory` y correo y reloj falsos; cobertura de los 79 endpoints según una matriz de casos (camino feliz, `401`, `403`, `400`, `404`, `409` por regla, listados y efectos) y revisión de la cobertura de código. Incluye la alineación de la documentación viva con el código ([COR-08](../correcciones/COR-08-alineacion-documentacion.md)) | — (verifica los existentes) | — | todos los módulos |
+| `modo-demo` | Preparación para publicar la demo: cuentas de demostración fijas (una por rol) que nadie puede modificar, cuenta del propietario protegida contra otros administradores (`usuario.proteccion`), logout de una sola sesión en las cuentas de demostración y topes diarios de correo configurables | RF-62 (nuevo) | RN-53, RN-54 (nuevas), ajuste de RN-52 | acceso, estudiantes, profesores, sesiones |
 
-**Orden de construcción:** `fundacion` → `acceso` → (`estudiantes`, `profesores`, `catalogos` en cualquier orden) → `grupos` → `matriculas` → `auditoria` → `errores` → `datos-prueba` → corrección [`nombres`](SPEC-11-nombres.md) → `sesiones` → `cambios-estado` → `pruebas-integracion`
+**Orden de construcción:** `fundacion` → `acceso` → (`estudiantes`, `profesores`, `catalogos` en cualquier orden) → `grupos` → `matriculas` → `auditoria` → `errores` → `datos-prueba` → corrección [`nombres`](SPEC-11-nombres.md) → `sesiones` → `cambios-estado` → `pruebas-integracion` → `modo-demo`
 
 ## Estado de los módulos
 
@@ -37,6 +38,7 @@
 | `sesiones` | [Aprobada](SPEC-12-sesiones.md) | [Aprobado](../tasks/12-sesiones/plan.md) | [Aprobadas](../tasks/12-sesiones/todo.md) | 6/6 | Completado |
 | `cambios-estado` | [Aprobada](SPEC-13-cambios-estado.md) | [Aprobado](../tasks/13-cambios-estado/plan.md) | [Aprobadas](../tasks/13-cambios-estado/todo.md) | 4/4 | Completado |
 | `pruebas-integracion` | [Aprobada](SPEC-14-pruebas-integracion.md) | [Aprobado](../tasks/14-pruebas-integracion/plan.md) | [Aprobadas](../tasks/14-pruebas-integracion/todo.md) | 13/13 | Completado |
+| `modo-demo` | [Aprobada](SPEC-15-modo-demo.md) | [Aprobado](../tasks/15-modo-demo/plan.md) | [Aprobadas](../tasks/15-modo-demo/todo.md) | 1/8 | En implementación |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 

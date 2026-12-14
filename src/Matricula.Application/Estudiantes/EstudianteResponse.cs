@@ -1,3 +1,5 @@
+using Matricula.Domain.Enums;
+
 namespace Matricula.Application.Estudiantes;
 
 /// <summary>
@@ -15,5 +17,6 @@ public record EstudianteResponse(
     string? Direccion,
     DateOnly FechaRegistro,
     bool Activo,
+    ProteccionCuenta Proteccion,
     DateTimeOffset FechaCreacion,
     DateTimeOffset? UltimoIngreso);

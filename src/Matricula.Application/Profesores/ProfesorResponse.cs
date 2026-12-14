@@ -1,3 +1,5 @@
+using Matricula.Domain.Enums;
+
 namespace Matricula.Application.Profesores;
 
 /// <summary>
@@ -14,5 +16,6 @@ public record ProfesorResponse(
     string? Especialidad,
     DateOnly? FechaContratacion,
     bool Activo,
+    ProteccionCuenta Proteccion,
     DateTimeOffset FechaCreacion,
     DateTimeOffset? UltimoIngreso);

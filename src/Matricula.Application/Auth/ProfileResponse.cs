@@ -13,6 +13,7 @@ public record ProfileResponse(
     string Correo,
     Rol Rol,
     bool Activo,
+    ProteccionCuenta Proteccion,
     DateTimeOffset FechaCreacion,
     DateTimeOffset? UltimoIngreso,
     DateTimeOffset? FechaCambioContrasena,

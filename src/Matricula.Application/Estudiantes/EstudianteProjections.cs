@@ -20,6 +20,7 @@ public static class EstudianteProjections
         e.Direccion,
         e.FechaRegistro,
         e.Usuario.Activo,
+        e.Usuario.Proteccion,
         e.FechaCreacion,
         e.Usuario.UltimoIngreso);
 

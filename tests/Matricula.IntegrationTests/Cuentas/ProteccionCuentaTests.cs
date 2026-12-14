@@ -1,6 +1,8 @@
 using System.Net;
 
 using Matricula.Application.Administradores;
+using Matricula.Application.Auth;
+using Matricula.Application.Common.Pagination;
 using Matricula.Application.Estudiantes;
 using Matricula.Application.Profesores;
 using Matricula.Domain.Enums;
@@ -13,7 +15,10 @@ namespace Matricula.IntegrationTests.Cuentas;
 /// Protección de cuentas (RN-53) en las operaciones de un administrador sobre otra cuenta: desactivar, reactivar,
 /// reenviar la temporal, modificar y eliminar, por cada ruta que llega a la cuenta. Una cuenta <c>Demo</c> no la cambia
 /// nadie; la del <c>Propietario</c>, solo ella misma.
-/// Puede llamarlo: Administrador. Reglas: RN-53.
+/// También las acciones de la propia cuenta (cambiar la contraseña, el olvido y los datos de contacto) y el campo
+/// <c>proteccion</c> de las respuestas.
+/// Puede llamarlo: Administrador; la propia cuenta en cambiar-contrasena y datos-contacto; anónimo en el olvido.
+/// Reglas: RN-53, RN-28.
 /// Spec: <c>specs/SPEC-15-modo-demo.md</c> (punto 1). Matriz: sección C, RN-53.
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
@@ -31,6 +36,13 @@ public class ProteccionCuentaTests(MatriculaApiFactory factory) : IntegrationTes
     private const string ModificarProfesor = "PUT /api/v1/profesores/{id}";
     private const string EliminarEstudiante = "DELETE /api/v1/estudiantes/{id}";
     private const string EliminarProfesor = "DELETE /api/v1/profesores/{id}";
+    private const string CambiarContrasena = "POST /api/v1/auth/cambiar-contrasena";
+    private const string OlvidoContrasena = "POST /api/v1/auth/olvido-contrasena";
+    private const string DatosContacto = "PUT /api/v1/me/datos-contacto";
+    private const string Perfil = "GET /api/v1/me";
+    private const string DetalleAdministrador = "GET /api/v1/administradores/{id}";
+    private const string ListadoEstudiantes = "GET /api/v1/estudiantes";
+    private const string DetalleProfesor = "GET /api/v1/profesores/{id}";
 
     // ---- Cuentas de demostración ----
 
@@ -318,6 +330,138 @@ public class ProteccionCuentaTests(MatriculaApiFactory factory) : IntegrationTes
             .ShouldBeAsync(HttpStatusCode.NoContent);
 
         Assert.False(await ActivoAsync(propietario.UsuarioId));
+    }
+
+    // ---- Acciones de la propia cuenta (T3) ----
+
+    [Fact(DisplayName = "Una cuenta de demostración no puede cambiar su contraseña (RN-53)")]
+    [Trait(TestTraits.Endpoint, CambiarContrasena)]
+    [Trait(TestTraits.Case, TestCases.BusinessRule)]
+    [Trait(TestTraits.Rule, "RN-53")]
+    public async Task ChangePassword_DemoAccount_Returns409AndKeepsPassword()
+    {
+        var demo = await Data.CreateAdministradorAsync(proteccion: ProteccionCuenta.Demo);
+        var sesion = await Auth.LoginAsync(demo.Usuario.Correo, TestDataBuilder.Password, demo.UsuarioId, demo.Id);
+
+        var response = await sesion.Client.PostJsonAsync("/api/v1/auth/cambiar-contrasena",
+            new ChangePasswordRequest(TestDataBuilder.Password, "Cambiada2026", "Cambiada2026"));
+
+        await ProblemDetailsAssertions.AssertCodeAsync(response, HttpStatusCode.Conflict, "RN-53");
+        // La contraseña publicada sigue sirviendo para los demás visitantes, y no sale el aviso de cambio (RN-33).
+        await (await Auth.Anonymous().PostJsonAsync("/api/v1/auth/login", new LoginRequest(demo.Usuario.Correo, TestDataBuilder.Password)))
+            .ShouldBeAsync(HttpStatusCode.OK);
+        Assert.Empty(Email.SentTo(demo.Usuario.Correo));
+    }
+
+    [Fact(DisplayName = "El propietario sí puede cambiar su contraseña (RN-53)")]
+    [Trait(TestTraits.Endpoint, CambiarContrasena)]
+    [Trait(TestTraits.Case, TestCases.HappyPath)]
+    [Trait(TestTraits.Rule, "RN-53")]
+    public async Task ChangePassword_Propietario_Returns200()
+    {
+        var propietario = await Data.CreateAdministradorAsync(proteccion: ProteccionCuenta.Propietario);
+        var sesion = await Auth.LoginAsync(propietario.Usuario.Correo, TestDataBuilder.Password, propietario.UsuarioId, propietario.Id);
+
+        await (await sesion.Client.PostJsonAsync("/api/v1/auth/cambiar-contrasena",
+                new ChangePasswordRequest(TestDataBuilder.Password, "Cambiada2026", "Cambiada2026")))
+            .ShouldBeAsync(HttpStatusCode.OK);
+
+        await (await Auth.Anonymous().PostJsonAsync("/api/v1/auth/login", new LoginRequest(propietario.Usuario.Correo, "Cambiada2026")))
+            .ShouldBeAsync(HttpStatusCode.OK);
+    }
+
+    [Fact(DisplayName = "El olvido de contraseña no hace nada en una cuenta de demostración y responde lo de siempre (RN-53, RN-28)")]
+    [Trait(TestTraits.Endpoint, OlvidoContrasena)]
+    [Trait(TestTraits.Case, TestCases.BusinessRule)]
+    [Trait(TestTraits.Rule, "RN-53")]
+    [Trait(TestTraits.Rule, "RN-28")]
+    public async Task ForgotPassword_DemoAccount_SameMessageWithoutTemporal()
+    {
+        var demo = await Data.CreateEstudianteAsync(proteccion: ProteccionCuenta.Demo);
+
+        var respuesta = await (await Auth.Anonymous().PostJsonAsync("/api/v1/auth/olvido-contrasena", new ForgotPasswordRequest(demo.Usuario.Correo)))
+            .ReadAsAsync<MessageResponse>();
+
+        // El mismo mensaje que para cualquier correo, para no revelar que la cuenta es de demostración.
+        Assert.Equal(AuthService.ForgotPasswordMessage, respuesta.Mensaje);
+        Assert.Empty(Email.SentTo(demo.Usuario.Correo));
+        Assert.Null(await Db.QueryAsync(db => db.Usuarios.Where(u => u.Id == demo.UsuarioId).Select(u => u.TempPasswordHash).SingleAsync()));
+    }
+
+    [Fact(DisplayName = "El estudiante de demostración no puede editar sus datos de contacto (RN-53)")]
+    [Trait(TestTraits.Endpoint, DatosContacto)]
+    [Trait(TestTraits.Case, TestCases.BusinessRule)]
+    [Trait(TestTraits.Rule, "RN-53")]
+    public async Task UpdateContacto_DemoEstudiante_Returns409()
+    {
+        var demo = await Data.CreateEstudianteAsync(proteccion: ProteccionCuenta.Demo);
+        var sesion = await Auth.LoginAsync(demo.Usuario.Correo, TestDataBuilder.Password, demo.UsuarioId, demo.Id);
+
+        var response = await sesion.Client.PutJsonAsync("/api/v1/me/datos-contacto", new UpdateContactoRequest("7777-0000", "Otra dirección"));
+
+        await ProblemDetailsAssertions.AssertCodeAsync(response, HttpStatusCode.Conflict, "RN-53");
+        Assert.Equal(demo.Telefono, await Db.QueryAsync(db => db.Estudiantes.Where(e => e.Id == demo.Id).Select(e => e.Telefono).SingleAsync()));
+    }
+
+    // ---- proteccion en las respuestas (T3) ----
+
+    [Fact(DisplayName = "El perfil propio indica la protección de la cuenta")]
+    [Trait(TestTraits.Endpoint, Perfil)]
+    [Trait(TestTraits.Case, TestCases.HappyPath)]
+    [Trait(TestTraits.Rule, "RN-53")]
+    public async Task GetProfile_DemoAccount_ReturnsProteccion()
+    {
+        var demo = await Data.CreateProfesorAsync(proteccion: ProteccionCuenta.Demo);
+        var sesion = await Auth.LoginAsync(demo.Usuario.Correo, TestDataBuilder.Password, demo.UsuarioId, demo.Id);
+
+        var perfil = await (await sesion.Client.GetPathAsync("/api/v1/me")).ReadAsAsync<ProfileResponse>();
+
+        Assert.Equal(ProteccionCuenta.Demo, perfil.Proteccion);
+    }
+
+    [Fact(DisplayName = "El detalle de un administrador indica si es el propietario")]
+    [Trait(TestTraits.Endpoint, DetalleAdministrador)]
+    [Trait(TestTraits.Case, TestCases.HappyPath)]
+    [Trait(TestTraits.Rule, "RN-53")]
+    public async Task GetAdministrador_Propietario_ReturnsProteccion()
+    {
+        var propietario = await Data.CreateAdministradorAsync(proteccion: ProteccionCuenta.Propietario);
+        var admin = await Auth.AsAdministradorAsync();
+
+        var json = await (await admin.Client.GetPathAsync($"/api/v1/administradores/{propietario.Id}")).ShouldBeAsync(HttpStatusCode.OK);
+
+        // Como texto, igual que los demás enums (JsonStringEnumConverter).
+        Assert.Contains("\"proteccion\":\"Propietario\"", await json.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "El listado de estudiantes indica la protección de cada cuenta")]
+    [Trait(TestTraits.Endpoint, ListadoEstudiantes)]
+    [Trait(TestTraits.Case, TestCases.Listing)]
+    [Trait(TestTraits.Rule, "RN-53")]
+    public async Task ListEstudiantes_MixedAccounts_ReturnsProteccion()
+    {
+        var demo = await Data.CreateEstudianteAsync(proteccion: ProteccionCuenta.Demo);
+        var normal = await Data.CreateEstudianteAsync();
+        var admin = await Auth.AsAdministradorAsync();
+
+        var pagina = await (await admin.Client.GetPathAsync("/api/v1/estudiantes")).ReadAsAsync<PagedResult<EstudianteResponse>>();
+
+        Assert.Equal(ProteccionCuenta.Demo, pagina.Items.Single(e => e.Id == demo.Id).Proteccion);
+        Assert.Equal(ProteccionCuenta.Ninguna, pagina.Items.Single(e => e.Id == normal.Id).Proteccion);
+    }
+
+    [Fact(DisplayName = "El detalle de un profesor indica la protección de su cuenta")]
+    [Trait(TestTraits.Endpoint, DetalleProfesor)]
+    [Trait(TestTraits.Case, TestCases.HappyPath)]
+    [Trait(TestTraits.Rule, "RN-53")]
+    public async Task GetProfesor_DemoAccount_ReturnsProteccion()
+    {
+        var demo = await Data.CreateProfesorAsync(proteccion: ProteccionCuenta.Demo);
+        var admin = await Auth.AsAdministradorAsync();
+
+        var profesor = await (await admin.Client.GetPathAsync($"/api/v1/profesores/{demo.Id}")).ReadAsAsync<ProfesorResponse>();
+
+        Assert.Equal(ProteccionCuenta.Demo, profesor.Proteccion);
     }
 
     private Task<bool> ActivoAsync(int usuarioId) =>

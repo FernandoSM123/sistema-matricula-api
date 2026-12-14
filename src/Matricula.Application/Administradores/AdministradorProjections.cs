@@ -17,6 +17,7 @@ public static class AdministradorProjections
         a.Telefono,
         a.Usuario.Correo,
         a.Usuario.Activo,
+        a.Usuario.Proteccion,
         a.FechaCreacion,
         a.Usuario.UltimoIngreso);
 

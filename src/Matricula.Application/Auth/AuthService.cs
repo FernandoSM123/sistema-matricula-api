@@ -1,5 +1,6 @@
 using Matricula.Application.Abstractions;
 using Matricula.Application.Common.Exceptions;
+using Matricula.Application.Cuentas;
 using Matricula.Application.Email;
 using Matricula.Domain.Entities;
 using Matricula.Domain.Enums;
@@ -30,7 +31,8 @@ public class AuthService(
         var correo = Usuario.NormalizeCorreo(request.Correo);
         var usuario = await db.Usuarios.SingleOrDefaultAsync(u => u.Correo == correo, cancellationToken);
 
-        if (usuario is { Activo: true })
+        // RN-53: una cuenta de demostración no recibe temporales; la respuesta es la misma (RN-28).
+        if (usuario is { Activo: true } && usuario.Proteccion != ProteccionCuenta.Demo)
         {
             var temporal = passwordGenerator.Generate();
             usuario.SetTemporaryPassword(hasher.Hash(temporal), MotivoTemporal.Olvido, timeProvider.GetUtcNow());
@@ -87,6 +89,7 @@ public class AuthService(
         ArgumentNullException.ThrowIfNull(request);
 
         var usuario = await LoadCurrentUsuarioAsync(cancellationToken);
+        usuario.EnsureCanBeChanged(currentUser); // RN-53: una cuenta de demostración no cambia su contraseña.
 
         if (usuario.PasswordHash is null
             || hasher.Verify(usuario.PasswordHash, request.ContrasenaActual) == PasswordCheckResult.Failed)
@@ -134,6 +137,7 @@ public class AuthService(
                     u.Correo,
                     u.Rol,
                     u.Activo,
+                    u.Proteccion,
                     u.FechaCreacion,
                     u.UltimoIngreso,
                     u.FechaCambioContrasena,

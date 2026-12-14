@@ -15,13 +15,12 @@ public static class SeedExtensions
     }
 
     /// <summary>
-    /// Siembra los datos de prueba en su propio scope, si están habilitados (spec datos-prueba). Se llama después del
-    /// seed del administrador. El entorno lo indica Program, para que Infrastructure no dependa del host.
+    /// Siembra los datos de prueba en su propio scope, si están habilitados (spec datos-prueba), en cualquier entorno
+    /// (SPEC-15, punto 6). Se llama después del seed del administrador, que crea al propietario.
     /// </summary>
-    public static async Task SeedTestDataAsync(
-        this IServiceProvider services, bool esDesarrollo, CancellationToken cancellationToken = default)
+    public static async Task SeedTestDataAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
     {
         await using var scope = services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<TestDataSeedService>().RunAsync(esDesarrollo, cancellationToken);
+        await scope.ServiceProvider.GetRequiredService<TestDataSeedService>().RunAsync(cancellationToken);
     }
 }

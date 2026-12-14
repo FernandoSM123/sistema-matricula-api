@@ -11,8 +11,8 @@ using Microsoft.Extensions.Options;
 namespace Matricula.Infrastructure.Seed.TestData;
 
 /// <summary>
-/// Siembra datos de prueba al arrancar (spec datos-prueba): solo con el flag activo, en Development y sobre una BD sin
-/// datos de negocio. Todo en una transacción y con el dominio: la auditoría registra cada dato con autor Sistema.
+/// Siembra datos de prueba al arrancar (spec datos-prueba): solo con el flag activo y sobre una BD sin datos de negocio,
+/// en cualquier entorno (SPEC-15, punto 6: la demo publicada también los tiene). Todo en una transacción y con el dominio: la auditoría registra cada dato con autor Sistema.
 /// </summary>
 public partial class TestDataSeedService(
     AppDbContext db,
@@ -26,16 +26,10 @@ public partial class TestDataSeedService(
 
     private readonly TestDataOptions _options = options.Value;
 
-    public async Task RunAsync(bool esDesarrollo, CancellationToken cancellationToken)
+    public async Task RunAsync(CancellationToken cancellationToken)
     {
         if (!_options.Enabled)
         {
-            return;
-        }
-
-        if (!esDesarrollo)
-        {
-            LogNotDevelopment(logger);
             return;
         }
 
@@ -163,12 +157,12 @@ public partial class TestDataSeedService(
         var hash = hasher.Hash(_options.Password!);
         var ahora = timeProvider.GetUtcNow();
 
-        // El administrador inicial también recibe la contraseña de prueba como definitiva, para usarlo de inmediato
-        // (punto 6 de la spec). Anula su temporal, así que el AdminSeed deja de renovarla.
-        var administrador = await db.Usuarios
-            .FirstAsync(u => u.Rol == Rol.Administrador && u.CreadoPorId == null, cancellationToken);
-        administrador.SetPassword(hash, ahora);
-        var administradorId = administrador.Id;
+        // El propietario es el creador de las cuentas de prueba. Conserva su contraseña de AdminSeed:Password: la de
+        // prueba es solo para las cuentas de prueba (SPEC-15, punto 2).
+        var administradorId = await db.Usuarios
+            .Where(u => u.Proteccion == ProteccionCuenta.Propietario)
+            .Select(u => u.Id)
+            .SingleAsync(cancellationToken);
         var personas = new PersonGenerator(faker);
 
         for (var i = 1; i <= _options.Profesores; i++)
@@ -330,9 +324,6 @@ public partial class TestDataSeedService(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning,
-        Message = "'TestData:Enabled' está activo fuera de Development; no se siembran datos de prueba")]
-    private static partial void LogNotDevelopment(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "La BD ya tiene datos; no se siembran datos de prueba")]
     private static partial void LogDatabaseHasData(ILogger logger);

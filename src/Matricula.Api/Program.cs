@@ -56,7 +56,7 @@ builder.Services.AddRateLimitPolicies();
 var app = builder.Build();
 
 await app.Services.SeedInitialAdministradorAsync(app.Lifetime.ApplicationStopping);
-await app.Services.SeedTestDataAsync(app.Environment.IsDevelopment(), app.Lifetime.ApplicationStopping);
+await app.Services.SeedTestDataAsync(app.Lifetime.ApplicationStopping);
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();

@@ -10,8 +10,9 @@ using Npgsql;
 namespace Matricula.Infrastructure.Seed;
 
 /// <summary>
-/// Crea el primer administrador al arrancar si no existe ninguno. Mientras ese administrador no defina su
-/// contraseña, renueva la temporal en cada arranque para que un vencimiento no deje el sistema sin acceso.
+/// Crea el primer administrador al arrancar si no existe ninguno: es el propietario (RN-53), con la contraseña
+/// definitiva de <c>AdminSeed:Password</c>, que solo se usa al crearlo (decisión 4 de SPEC-15). En una BD de antes de
+/// la protección de cuentas, marca como propietario al administrador inicial.
 /// </summary>
 public partial class AdminSeedService(
     AppDbContext db,
@@ -38,63 +39,79 @@ public partial class AdminSeedService(
 
         if (!hayAdministradores)
         {
-            await CreateInitialAdministradorAsync(cancellationToken);
+            await CreatePropietarioAsync(cancellationToken);
             return;
         }
 
-        await RenewTemporaryPasswordIfNoPasswordAsync(cancellationToken);
+        await MarkExistingPropietarioAsync(cancellationToken);
     }
 
-    private async Task CreateInitialAdministradorAsync(CancellationToken cancellationToken)
+    private async Task CreatePropietarioAsync(CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(_options.TemporaryPassword))
-        {
-            throw new InvalidOperationException(
-                "No existe ningún administrador y falta la contraseña temporal del administrador inicial. " +
-                "Defina 'AdminSeed:TemporaryPassword' en user-secrets o en la variable de entorno AdminSeed__TemporaryPassword.");
-        }
+        var password = RequirePassword(
+            "No existe ningún administrador y falta la contraseña del administrador inicial.");
 
         var correo = Usuario.NormalizeCorreo(_options.Correo);
         var usuario = new Usuario(correo, Rol.Administrador, OrigenRegistro.Administrador);
-        usuario.SetTemporaryPassword(hasher.Hash(_options.TemporaryPassword), MotivoTemporal.CuentaNueva, timeProvider.GetUtcNow());
+        usuario.SetPassword(hasher.Hash(password), timeProvider.GetUtcNow());
+        usuario.Protect(ProteccionCuenta.Propietario);
 
         db.Administradores.Add(new Administrador(usuario, _options.Cedula, _options.Nombre, _options.Apellidos, _options.Telefono));
         await db.SaveChangesAsync(cancellationToken);
 
-        LogInitialAdministradorCreated(logger, correo);
+        LogPropietarioCreated(logger, correo);
     }
 
-    private async Task RenewTemporaryPasswordIfNoPasswordAsync(CancellationToken cancellationToken)
+    // Una BD creada antes de la protección de cuentas: el administrador inicial es el único sin creador. Si aún no tenía
+    // contraseña definitiva (solo la temporal de antes), recibe la de AdminSeed:Password, como hacía la renovación de la
+    // temporal que esto reemplaza. Si ya hay un propietario, no hace nada.
+    private async Task MarkExistingPropietarioAsync(CancellationToken cancellationToken)
     {
-        // El administrador inicial es el único creado sin un administrador que lo registre.
-        var inicial = await db.Usuarios.SingleOrDefaultAsync(
-            u => u.Rol == Rol.Administrador && u.CreadoPorId == null && u.PasswordHash == null, cancellationToken);
+        if (await db.Usuarios.AnyAsync(u => u.Proteccion == ProteccionCuenta.Propietario, cancellationToken))
+        {
+            return;
+        }
 
+        var inicial = await db.Usuarios
+            .Where(u => u.Rol == Rol.Administrador && u.CreadoPorId == null && u.Proteccion == ProteccionCuenta.Ninguna)
+            .OrderBy(u => u.Id)
+            .FirstOrDefaultAsync(cancellationToken);
         if (inicial is null)
         {
+            LogNoPropietarioFound(logger);
             return;
         }
 
-        var correo = inicial.Correo;
-        if (string.IsNullOrWhiteSpace(_options.TemporaryPassword))
+        inicial.Protect(ProteccionCuenta.Propietario);
+        if (inicial.PasswordHash is null)
         {
-            LogNoTemporaryPasswordToRenew(logger, correo);
-            return;
+            var password = RequirePassword(
+                $"El administrador inicial {inicial.Correo} no tiene contraseña definitiva y falta la contraseña del administrador inicial.");
+            inicial.SetPassword(hasher.Hash(password), timeProvider.GetUtcNow());
         }
 
-        inicial.SetTemporaryPassword(hasher.Hash(_options.TemporaryPassword), MotivoTemporal.CuentaNueva, timeProvider.GetUtcNow());
         await db.SaveChangesAsync(cancellationToken);
-
-        LogTemporaryPasswordRenewed(logger, correo);
+        LogPropietarioMarked(logger, inicial.Correo);
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Administrador inicial creado con el correo {Correo}")]
-    private static partial void LogInitialAdministradorCreated(ILogger logger, string correo);
+    private string RequirePassword(string motivo)
+    {
+        if (string.IsNullOrWhiteSpace(_options.Password))
+        {
+            throw new InvalidOperationException(
+                motivo + " Defina 'AdminSeed:Password' en user-secrets o en la variable de entorno AdminSeed__Password.");
+        }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Temporal del administrador inicial {Correo} renovada")]
-    private static partial void LogTemporaryPasswordRenewed(ILogger logger, string correo);
+        return _options.Password;
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Administrador inicial (propietario) creado con el correo {Correo}")]
+    private static partial void LogPropietarioCreated(ILogger logger, string correo);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Administrador inicial {Correo} marcado como propietario")]
+    private static partial void LogPropietarioMarked(ILogger logger, string correo);
 
     [LoggerMessage(Level = LogLevel.Warning,
-        Message = "El administrador inicial {Correo} aún no define su contraseña y no hay 'AdminSeed:TemporaryPassword' para renovar su temporal")]
-    private static partial void LogNoTemporaryPasswordToRenew(ILogger logger, string correo);
+        Message = "Hay administradores pero ninguno es el inicial sin protección; no se marcó ningún propietario")]
+    private static partial void LogNoPropietarioFound(ILogger logger);
 }

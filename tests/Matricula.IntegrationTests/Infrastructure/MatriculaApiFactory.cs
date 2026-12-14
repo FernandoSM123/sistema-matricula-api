@@ -19,8 +19,8 @@ namespace Matricula.IntegrationTests.Infrastructure;
 /// </summary>
 public sealed class MatriculaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    /// <summary>Contraseña temporal del administrador inicial que siembra la API al arrancar; no es un secreto real.</summary>
-    public const string AdminSeedTemporaryPassword = "Semilla2026";
+    /// <summary>Contraseña del administrador inicial (propietario) que siembra la API al arrancar; no es un secreto real.</summary>
+    public const string AdminSeedPassword = "Semilla2026";
 
     public TestDatabase Database { get; } = new();
 
@@ -51,7 +51,7 @@ public sealed class MatriculaApiFactory : WebApplicationFactory<Program>, IAsync
         // al registrar los servicios (supuesto 3 de la spec; lo confirma InfrastructureTests).
         builder.UseSetting("ConnectionStrings:Matricula", Database.ConnectionString);
         builder.UseSetting("Jwt:Key", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
-        builder.UseSetting("AdminSeed:TemporaryPassword", AdminSeedTemporaryPassword);
+        builder.UseSetting("AdminSeed:Password", AdminSeedPassword);
         builder.UseSetting("Smtp:Host", "smtp.pruebas.invalid");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
 

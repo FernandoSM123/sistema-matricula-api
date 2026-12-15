@@ -63,7 +63,7 @@ Este documento fija las pautas de arquitectura y las buenas prácticas para la A
 - `Persistence/Migrations/` e `Interceptors/` (fechas de creación y modificación).
 - `Persistence/Audit/`: la captura de los cambios para la auditoría (RF-56), que usa `AppDbContext.SaveChangesAsync` (ver §5.1).
 - `Persistence/ErrorLog/`: el registro de los errores inesperados (RF-58), con un `AppDbContext` de un scope aparte, y la depuración de los antiguos (RN-49) (ver §5.2).
-- `Email/`: `SmtpEmailSender` (MailKit), que implementa `IEmailSender`.
+- `Email/`: `SmtpEmailSender` (MailKit), que implementa `IEmailSender`, con un plazo propio por paso (`Smtp:TimeoutSeconds`, 15 s): un servidor que no responde cuenta como envío fallido y queda en el registro de errores, en lugar de esperar hasta que el proxy corte la petición (COR-12).
 - `Security/` (generador de contraseñas temporales y hash), `Time/` (fecha local), `Seed/` (administrador inicial y cuentas de demostración) y `Seed/TestData/` (datos de prueba).
 - `DependencyInjection.cs`: `AddInfrastructure()` registra el `DbContext`, el correo y las opciones.
 

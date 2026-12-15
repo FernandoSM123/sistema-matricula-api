@@ -50,6 +50,7 @@ public static class DependencyInjection
 
         services.AddOptions<SmtpOptions>()
             .Bind(configuration.GetSection(SmtpOptions.SectionName))
+            .Validate(o => o.HasValidTimeout(), SmtpOptions.TimeoutValidationMessage)
             .ValidateOnStart();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
 

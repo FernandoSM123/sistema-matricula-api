@@ -11,7 +11,8 @@ COPY src/Matricula.Domain/Matricula.Domain.csproj src/Matricula.Domain/
 COPY src/Matricula.Application/Matricula.Application.csproj src/Matricula.Application/
 COPY src/Matricula.Infrastructure/Matricula.Infrastructure.csproj src/Matricula.Infrastructure/
 COPY src/Matricula.Api/Matricula.Api.csproj src/Matricula.Api/
-RUN dotnet restore src/Matricula.Api/Matricula.Api.csproj
+# Con el runtime de Linux: el bundle se compila autocontenido para linux-x64.
+RUN dotnet restore src/Matricula.Api/Matricula.Api.csproj --runtime linux-x64
 
 COPY src/ src/
 RUN dotnet publish src/Matricula.Api/Matricula.Api.csproj -c Release -o /app/publish --no-restore

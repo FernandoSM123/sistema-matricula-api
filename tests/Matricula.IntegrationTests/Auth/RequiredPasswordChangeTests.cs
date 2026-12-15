@@ -36,6 +36,7 @@ public class RequiredPasswordChangeTests(MatriculaApiFactory factory) : Integrat
                 "1-1111-1111", "Lucía", "Mora", "88881111", "lucia@pruebas.local", null, null)))
             .ReadAsAsync<EstudianteCreatedResponse>(HttpStatusCode.Created);
         Assert.True(creado.CorreoEnviado);
+        Assert.False(creado.TopeCorreoAlcanzado);
         var temporal = Email.LastTemporaryPasswordFor("lucia@pruebas.local");
 
         // 2. Ingresa con la temporal: el token tiene el cambio pendiente.

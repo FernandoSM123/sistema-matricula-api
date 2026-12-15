@@ -36,6 +36,7 @@ public class CreateEstudianteTests(MatriculaApiFactory factory) : IntegrationTes
 
         var creado = await response.ReadAsAsync<EstudianteCreatedResponse>(HttpStatusCode.Created);
         Assert.True(creado.CorreoEnviado);
+        Assert.False(creado.TopeCorreoAlcanzado);
         Assert.Equal(Data.Today, creado.Estudiante.FechaRegistro);
         Assert.Equal(new DateOnly(2004, 5, 17), creado.Estudiante.FechaNacimiento);
         var temporal = Email.LastTemporaryPasswordFor("nuevo@pruebas.local");
@@ -152,6 +153,7 @@ public class CreateEstudianteTests(MatriculaApiFactory factory) : IntegrationTes
         var creado = await (await admin.Client.PostJsonAsync(Estudiantes, Valid())).ReadAsAsync<EstudianteCreatedResponse>(HttpStatusCode.Created);
 
         Assert.False(creado.CorreoEnviado);
+        Assert.False(creado.TopeCorreoAlcanzado);
         Assert.True(await Db.QueryAsync(db => db.Estudiantes.AnyAsync(e => e.Id == creado.Estudiante.Id)));
         Assert.Equal(OrigenError.Correo, (await Db.QueryAsync(db => db.Set<RegistroError>().SingleAsync())).Origen);
     }

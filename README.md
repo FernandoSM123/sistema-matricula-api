@@ -117,7 +117,9 @@ Como variable de entorno, cada clave usa `__` en lugar de `:` (por ejemplo `Jwt_
 | `Smtp:Host`, `Smtp:Port`, `Smtp:UseSsl` | No | En Development, `localhost:2525` (smtp4dev), sin SSL | Servidor de correo |
 | `Smtp:User`, `Smtp:Password` | **Sí** | Vacíos | Solo si el servidor SMTP pide autenticación |
 | `Smtp:SenderEmail`, `Smtp:SenderName` | No | `no-responder@instituto.local`, `Sistema de Matrícula` | Remitente de los correos |
+| `Smtp:TimeoutSeconds` | No | `15` | Segundos que se espera al servidor SMTP en cada paso; al vencer, el envío cuenta como fallido y queda en el registro de errores (COR-12). Entre 1 y 300 |
 | `Cors:AllowedOrigins` | No | En Development, `http://localhost:5173` | Orígenes de los frontends |
+| `ForwardedHeaders:ClientIpHeader` | No | Vacío (`X-Forwarded-For`) | Solo detrás de un proxy (`ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`): el encabezado con la IP del cliente. En Render, `CF-Connecting-IP` (SPEC-16-despliegue) |
 | `Institute:TimeZone` | No | `America/Costa_Rica` | Zona de la fecha de hoy |
 | `ErrorLog:RetentionDays` | No | `90` | Días que se guarda el registro de errores |
 | `TestData:Enabled` | No | `false` | Activa la siembra de datos de prueba, en cualquier entorno |
@@ -290,7 +292,7 @@ Para una demo pública, la API puede crear una cuenta fija por rol con una contr
 - Las respuestas de administrador, estudiante, profesor y perfil traen `proteccion` (`Ninguna`, `Propietario` o `Demo`), para que el frontend oculte las acciones bloqueadas. Intentarlas responde `409` con `code: "RN-53"`.
 - Los datos que los visitantes crean se conservan. Para limpiar, reinicia la BD (ver "Empezar de cero").
 
-**Topes de correo (RN-54).** Aplican siempre, con o sin demo: como máximo `EmailLimits:DailyTotal` correos al día (50) y `EmailLimits:DailyPerRecipient` al mismo destinatario (3). Los que pasan el tope no se envían: la operación se completa igual (con `correoEnviado: false` donde existe) y el log lo advierte. Los contadores están en memoria y se reinician al reiniciar la API.
+**Topes de correo (RN-54).** Aplican siempre, con o sin demo: como máximo `EmailLimits:DailyTotal` correos al día (50) y `EmailLimits:DailyPerRecipient` al mismo destinatario (3). Los que pasan el tope no se envían: la operación se completa igual (con `correoEnviado: false` y `topeCorreoAlcanzado: true` donde existe, COR-12) y el log lo advierte. Los contadores están en memoria y se reinician al reiniciar la API.
 
 En producción, todo va por variables de entorno, por ejemplo:
 

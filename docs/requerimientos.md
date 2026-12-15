@@ -345,7 +345,7 @@ Sesión iniciada ─► Vence el token de acceso (15 min) ─► Renovar con el 
 | RN-51 | Cada renovación reemplaza el token de renovación por uno nuevo, y el anterior deja de servir. Si alguien usa uno ya reemplazado, el sistema termina esa sesión. |
 | RN-52 | Una sesión no se puede renovar si la cuenta se desactivó, cambió su contraseña o cerró sesión, ni si se inició con una contraseña temporal. Cerrar sesión termina todas las sesiones de la cuenta; en una cuenta de demostración (RF-62), solo la sesión actual. |
 | RN-53 | Las cuentas de demostración (RF-62) no se pueden modificar, desactivar, reactivar ni eliminar, y no pueden cambiar su contraseña ni recibir contraseñas temporales; nadie puede hacerlo, ni siquiera desde la propia cuenta. La cuenta del propietario (el administrador inicial) solo la puede modificar, desactivar o reactivar, o recibir una temporal reenviada, ella misma. |
-| RN-54 | El sistema envía como máximo una cantidad configurable de correos al día (50 por defecto) y al mismo destinatario (3 por defecto). Los que pasan el tope no se envían, y la operación que los pidió se completa igual. |
+| RN-54 | El sistema envía como máximo una cantidad configurable de correos al día (50 por defecto) y al mismo destinatario (3 por defecto). Los que pasan el tope no se envían, y la operación que los pidió se completa igual; la respuesta indica que el correo no salió por el tope (`topeCorreoAlcanzado`), salvo en el olvido de contraseña, que responde siempre lo mismo (COR-12). |
 
 ### 4.2 Política de eliminación y desactivación
 

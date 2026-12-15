@@ -9,7 +9,7 @@ namespace Matricula.Application.Email;
 
 /// <summary>
 /// Envía los correos de cuentas después de guardar. Un fallo de envío no revierte la operación:
-/// se registra (sin el contenido del correo) y se informa con el valor devuelto.
+/// se registra (sin el contenido del correo) y se informa con el valor devuelto, aparte del tope de RN-54 (COR-12).
 /// </summary>
 public partial class EmailDispatcher(
     IEmailSender emailSender,
@@ -18,7 +18,7 @@ public partial class EmailDispatcher(
     IEmailQuota emailQuota,
     ILogger<EmailDispatcher> logger)
 {
-    public async Task<bool> SendTemporaryPasswordAsync(Usuario usuario, string temporal, MotivoTemporal motivo, CancellationToken cancellationToken)
+    public async Task<EmailSendResult> SendTemporaryPasswordAsync(Usuario usuario, string temporal, MotivoTemporal motivo, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(usuario);
 
@@ -27,7 +27,7 @@ public partial class EmailDispatcher(
     }
 
     /// <summary>RN-33.</summary>
-    public async Task<bool> SendPasswordChangedAsync(Usuario usuario, CancellationToken cancellationToken)
+    public async Task<EmailSendResult> SendPasswordChangedAsync(Usuario usuario, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(usuario);
 
@@ -49,20 +49,20 @@ public partial class EmailDispatcher(
             .Select(p => p.Nombre)
             .FirstOrDefaultAsync(cancellationToken);
 
-    private async Task<bool> SendAsync(string destinatario, EmailTemplate correo, string tipo, CancellationToken cancellationToken)
+    private async Task<EmailSendResult> SendAsync(string destinatario, EmailTemplate correo, string tipo, CancellationToken cancellationToken)
     {
-        // RN-54: sin cupo no se envía; se informa como un envío fallido, pero no es un error inesperado y no va al
+        // RN-54: sin cupo no se envía. Se informa aparte de un fallo (COR-12); no es un error inesperado y no va al
         // registro de errores. Un intento que el servidor rechaza también consume cupo.
         if (!emailQuota.TryConsume(destinatario))
         {
             LogQuotaExceeded(logger, tipo, destinatario);
-            return false;
+            return EmailSendResult.QuotaExceeded;
         }
 
         try
         {
             await emailSender.SendAsync(destinatario, correo.Subject, correo.HtmlBody, cancellationToken);
-            return true;
+            return EmailSendResult.Sent;
         }
 #pragma warning disable CA1031 // Cualquier fallo del proveedor de correo se informa sin revertir lo ya guardado.
         catch (Exception e) when (e is not OperationCanceledException)
@@ -72,7 +72,7 @@ public partial class EmailDispatcher(
             // RF-58: el destinatario sirve para saber a quién reenviar; el contenido nunca se guarda (RN-47).
             await errorRecorder.RecordAsync(new UnexpectedError(
                 OrigenError.Correo, $"No se pudo enviar el correo de {tipo} a {destinatario}", e));
-            return false;
+            return EmailSendResult.Failed;
         }
     }
 

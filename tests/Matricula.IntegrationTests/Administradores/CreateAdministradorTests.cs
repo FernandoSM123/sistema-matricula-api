@@ -36,6 +36,7 @@ public class CreateAdministradorTests(MatriculaApiFactory factory) : Integration
 
         var creado = await response.ReadAsAsync<AdministradorCreatedResponse>(HttpStatusCode.Created);
         Assert.True(creado.CorreoEnviado);
+        Assert.False(creado.TopeCorreoAlcanzado);
         Assert.Equal("nuevo@pruebas.local", creado.Administrador.Correo);
         Assert.True(creado.Administrador.Activo);
         // La temporal solo viaja por correo, nunca en la respuesta.
@@ -138,6 +139,7 @@ public class CreateAdministradorTests(MatriculaApiFactory factory) : Integration
 
         // La falla del correo no deshace la creación; el administrador puede reenviar la temporal después.
         Assert.False(creado.CorreoEnviado);
+        Assert.False(creado.TopeCorreoAlcanzado);
         Assert.True(await Db.QueryAsync(db => db.Usuarios.AnyAsync(u => u.Correo == "nuevo@pruebas.local")));
         Assert.Equal(OrigenError.Correo, (await Db.QueryAsync(db => db.Set<RegistroError>().SingleAsync())).Origen);
     }

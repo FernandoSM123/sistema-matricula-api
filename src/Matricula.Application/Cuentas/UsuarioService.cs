@@ -37,8 +37,8 @@ public class UsuarioService(
         usuario.SetTemporaryPassword(hasher.Hash(temporal), MotivoTemporal.ReenvioAdministrador, timeProvider.GetUtcNow());
         await db.SaveChangesAsync(cancellationToken);
 
-        var correoEnviado = await emailDispatcher.SendTemporaryPasswordAsync(usuario, temporal, MotivoTemporal.ReenvioAdministrador, cancellationToken);
-        return new ResendTemporaryPasswordResponse(correoEnviado);
+        var correo = await emailDispatcher.SendTemporaryPasswordAsync(usuario, temporal, MotivoTemporal.ReenvioAdministrador, cancellationToken);
+        return new ResendTemporaryPasswordResponse(correo == EmailSendResult.Sent, correo == EmailSendResult.QuotaExceeded);
     }
 
     /// <summary>

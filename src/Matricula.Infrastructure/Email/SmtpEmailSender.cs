@@ -18,7 +18,9 @@ public class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSender
         mensaje.Subject = subject;
         mensaje.Body = new BodyBuilder { HtmlBody = htmlBody }.ToMessageBody();
 
-        using var cliente = new SmtpClient();
+        // Sin un plazo propio, MailKit espera 2 minutos: el proxy corta antes, el fallo llega como una cancelación y
+        // no queda en el registro de errores. Al vencer este plazo, MailKit lanza TimeoutException (COR-12, C-01).
+        using var cliente = new SmtpClient { Timeout = _options.TimeoutSeconds * 1000 };
         var seguridad = _options.UseSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.None;
         await cliente.ConnectAsync(_options.Host, _options.Port, seguridad, cancellationToken);
 

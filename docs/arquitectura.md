@@ -63,7 +63,7 @@ Este documento fija las pautas de arquitectura y las buenas prácticas para la A
 - `Persistence/Migrations/` e `Interceptors/` (fechas de creación y modificación).
 - `Persistence/Audit/`: la captura de los cambios para la auditoría (RF-56), que usa `AppDbContext.SaveChangesAsync` (ver §5.1).
 - `Persistence/ErrorLog/`: el registro de los errores inesperados (RF-58), con un `AppDbContext` de un scope aparte, y la depuración de los antiguos (RN-49) (ver §5.2).
-- `Email/`: `SmtpEmailSender` (MailKit), que implementa `IEmailSender`.
+- `Email/`: `SmtpEmailSender` (MailKit), que implementa `IEmailSender`, con un plazo propio por paso (`Smtp:TimeoutSeconds`, 15 s): un servidor que no responde cuenta como envío fallido y queda en el registro de errores, en lugar de esperar hasta que el proxy corte la petición (COR-12).
 - `Security/` (generador de contraseñas temporales y hash), `Time/` (fecha local), `Seed/` (administrador inicial y cuentas de demostración) y `Seed/TestData/` (datos de prueba).
 - `DependencyInjection.cs`: `AddInfrastructure()` registra el `DbContext`, el correo y las opciones.
 
@@ -188,7 +188,7 @@ Así la auditoría y el cambio se guardan juntos o no se guarda ninguno (RN-42).
 **Qué se guarda** (tabla `registro_auditoria`, §5.12 de los requerimientos):
 - `Id` (`long`), `Fecha` (UTC, de `TimeProvider`), `Accion` (enum `AccionAuditoria`: `Creacion`, `Modificacion`, `Eliminacion`), `Entidad` (nombre de la clase, por ejemplo `Matricula`) y `EntidadId`.
 - `Cambios`: JSON en una columna `jsonb`, serializado con `System.Text.Json`, sin paquetes nuevos. En una modificación guarda solo las propiedades que cambiaron, como `{ "Estado": { "antes": "Activa", "despues": "Retirada" } }`. En una creación o eliminación guarda todos los valores.
-- `UsuarioId`, `UsuarioCorreo` y `UsuarioRol`: se leen de `ICurrentUser` y se guarda una copia del momento (RN-45). Hoy `ICurrentUser` no expone el correo; la spec del módulo decide si se agrega como claim del token o si se lee de la cuenta al guardar. Si no hay usuario, el autor es el Sistema.
+- `UsuarioId`, `UsuarioCorreo` y `UsuarioRol`: se guarda una copia del momento (RN-45). El id y el rol salen de `ICurrentUser` (claims del token). El correo se lee de la cuenta en la BD al guardar, con una consulta por clave primaria sin seguimiento (`AuditCapture.GetAuthorAsync`), porque el del token puede estar desactualizado después de un cambio de correo (SPEC-08, supuesto 3). Si no hay usuario, el autor es el Sistema.
 - `OperacionId`: el `TraceId` de `Activity.Current`, el mismo que aparece en el `traceId` de los `ProblemDetails`. Agrupa los registros de una operación compuesta.
 
 **Reglas de implementación:**

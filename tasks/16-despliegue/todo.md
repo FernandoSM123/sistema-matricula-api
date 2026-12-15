@@ -15,7 +15,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Unitarias | Integración | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|:---:|
 | T1. COR-10: documentación desfasada | Completada | ✅ | ➖ | ➖ | ✅ | ✅ |
-| T2. Encabezados reenviados del proxy | Pendiente | ⬜ | ➖ | ⬜ | ➖ | ⬜ |
+| T2. Encabezados reenviados del proxy | Completada | ✅ | ➖ | ✅ | ➖ | ✅ |
 | T3. CI: compilación y pruebas en GitHub Actions | Pendiente | ⬜ | ➖ | ➖ | ⬜ | ⬜ |
 | T4. Imagen Docker con migraciones y prueba de humo | Pendiente | ⬜ | ➖ | ➖ | ⬜ | ⬜ |
 | T5. Primer despliegue en Render, Neon y Brevo | Pendiente | ➖ | ➖ | ➖ | ⬜ | ⬜ |

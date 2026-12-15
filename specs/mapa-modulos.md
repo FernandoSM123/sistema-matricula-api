@@ -40,7 +40,7 @@
 | `cambios-estado` | [Aprobada](SPEC-13-cambios-estado.md) | [Aprobado](../tasks/13-cambios-estado/plan.md) | [Aprobadas](../tasks/13-cambios-estado/todo.md) | 4/4 | Completado |
 | `pruebas-integracion` | [Aprobada](SPEC-14-pruebas-integracion.md) | [Aprobado](../tasks/14-pruebas-integracion/plan.md) | [Aprobadas](../tasks/14-pruebas-integracion/todo.md) | 13/13 | Completado |
 | `modo-demo` | [Aprobada](SPEC-15-modo-demo.md) | [Aprobado](../tasks/15-modo-demo/plan.md) | [Aprobadas](../tasks/15-modo-demo/todo.md) | 8/8 | Completado |
-| `despliegue` | [Aprobada](SPEC-16-despliegue.md) | [Aprobado](../tasks/16-despliegue/plan.md) | [Aprobadas](../tasks/16-despliegue/todo.md) | 4/7 | En implementación |
+| `despliegue` | [Aprobada](SPEC-16-despliegue.md) | [Aprobado](../tasks/16-despliegue/plan.md) | [Aprobadas](../tasks/16-despliegue/todo.md) | 5/7 | En implementación |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 

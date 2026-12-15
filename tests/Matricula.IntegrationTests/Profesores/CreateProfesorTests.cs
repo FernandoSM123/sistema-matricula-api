@@ -33,6 +33,7 @@ public class CreateProfesorTests(MatriculaApiFactory factory) : IntegrationTestB
 
         var creado = await response.ReadAsAsync<ProfesorCreatedResponse>(HttpStatusCode.Created);
         Assert.True(creado.CorreoEnviado);
+        Assert.False(creado.TopeCorreoAlcanzado);
         Assert.Equal(("Bases de datos", new DateOnly(2020, 2, 3)), (creado.Profesor.Especialidad, creado.Profesor.FechaContratacion));
         var temporal = Email.LastTemporaryPasswordFor("nuevo@pruebas.local");
         Assert.DoesNotContain(temporal, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);

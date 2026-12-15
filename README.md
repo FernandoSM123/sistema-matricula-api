@@ -292,7 +292,7 @@ Para una demo pública, la API puede crear una cuenta fija por rol con una contr
 - Las respuestas de administrador, estudiante, profesor y perfil traen `proteccion` (`Ninguna`, `Propietario` o `Demo`), para que el frontend oculte las acciones bloqueadas. Intentarlas responde `409` con `code: "RN-53"`.
 - Los datos que los visitantes crean se conservan. Para limpiar, reinicia la BD (ver "Empezar de cero").
 
-**Topes de correo (RN-54).** Aplican siempre, con o sin demo: como máximo `EmailLimits:DailyTotal` correos al día (50) y `EmailLimits:DailyPerRecipient` al mismo destinatario (3). Los que pasan el tope no se envían: la operación se completa igual (con `correoEnviado: false` donde existe) y el log lo advierte. Los contadores están en memoria y se reinician al reiniciar la API.
+**Topes de correo (RN-54).** Aplican siempre, con o sin demo: como máximo `EmailLimits:DailyTotal` correos al día (50) y `EmailLimits:DailyPerRecipient` al mismo destinatario (3). Los que pasan el tope no se envían: la operación se completa igual (con `correoEnviado: false` y `topeCorreoAlcanzado: true` donde existe, COR-12) y el log lo advierte. Los contadores están en memoria y se reinician al reiniciar la API.
 
 En producción, todo va por variables de entorno, por ejemplo:
 

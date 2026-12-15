@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 
 using Matricula.Application.Auth;
 using Matricula.Application.Cuentas;
+using Matricula.Application.Estudiantes;
 using Matricula.Domain.Entities;
 using Matricula.IntegrationTests.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -20,7 +21,7 @@ namespace Matricula.IntegrationTests.Correo;
 [Collection(IntegrationTestCollection.Name)]
 public class EmailQuotaTests(MatriculaApiFactory factory) : IntegrationTestBase(factory)
 {
-    [Fact(DisplayName = "Al pasar el tope por destinatario el reenvío responde correoEnviado false y no registra un error (RN-54)")]
+    [Fact(DisplayName = "Al pasar el tope por destinatario el reenvío responde correoEnviado false con topeCorreoAlcanzado true y no registra un error (RN-54, COR-12)")]
     [Trait(TestTraits.Endpoint, "POST /api/v1/usuarios/{id}/reenviar-temporal")]
     [Trait(TestTraits.Case, TestCases.SideEffect)]
     [Trait(TestTraits.Rule, "RN-54")]
@@ -61,6 +62,26 @@ public class EmailQuotaTests(MatriculaApiFactory factory) : IntegrationTestBase(
 
         Assert.Equal(AuthService.ForgotPasswordMessage, respuesta.Mensaje);
         Assert.Empty(Email.SentTo(tercero.Usuario.Correo));
+        Assert.False(await Db.QueryAsync(db => db.Set<RegistroError>().AnyAsync()));
+    }
+
+    [Fact(DisplayName = "Al pasar el tope total la cuenta se crea con correoEnviado false y topeCorreoAlcanzado true (RN-54, COR-12)")]
+    [Trait(TestTraits.Endpoint, "POST /api/v1/estudiantes")]
+    [Trait(TestTraits.Case, TestCases.SideEffect)]
+    [Trait(TestTraits.Rule, "RN-54")]
+    public async Task Create_DailyTotalReached_ReturnsTopeCorreoAlcanzado()
+    {
+        await using var api = WithLimits(total: 1, porDestinatario: 1);
+        var admin = await LoginAsAdministradorAsync(api);
+        Assert.True(await ResendAsync(admin, (await Data.CreateEstudianteAsync()).UsuarioId));
+
+        var response = await admin.PostJsonAsync("/api/v1/estudiantes",
+            new CreateEstudianteRequest("CED-TOPE", "Tomas", "Tope", "8888-3333", "tomas@pruebas.local", null, null));
+
+        var creado = await response.ReadAsAsync<EstudianteCreatedResponse>(HttpStatusCode.Created);
+        Assert.False(creado.CorreoEnviado);
+        Assert.True(creado.TopeCorreoAlcanzado);
+        Assert.Empty(Email.SentTo("tomas@pruebas.local"));
         Assert.False(await Db.QueryAsync(db => db.Set<RegistroError>().AnyAsync()));
     }
 
@@ -111,8 +132,16 @@ public class EmailQuotaTests(MatriculaApiFactory factory) : IntegrationTestBase(
 
     private static async Task<bool> ResendAsync(HttpClient admin, int usuarioId)
     {
+        var respuesta = await ResendWithDetailAsync(admin, usuarioId);
+        // COR-12: el tope se informa aparte; nunca a la vez que un envío.
+        Assert.NotEqual(respuesta.CorreoEnviado, respuesta.TopeCorreoAlcanzado);
+        return respuesta.CorreoEnviado;
+    }
+
+    private static async Task<ResendTemporaryPasswordResponse> ResendWithDetailAsync(HttpClient admin, int usuarioId)
+    {
         var response = await admin.PostJsonAsync($"/api/v1/usuarios/{usuarioId}/reenviar-temporal", null);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return (await response.ReadAsAsync<ResendTemporaryPasswordResponse>()).CorreoEnviado;
+        return await response.ReadAsAsync<ResendTemporaryPasswordResponse>();
     }
 }

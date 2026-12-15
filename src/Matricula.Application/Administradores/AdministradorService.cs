@@ -2,6 +2,7 @@ using Matricula.Application.Abstractions;
 using Matricula.Application.Common.Exceptions;
 using Matricula.Application.Common.Pagination;
 using Matricula.Application.Cuentas;
+using Matricula.Application.Email;
 using Matricula.Domain.Entities;
 using Matricula.Domain.Enums;
 using Matricula.Domain.Exceptions;
@@ -26,8 +27,8 @@ public class AdministradorService(IAppDbContext db, CuentaService cuentaService,
         db.Administradores.Add(administrador);
         await db.SaveChangesAsync(cancellationToken);
 
-        var correoEnviado = await cuentaService.SendTemporaryPasswordAsync(cuenta, cancellationToken);
-        return new AdministradorCreatedResponse(administrador.ToResponse(), correoEnviado);
+        var correo = await cuentaService.SendTemporaryPasswordAsync(cuenta, cancellationToken);
+        return new AdministradorCreatedResponse(administrador.ToResponse(), correo == EmailSendResult.Sent, correo == EmailSendResult.QuotaExceeded);
     }
 
     /// <summary>

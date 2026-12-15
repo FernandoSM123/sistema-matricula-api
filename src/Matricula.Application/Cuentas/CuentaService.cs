@@ -67,9 +67,9 @@ public class CuentaService(
     }
 
     /// <summary>
-    /// Se llama después de guardar. Devuelve false si el correo no se pudo enviar.
+    /// Se llama después de guardar. Devuelve si el correo salió, falló o no se intentó por el tope (RN-54).
     /// </summary>
-    public Task<bool> SendTemporaryPasswordAsync(CuentaWithTemporaryPassword cuenta, CancellationToken cancellationToken)
+    public Task<EmailSendResult> SendTemporaryPasswordAsync(CuentaWithTemporaryPassword cuenta, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(cuenta);
 

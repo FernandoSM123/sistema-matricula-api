@@ -36,6 +36,7 @@ public class ResendTemporaryPasswordTests(MatriculaApiFactory factory) : Integra
         var respuesta = await (await admin.Client.PostJsonAsync(Path(usuario.Id), null)).ReadAsAsync<ResendTemporaryPasswordResponse>();
 
         Assert.True(respuesta.CorreoEnviado);
+        Assert.False(respuesta.TopeCorreoAlcanzado);
         var nueva = Email.LastTemporaryPasswordFor(usuario.Correo);
         var anonimo = Auth.Anonymous();
         await (await anonimo.PostJsonAsync(Login, new LoginRequest(usuario.Correo, nueva))).ShouldBeAsync(HttpStatusCode.OK);
@@ -106,6 +107,7 @@ public class ResendTemporaryPasswordTests(MatriculaApiFactory factory) : Integra
         var respuesta = await (await admin.Client.PostJsonAsync(Path(estudiante.UsuarioId), null)).ReadAsAsync<ResendTemporaryPasswordResponse>();
 
         Assert.False(respuesta.CorreoEnviado);
+        Assert.False(respuesta.TopeCorreoAlcanzado);
         var error = await Db.QueryAsync(db => db.Set<RegistroError>().SingleAsync());
         Assert.Equal(OrigenError.Correo, error.Origen);
         // Sin el cuerpo del correo, que lleva la temporal.

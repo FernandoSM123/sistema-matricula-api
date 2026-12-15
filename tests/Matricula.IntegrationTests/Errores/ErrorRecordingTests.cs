@@ -38,6 +38,7 @@ public class ErrorRecordingTests(MatriculaApiFactory factory) : IntegrationTestB
 
         var creado = await response.ReadAsAsync<EstudianteCreatedResponse>(HttpStatusCode.Created);
         Assert.False(creado.CorreoEnviado);
+        Assert.False(creado.TopeCorreoAlcanzado);
         var error = await Db.QueryAsync(db => db.Set<RegistroError>().SingleAsync());
         Assert.Equal(OrigenError.Correo, error.Origen);
         Assert.Contains("elsa@pruebas.local", error.Descripcion, StringComparison.Ordinal);

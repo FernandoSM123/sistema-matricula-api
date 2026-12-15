@@ -2,6 +2,7 @@ using Matricula.Application.Abstractions;
 using Matricula.Application.Common.Exceptions;
 using Matricula.Application.Common.Pagination;
 using Matricula.Application.Cuentas;
+using Matricula.Application.Email;
 using Matricula.Domain.Entities;
 using Matricula.Domain.Enums;
 using Matricula.Domain.Exceptions;
@@ -33,8 +34,8 @@ public class ProfesorService(IAppDbContext db, CuentaService cuentaService, Usua
         db.Profesores.Add(profesor);
         await db.SaveChangesAsync(cancellationToken);
 
-        var correoEnviado = await cuentaService.SendTemporaryPasswordAsync(cuenta, cancellationToken);
-        return new ProfesorCreatedResponse(profesor.ToResponse(), correoEnviado);
+        var correo = await cuentaService.SendTemporaryPasswordAsync(cuenta, cancellationToken);
+        return new ProfesorCreatedResponse(profesor.ToResponse(), correo == EmailSendResult.Sent, correo == EmailSendResult.QuotaExceeded);
     }
 
     /// <summary>

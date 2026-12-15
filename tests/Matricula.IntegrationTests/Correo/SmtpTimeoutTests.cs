@@ -48,6 +48,7 @@ public class SmtpTimeoutTests(MatriculaApiFactory factory) : IntegrationTestBase
 
         var creado = await response.ReadAsAsync<EstudianteCreatedResponse>(HttpStatusCode.Created);
         Assert.False(creado.CorreoEnviado);
+        Assert.False(creado.TopeCorreoAlcanzado);
         Assert.True(reloj.Elapsed < TimeSpan.FromSeconds(15), $"Tardó {reloj.Elapsed}: no se aplicó el plazo.");
         var error = await Db.QueryAsync(db => db.Set<RegistroError>().SingleAsync());
         Assert.Equal(OrigenError.Correo, error.Origen);

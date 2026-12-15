@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T1. COR-10: documentación desfasada | Completada | ✅ | ➖ | ➖ | ✅ | ✅ |
 | T2. Encabezados reenviados del proxy | Completada | ✅ | ➖ | ✅ | ➖ | ✅ |
 | T3. CI: compilación y pruebas en GitHub Actions | Completada | ✅ | ➖ | ➖ | ✅ | ✅ |
-| T4. Imagen Docker con migraciones y prueba de humo | Pendiente | ⬜ | ➖ | ➖ | ⬜ | ⬜ |
+| T4. Imagen Docker con migraciones y prueba de humo | Completada | ✅ | ➖ | ➖ | ✅ | ✅ |
 | T5. Primer despliegue en Render, Neon y Brevo | Pendiente | ➖ | ➖ | ➖ | ⬜ | ⬜ |
 | T6. CD: despliegue automático desde `main` | Pendiente | ⬜ | ➖ | ➖ | ⬜ | ⬜ |
 | T7. Cierre del módulo | Pendiente | ⬜ | ➖ | ➖ | ⬜ | ⬜ |

@@ -4,7 +4,7 @@ Módulo `despliegue` del [mapa de módulos](mapa-modulos.md): publicar la API en
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/16-despliegue/plan.md) | [Aprobadas](../tasks/16-despliegue/todo.md) | 3/7 tareas |
+| **Aprobada** | [Aprobado](../tasks/16-despliegue/plan.md) | [Aprobadas](../tasks/16-despliegue/todo.md) | 4/7 tareas |
 
 **Historial:**
 - 2026-12-15: v1 en revisión. El usuario preguntó qué es CI/CD y dónde desplegar gratis un proyecto personal de aprendizaje. Antes de redactar decidió:
@@ -16,6 +16,10 @@ Módulo `despliegue` del [mapa de módulos](mapa-modulos.md): publicar la API en
 - 2026-12-15: T1 completada: [COR-10](../correcciones/COR-10-documentacion-desfasada.md) cerrada. `AGENTS.md` ya no nombra el último módulo, la fila de `datos-prueba` del mapa dice que siembra en cualquier entorno y `docs/arquitectura.md` §5.1 describe la lectura del correo del autor en `AuditCapture.GetAuthorAsync`. Solo documentos: no se corrieron las suites.
 - 2026-12-15: T2 completada, **sin cambios en `src/`**: la variable integrada alcanza (decisión 2). `Fundacion/ForwardedHeadersTests` (4 pruebas): con `FORWARDEDHEADERS_ENABLED`, el límite del login separa a los clientes por `X-Forwarded-For`, solo cuenta la última IP del encabezado (un cliente no puede falsificar la suya) y el `Location` de un `201` sale con `https`; sin la variable, `X-Forwarded-For` se ignora. Ajuste previsto en el plan: `TestClientIpStartupFilter` respeta la IP que ya dieron los encabezados reenviados. Build sin warnings; 1193 unitarias y 1158 de integración en verde. La verificación con el proxy real de Render queda para T5.
 - 2026-12-15: T3 completada. `.github/workflows/ci.yml` (job `build-test`) y PR [#21](https://github.com/FernandoSM123/sistema-matricula-api/pull/21). La CI encontró dos problemas que en el equipo del usuario no se veían, registrados y corregidos en [COR-11](../correcciones/COR-11-paquetes-vulnerables.md): paquetes con vulnerabilidades conocidas (NuGet Audit con la restauración desde cero; paquetes de Microsoft a 10.0.16 y `Microsoft.Bcl.Cryptography` fijado en 10.0.16) y la regla CA2026 del SDK más nuevo de la CI. No hubo fallas propias de Linux: las 1193 unitarias y las 1158 de integración pasan en `ubuntu-latest`, y la suite de integración tarda ~1,5 minutos en lugar de ~4. Verificado: una prueba rota a propósito deja el check en rojo y sube `test-results` como artefacto (corrida 49597392986); revertida, la CI vuelve a verde (corrida 49597782052). Las acciones pasaron a Node 24 (`checkout@v7`, `setup-dotnet@v6`, `upload-artifact@v7`).
+- 2026-12-15: T4 completada. `Dockerfile` (dos etapas: publish y EF bundle; imagen final `aspnet:10.0` con `USER $APP_UID`), `.dockerignore` y el job `docker` de la CI. Corrida en verde 49601636411: la imagen se construye, el bundle aplica las 12 migraciones antes de arrancar (y no corre las siembras: el administrador lo crea la API después), `/health` responde en 4 s (la imagen trae los datos de zonas horarias, no hizo falta `tzdata`), el login del administrador inicial da `200` y `/scalar` y `/openapi/v1.json` dan `404`. Dos ajustes frente al plan:
+  - La restauración usa `--runtime linux-x64`, porque el bundle autocontenido lo exige (`NETSDK1047`).
+  - Sin token, `/scalar` responde `401` y no `404`: la política de respaldo (`Policies.SetFallbackPolicy`) exige sesión también en las rutas que no existen. Es el comportamiento de siempre de la API; la prueba de humo usa el token del login y espera `404`. En `Development`, Scalar es anónimo y responde `200`.
+  - Avisos esperados en el log: la BD de la prueba no existía y EF la creó (`20004`); las llaves de DataProtection quedan en el contenedor (la API no las usa: el JWT se firma con `Jwt:Key` y las contraseñas usan `PasswordHasher`); `HttpsRedirection` no encuentra el puerto HTTPS, porque detrás de Render el HTTPS lo termina el proxy.
 
 ## Objetivo
 

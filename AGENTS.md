@@ -6,7 +6,7 @@ API REST en .NET 10 + EF Core 10 + PostgreSQL para la matrícula de un instituto
 - **Qué construir:** `docs/requerimientos.md` (RF-01..RF-62, reglas RN-01..RN-54).
 - **Cómo construirlo:** `docs/arquitectura.md` (stack, capas, convenciones REST, EF Core, seguridad, orden de implementación).
 - **Mapa de módulos:** `specs/mapa-modulos.md` (ids, dependencias, orden y decisiones aprobadas).
-- **Specs por módulo:** `specs/SPEC-<nn>-<modulo>.md` · **Plan y tareas por módulo:** `tasks/<nn>-<modulo>/plan.md`, `tasks/<nn>-<modulo>/todo.md`. `<nn>` es el número de dos cifras del módulo en el orden de construcción de `specs/mapa-modulos.md` (01 `fundacion` … 14 `pruebas-integracion`); un módulo nuevo toma el siguiente.
+- **Specs por módulo:** `specs/SPEC-<nn>-<modulo>.md` · **Plan y tareas por módulo:** `tasks/<nn>-<modulo>/plan.md`, `tasks/<nn>-<modulo>/todo.md`. `<nn>` es el número de dos cifras del módulo en el orden de construcción de `specs/mapa-modulos.md` (empieza en 01 `fundacion`); un módulo nuevo toma el siguiente.
 - **Correcciones posteriores al cierre de los módulos:** `correcciones/COR-<nn>-<tema>.md`, con su índice en `correcciones/README.md`.
 
 Si algo de una spec contradice estos documentos, detente y pregunta; no elijas por tu cuenta.

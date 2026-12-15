@@ -188,7 +188,7 @@ Así la auditoría y el cambio se guardan juntos o no se guarda ninguno (RN-42).
 **Qué se guarda** (tabla `registro_auditoria`, §5.12 de los requerimientos):
 - `Id` (`long`), `Fecha` (UTC, de `TimeProvider`), `Accion` (enum `AccionAuditoria`: `Creacion`, `Modificacion`, `Eliminacion`), `Entidad` (nombre de la clase, por ejemplo `Matricula`) y `EntidadId`.
 - `Cambios`: JSON en una columna `jsonb`, serializado con `System.Text.Json`, sin paquetes nuevos. En una modificación guarda solo las propiedades que cambiaron, como `{ "Estado": { "antes": "Activa", "despues": "Retirada" } }`. En una creación o eliminación guarda todos los valores.
-- `UsuarioId`, `UsuarioCorreo` y `UsuarioRol`: se leen de `ICurrentUser` y se guarda una copia del momento (RN-45). Hoy `ICurrentUser` no expone el correo; la spec del módulo decide si se agrega como claim del token o si se lee de la cuenta al guardar. Si no hay usuario, el autor es el Sistema.
+- `UsuarioId`, `UsuarioCorreo` y `UsuarioRol`: se guarda una copia del momento (RN-45). El id y el rol salen de `ICurrentUser` (claims del token). El correo se lee de la cuenta en la BD al guardar, con una consulta por clave primaria sin seguimiento (`AuditCapture.GetAuthorAsync`), porque el del token puede estar desactualizado después de un cambio de correo (SPEC-08, supuesto 3). Si no hay usuario, el autor es el Sistema.
 - `OperacionId`: el `TraceId` de `Activity.Current`, el mismo que aparece en el `traceId` de los `ProblemDetails`. Agrupa los registros de una operación compuesta.
 
 **Reglas de implementación:**

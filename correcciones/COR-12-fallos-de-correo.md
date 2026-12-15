@@ -2,7 +2,7 @@
 
 | Estado | Fecha | Origen | Módulos afectados |
 |---|---|---|---|
-| **Abierto** (implementado; falta la verificación en Render) | 2026-12-15 | El primer despliegue en Render ([SPEC-16-despliegue](../specs/SPEC-16-despliegue.md), T5) | `acceso` (correo), `modo-demo` (RN-54), `estudiantes`, `profesores`, `errores` |
+| **Cerrado** | 2026-12-15 | El primer despliegue en Render ([SPEC-16-despliegue](../specs/SPEC-16-despliegue.md), T5) | `acceso` (correo), `modo-demo` (RN-54), `estudiantes`, `profesores`, `errores` |
 
 ## Contexto
 
@@ -15,8 +15,8 @@ El usuario pidió redactar el plan de esta corrección sin implementarlo todaví
 
 | Punto | Tema | Decisión | Estado |
 |---|---|---|---|
-| C-01 | Un servidor SMTP que no responde deja la petición colgada y el fallo no se registra | Tiempo de espera propio en `SmtpEmailSender` (`Smtp:TimeoutSeconds`, 15 s) | Implementado |
-| C-02 | El tope de correos no se distingue de un fallo de envío | Campo nuevo `topeCorreoAlcanzado` en las respuestas que ya traen `correoEnviado` | Implementado |
+| C-01 | Un servidor SMTP que no responde deja la petición colgada y el fallo no se registra | Tiempo de espera propio en `SmtpEmailSender` (`Smtp:TimeoutSeconds`, 15 s) | Completado |
+| C-02 | El tope de correos no se distingue de un fallo de envío | Campo nuevo `topeCorreoAlcanzado` en las respuestas que ya traen `correoEnviado` | Completado |
 
 ---
 
@@ -99,3 +99,4 @@ No hace falta ningún paquete NuGet nuevo ni cambiar el esquema de la BD.
 - 2026-12-15: el usuario aprobó el plan y eligió la opción A para C-02 (campo nuevo `topeCorreoAlcanzado`). Puntos en Pendiente.
 - 2026-12-15: C-01 implementado (`6bcf5c8`): `Smtp:TimeoutSeconds` (15, validado entre 1 y 300) en `SmtpOptions` y `SmtpClient.Timeout`; `Correo/SmtpTimeoutTests` con un `TcpListener` local que no responde (falla en ~1 s con el plazo de 1 s y deja el `RegistroError`) y la validación al arrancar. No hizo falta un `CancellationTokenSource`: MailKit respeta `Timeout` en las operaciones asíncronas.
 - 2026-12-15: C-02 implementado (`30c8254`): `EmailSendResult` (`Sent`, `Failed`, `QuotaExceeded`) en `EmailDispatcher` y `topeCorreoAlcanzado` en las cuatro respuestas. Prueba nueva en `Correo/EmailQuotaTests` (creación con el tope total agotado) y las pruebas existentes de creación y reenvío comprueban `topeCorreoAlcanzado: false`. Build sin advertencias; 1193 unitarias y 1162 de integración en verde. Falta la verificación en Render.
+- 2026-12-15: verificado por el usuario en Render: con `Smtp__Port=587` el envío falla en unos 15 s y queda el `RegistroError` de origen `Correo`; el cuarto reenvío al mismo usuario trae `topeCorreoAlcanzado: true`. Se volvió al puerto 2525. Cerrado.

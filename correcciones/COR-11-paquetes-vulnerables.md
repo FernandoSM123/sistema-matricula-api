@@ -57,9 +57,10 @@ El usuario aprobó corregirlo dentro de T3.
 
 - `dotnet restore --force-evaluate` sin `NU19xx` y `dotnet list package --vulnerable --include-transitive` sin paquetes vulnerables.
 - `dotnet build -c Release` sin advertencias; 1193 pruebas unitarias y 1158 de integración en verde (en `Release`, porque la API del usuario estaba corriendo y bloqueaba `bin/Debug`).
-- La CI del PR #21 en verde.
+- La CI del PR #21 en verde (corrida 49596746339): 1193 unitarias y 1158 de integración en Linux.
 
 ## Historial
 
 - 2026-12-15: detectado por la primera corrida de la CI. El usuario aprobó corregirlo en `despliegue` T3. Implementado y verificado en local.
 - 2026-12-15: la segunda corrida de la CI falló al compilar por CA2026 (C-04). Corregido; build en Release sin advertencias y las dos suites en verde en local.
+- 2026-12-15: la tercera corrida de la CI (49596746339) pasó en verde. Cerrado.

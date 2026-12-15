@@ -4,7 +4,7 @@ Módulo `despliegue` del [mapa de módulos](mapa-modulos.md): publicar la API en
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/16-despliegue/plan.md) | [Aprobadas](../tasks/16-despliegue/todo.md) | 2/7 tareas |
+| **Aprobada** | [Aprobado](../tasks/16-despliegue/plan.md) | [Aprobadas](../tasks/16-despliegue/todo.md) | 3/7 tareas |
 
 **Historial:**
 - 2026-12-15: v1 en revisión. El usuario preguntó qué es CI/CD y dónde desplegar gratis un proyecto personal de aprendizaje. Antes de redactar decidió:
@@ -15,6 +15,7 @@ Módulo `despliegue` del [mapa de módulos](mapa-modulos.md): publicar la API en
 - 2026-12-15: el usuario confirmó que el repositorio es **público** (se cierra la pregunta abierta 1: GitHub Actions no tiene límite de minutos) y aprobó la spec, el plan y las tareas (7). Empieza T1, en la rama `despliegue`.
 - 2026-12-15: T1 completada: [COR-10](../correcciones/COR-10-documentacion-desfasada.md) cerrada. `AGENTS.md` ya no nombra el último módulo, la fila de `datos-prueba` del mapa dice que siembra en cualquier entorno y `docs/arquitectura.md` §5.1 describe la lectura del correo del autor en `AuditCapture.GetAuthorAsync`. Solo documentos: no se corrieron las suites.
 - 2026-12-15: T2 completada, **sin cambios en `src/`**: la variable integrada alcanza (decisión 2). `Fundacion/ForwardedHeadersTests` (4 pruebas): con `FORWARDEDHEADERS_ENABLED`, el límite del login separa a los clientes por `X-Forwarded-For`, solo cuenta la última IP del encabezado (un cliente no puede falsificar la suya) y el `Location` de un `201` sale con `https`; sin la variable, `X-Forwarded-For` se ignora. Ajuste previsto en el plan: `TestClientIpStartupFilter` respeta la IP que ya dieron los encabezados reenviados. Build sin warnings; 1193 unitarias y 1158 de integración en verde. La verificación con el proxy real de Render queda para T5.
+- 2026-12-15: T3 completada. `.github/workflows/ci.yml` (job `build-test`) y PR [#21](https://github.com/FernandoSM123/sistema-matricula-api/pull/21). La CI encontró dos problemas que en el equipo del usuario no se veían, registrados y corregidos en [COR-11](../correcciones/COR-11-paquetes-vulnerables.md): paquetes con vulnerabilidades conocidas (NuGet Audit con la restauración desde cero; paquetes de Microsoft a 10.0.16 y `Microsoft.Bcl.Cryptography` fijado en 10.0.16) y la regla CA2026 del SDK más nuevo de la CI. No hubo fallas propias de Linux: las 1193 unitarias y las 1158 de integración pasan en `ubuntu-latest`, y la suite de integración tarda ~1,5 minutos en lugar de ~4. Verificado: una prueba rota a propósito deja el check en rojo y sube `test-results` como artefacto (corrida 49597392986); revertida, la CI vuelve a verde (corrida 49597782052). Las acciones pasaron a Node 24 (`checkout@v7`, `setup-dotnet@v6`, `upload-artifact@v7`).
 
 ## Objetivo
 

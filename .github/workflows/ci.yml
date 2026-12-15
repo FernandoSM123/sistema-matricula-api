@@ -69,3 +69,77 @@ jobs:
           name: test-results
           path: TestResults/*.trx
           if-no-files-found: ignore
+
+  # Construye la imagen de Render y la prueba de punta a punta: migraciones con el bundle, arranque en Production solo
+  # con variables de entorno, health check y login del administrador inicial. La imagen no se publica.
+  docker:
+    name: docker
+    needs: build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Valores de prueba, no secretos: la BD se descarta al terminar el job.
+      SMOKE_ADMIN_PASSWORD: Humo2026Ci
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Construir la imagen
+        run: docker build -t matricula-api .
+
+      - name: Arrancar el contenedor
+        run: |
+          docker run -d --name api --network host \
+            -e ASPNETCORE_ENVIRONMENT=Production \
+            -e ASPNETCORE_HTTP_PORTS=8080 \
+            -e ASPNETCORE_FORWARDEDHEADERS_ENABLED=true \
+            -e "ConnectionStrings__Matricula=Host=localhost;Port=5432;Database=matricula_smoke;Username=postgres;Password=postgres" \
+            -e "Jwt__Key=$(openssl rand -base64 48)" \
+            -e "AdminSeed__Password=$SMOKE_ADMIN_PASSWORD" \
+            -e Smtp__Host=localhost \
+            matricula-api
+
+      - name: Esperar el health check
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/health; then echo; echo "API lista en ${i}s"; exit 0; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' api)" != "true" ]; then echo "El contenedor se detuvo"; exit 1; fi
+            sleep 1
+          done
+          echo "La API no respondió en 60 s"; exit 1
+
+      - name: Login del administrador inicial
+        run: |
+          status=$(curl -s -o login.json -w '%{http_code}' -X POST http://localhost:8080/api/v1/auth/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"correo\":\"admin@instituto.local\",\"contrasena\":\"$SMOKE_ADMIN_PASSWORD\"}")
+          echo "login: $status"
+          test "$status" = "200"
+          grep -q '"accessToken"' login.json
+
+      - name: Scalar y OpenAPI apagados en Production
+        run: |
+          for path in /scalar /openapi/v1.json; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$path")
+            echo "$path: $status"
+            test "$status" = "404"
+          done
+
+      - name: Log del contenedor
+        if: always()
+        run: docker logs api || true

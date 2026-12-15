@@ -1,0 +1,18 @@
+# Solo src/, Directory.Build.props y .editorconfig entran a la imagen (Dockerfile).
+**/bin/
+**/obj/
+.git/
+.github/
+.claude/
+.agents/
+.vs/
+tests/
+docs/
+specs/
+tasks/
+correcciones/
+explicaciones/
+*.md
+secrets*.json
+docker-compose.yml
+dev.cmd

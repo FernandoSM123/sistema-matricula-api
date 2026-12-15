@@ -50,6 +50,15 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .AllowAnyMethod()
     .WithExposedHeaders(HeaderNames.RetryAfter, HeaderNames.Location)));
 
+// Detrás de un proxy (ASPNETCORE_FORWARDEDHEADERS_ENABLED), la IP del cliente sale de X-Forwarded-For. En Render, que
+// está detrás de Cloudflare, la última IP de ese encabezado es la de Cloudflare: allí se usa CF-Connecting-IP, que
+// Cloudflare llena con la IP real y que el cliente no puede falsificar (SPEC-16-despliegue, decisión 2).
+var encabezadoIpCliente = builder.Configuration["ForwardedHeaders:ClientIpHeader"];
+if (!string.IsNullOrWhiteSpace(encabezadoIpCliente))
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options => options.ForwardedForHeaderName = encabezadoIpCliente);
+}
+
 builder.Services.AddSecurity(builder.Configuration);
 builder.Services.AddRateLimitPolicies();
 

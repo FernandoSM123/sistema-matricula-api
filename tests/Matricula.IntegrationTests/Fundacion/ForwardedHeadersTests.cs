@@ -93,8 +93,34 @@ public class ForwardedHeadersTests(MatriculaApiFactory factory) : IntegrationTes
         Assert.Equal(HttpStatusCode.TooManyRequests, (await PostLoginAsync(client, forwardedFor: NewIp(), connectionIp: conexion)).StatusCode);
     }
 
-    private WebApplicationFactory<Program> WithForwardedHeaders() =>
-        Factory.WithWebHostBuilder(b => b.UseSetting("FORWARDEDHEADERS_ENABLED", "true"));
+    [Fact(DisplayName = "Detrás de Cloudflare el rate limiting usa CF-Connecting-IP y no la última IP de X-Forwarded-For")]
+    [Trait(TestTraits.Endpoint, "POST /api/v1/auth/login")]
+    [Trait(TestTraits.Case, TestCases.SideEffect)]
+    public async Task Login_ClientIpHeader_LimitsByCloudflareIp()
+    {
+        await using var api = WithForwardedHeaders(clientIpHeader: "CF-Connecting-IP");
+        using var client = api.CreateClient();
+        var cliente = NewIp();
+
+        // Como en Render: la última IP de X-Forwarded-For es la del nodo de Cloudflare y cambia en cada petición.
+        for (var i = 0; i < LoginLimit; i++)
+        {
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, (await PostLoginAsync(client, forwardedFor: NewIp(), cloudflareIp: cliente)).StatusCode);
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await PostLoginAsync(client, forwardedFor: NewIp(), cloudflareIp: cliente)).StatusCode);
+        Assert.NotEqual(HttpStatusCode.TooManyRequests, (await PostLoginAsync(client, forwardedFor: NewIp(), cloudflareIp: NewIp())).StatusCode);
+    }
+
+    private WebApplicationFactory<Program> WithForwardedHeaders(string? clientIpHeader = null) =>
+        Factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FORWARDEDHEADERS_ENABLED", "true");
+            if (clientIpHeader is not null)
+            {
+                b.UseSetting("ForwardedHeaders:ClientIpHeader", clientIpHeader);
+            }
+        });
 
     private async Task<HttpClient> LoginAsAdministradorAsync(WebApplicationFactory<Program> api)
     {
@@ -107,7 +133,8 @@ public class ForwardedHeadersTests(MatriculaApiFactory factory) : IntegrationTes
     }
 
     /// <summary>Un login con el cuerpo vacío: responde 400, pero cuenta para el límite, que se aplica antes de validar.</summary>
-    private static async Task<HttpResponseMessage> PostLoginAsync(HttpClient client, string forwardedFor, string? connectionIp = null)
+    private static async Task<HttpResponseMessage> PostLoginAsync(
+        HttpClient client, string forwardedFor, string? connectionIp = null, string? cloudflareIp = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Login, UriKind.Relative))
         {
@@ -117,6 +144,11 @@ public class ForwardedHeadersTests(MatriculaApiFactory factory) : IntegrationTes
         if (connectionIp is not null)
         {
             request.Headers.Add(TestClientIpStartupFilter.HeaderName, connectionIp);
+        }
+
+        if (cloudflareIp is not null)
+        {
+            request.Headers.Add("CF-Connecting-IP", cloudflareIp);
         }
 
         return await client.SendAsync(request);

@@ -118,6 +118,7 @@ Como variable de entorno, cada clave usa `__` en lugar de `:` (por ejemplo `Jwt_
 | `Smtp:User`, `Smtp:Password` | **Sí** | Vacíos | Solo si el servidor SMTP pide autenticación |
 | `Smtp:SenderEmail`, `Smtp:SenderName` | No | `no-responder@instituto.local`, `Sistema de Matrícula` | Remitente de los correos |
 | `Cors:AllowedOrigins` | No | En Development, `http://localhost:5173` | Orígenes de los frontends |
+| `ForwardedHeaders:ClientIpHeader` | No | Vacío (`X-Forwarded-For`) | Solo detrás de un proxy (`ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`): el encabezado con la IP del cliente. En Render, `CF-Connecting-IP` (SPEC-16-despliegue) |
 | `Institute:TimeZone` | No | `America/Costa_Rica` | Zona de la fecha de hoy |
 | `ErrorLog:RetentionDays` | No | `90` | Días que se guarda el registro de errores |
 | `TestData:Enabled` | No | `false` | Activa la siembra de datos de prueba, en cualquier entorno |

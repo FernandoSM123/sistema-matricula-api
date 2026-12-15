@@ -19,7 +19,7 @@ public static class ProblemDetailsAssertions
         Assert.True(response.StatusCode == status, $"Se esperaba {(int)status} y llegó {(int)response.StatusCode}: {cuerpo}");
         Assert.Equal(ContentType, response.Content.Headers.ContentType?.MediaType);
 
-        var problem = JsonDocument.Parse(cuerpo).RootElement.Clone();
+        var problem = JsonElement.Parse(cuerpo);
         Assert.Equal((int)status, problem.GetProperty("status").GetInt32());
         Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("traceId").GetString()), "Falta el traceId.");
         if (code is not null)

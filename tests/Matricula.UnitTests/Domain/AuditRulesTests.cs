@@ -9,7 +9,7 @@ public class AuditRulesTests
 {
     private static KeyValuePair<string, object?> Par(string nombre, object? valor) => new(nombre, valor);
 
-    private static JsonElement Leer(string json) => JsonDocument.Parse(json).RootElement;
+    private static JsonElement Leer(string json) => JsonElement.Parse(json);
 
     private static List<string> Claves(string json) => [.. Leer(json).EnumerateObject().Select(p => p.Name)];
 

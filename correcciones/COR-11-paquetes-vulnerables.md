@@ -15,6 +15,7 @@ El usuario aprobó corregirlo dentro de T3.
 | C-01 | `Microsoft.Extensions.Identity.Core` 10.0.12 | Subir los paquetes de Microsoft al parche 10.0.16 | Completado |
 | C-02 | `Microsoft.Bcl.Cryptography` 10.0.2 (transitivo) | Fijarlo en 10.0.16 con una referencia directa | Completado |
 | C-03 | Acciones de GitHub con Node 20 | Usar las versiones con Node 24 | Completado |
+| C-04 | Regla CA2026 del SDK de la CI | Usar `JsonElement.Parse` | Completado |
 
 ---
 
@@ -44,6 +45,14 @@ El usuario aprobó corregirlo dentro de T3.
 
 **Cambio.** `.github/workflows/ci.yml`.
 
+## C-04: Regla CA2026 del SDK de la CI
+
+**Problema.** La segunda corrida pasó la restauración y falló al compilar con `CA2026` ("usar `JsonElement.Parse` en lugar de `JsonDocument.Parse(...).RootElement`"), en `ProblemDetailsAssertions` y `AuditRulesTests`. La CI instala el último SDK de .NET 10 (`dotnet-version: 10.0.x`), que trae esa regla; el SDK local (10.0.400) no la reporta. Con `AnalysisLevel` `latest-recommended` y las advertencias como errores, una regla nueva del SDK rompe la compilación.
+
+**Decisión.** Corregir las dos líneas con `JsonElement.Parse`, que además no deja un `JsonDocument` sin liberar. Los demás usos de `JsonDocument.Parse` ya lo liberan con `using`. No se fija la versión del SDK con un `global.json`: que la CI use el SDK más nuevo sirve para detectar reglas nuevas antes de que lleguen al equipo del usuario.
+
+**Cambio.** `tests/Matricula.IntegrationTests/Infrastructure/ProblemDetailsAssertions.cs`, `tests/Matricula.UnitTests/Domain/AuditRulesTests.cs`.
+
 ## Verificación
 
 - `dotnet restore --force-evaluate` sin `NU19xx` y `dotnet list package --vulnerable --include-transitive` sin paquetes vulnerables.
@@ -53,3 +62,4 @@ El usuario aprobó corregirlo dentro de T3.
 ## Historial
 
 - 2026-12-15: detectado por la primera corrida de la CI. El usuario aprobó corregirlo en `despliegue` T3. Implementado y verificado en local.
+- 2026-12-15: la segunda corrida de la CI falló al compilar por CA2026 (C-04). Corregido; build en Release sin advertencias y las dos suites en verde en local.

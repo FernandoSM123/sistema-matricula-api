@@ -2,7 +2,7 @@
 
 | Estado | Fecha | Origen | Módulos afectados |
 |---|---|---|---|
-| **Abierto** (plan en revisión: sin aprobar ni implementar) | 2026-12-15 | El primer despliegue en Render ([SPEC-16-despliegue](../specs/SPEC-16-despliegue.md), T5) | `acceso` (correo), `modo-demo` (RN-54), `estudiantes`, `profesores`, `errores` |
+| **Abierto** (plan aprobado, sin implementar) | 2026-12-15 | El primer despliegue en Render ([SPEC-16-despliegue](../specs/SPEC-16-despliegue.md), T5) | `acceso` (correo), `modo-demo` (RN-54), `estudiantes`, `profesores`, `errores` |
 
 ## Contexto
 
@@ -15,8 +15,8 @@ El usuario pidió redactar el plan de esta corrección sin implementarlo todaví
 
 | Punto | Tema | Decisión propuesta | Estado |
 |---|---|---|---|
-| C-01 | Un servidor SMTP que no responde deja la petición colgada y el fallo no se registra | Tiempo de espera propio en `SmtpEmailSender` (`Smtp:TimeoutSeconds`, 15 s) | Propuesto |
-| C-02 | El tope de correos no se distingue de un fallo de envío | Campo nuevo `topeCorreoAlcanzado` en las respuestas que ya traen `correoEnviado` | Propuesto (con una decisión abierta) |
+| C-01 | Un servidor SMTP que no responde deja la petición colgada y el fallo no se registra | Tiempo de espera propio en `SmtpEmailSender` (`Smtp:TimeoutSeconds`, 15 s) | Pendiente |
+| C-02 | El tope de correos no se distingue de un fallo de envío | Campo nuevo `topeCorreoAlcanzado` en las respuestas que ya traen `correoEnviado` | Pendiente |
 
 ---
 
@@ -69,8 +69,8 @@ El usuario pidió redactar el plan de esta corrección sin implementarlo todaví
 - El olvido de contraseña no cambia: responde siempre el mismo mensaje, para no revelar si el correo existe ni el estado del tope.
 - Revelar el tope no es un riesgo: esas respuestas solo las ve un administrador autenticado.
 
-**Decisión abierta (para el usuario).** La forma del contrato:
-- **A. Campo booleano nuevo `topeCorreoAlcanzado`** (recomendada): aditivo, no rompe el SPA y es fácil de leer.
+**Decisión del usuario (2026-12-15): opción A.** La forma del contrato:
+- **A. Campo booleano nuevo `topeCorreoAlcanzado`** (elegida): aditivo, no rompe el SPA y es fácil de leer.
 - **B. Reemplazar `correoEnviado` por un enum `estadoCorreo`** (`Enviado`, `Fallido`, `TopeAlcanzado`): más expresivo, pero rompe el contrato y obliga a cambiar el SPA a la vez.
 
 **Cambio.** `src/Matricula.Application/Email/EmailDispatcher.cs`, un `EmailSendResult` nuevo en `Application/Email`, `CuentaService`, `UsuarioService`, `AdministradorService`, `EstudianteService`, `ProfesorService` y los cuatro *responses*. `AuthService` (olvido y aviso de cambio) ignora el resultado como hoy.
@@ -96,3 +96,4 @@ No hace falta ningún paquete NuGet nuevo ni cambiar el esquema de la BD.
 ## Historial
 
 - 2026-12-15: redactada a partir de lo encontrado en el primer despliegue (SPEC-16, T5). Plan en revisión; el usuario pidió no implementarla todavía.
+- 2026-12-15: el usuario aprobó el plan y eligió la opción A para C-02 (campo nuevo `topeCorreoAlcanzado`). Puntos en Pendiente.

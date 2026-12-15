@@ -19,6 +19,7 @@ public static class ProfesorProjections
         p.Especialidad,
         p.FechaContratacion,
         p.Usuario.Activo,
+        p.Usuario.Proteccion,
         p.FechaCreacion,
         p.Usuario.UltimoIngreso);
 

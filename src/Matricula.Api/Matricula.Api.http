@@ -1,21 +1,22 @@
 @host = http://localhost:5022
 
 # Recorrido de los módulos acceso, sesiones, estudiantes, profesores, catalogos, grupos, matriculas, auditoria y errores. Ejecuta primero el login con tus credenciales: las demás peticiones usan
-# {{token}}. Primer ingreso: login con la temporal de AdminSeed → cambio-obligatorio → login con la nueva.
+# {{token}}. Primer ingreso: login con la contraseña de AdminSeed:Password (definitiva, sin cambio obligatorio).
 
 GET {{host}}/health
 
 ###
 
-# Login (RF-06). Con la contraseña definitiva devuelve también refreshToken y refreshExpiraEn (RF-60). Con la temporal
-# del administrador inicial responde debeCambiarContrasena: true y refreshToken: null (RN-24).
+# Login (RF-06). Con la contraseña definitiva devuelve también refreshToken y refreshExpiraEn (RF-60). Con una temporal
+# responde debeCambiarContrasena: true y refreshToken: null (RN-24). Con Demo:Enabled también entran admin.demo@demo.local,
+# profesor.demo@demo.local y estudiante.demo@demo.local con Demo:Password; cambiarlas responde 409 RN-53 (RF-62).
 # @name login
 POST {{host}}/api/v1/auth/login
 Content-Type: application/json
 
 {
   "correo": "admin@instituto.local",
-  "contrasena": "TuTemporal123"
+  "contrasena": "TuClave123"
 }
 
 ###

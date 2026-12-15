@@ -17,6 +17,7 @@ public class UsuarioService(
     IPasswordHashService hasher,
     IPasswordGenerator passwordGenerator,
     EmailDispatcher emailDispatcher,
+    ICurrentUser currentUser,
     TimeProvider timeProvider,
     ILocalClock localClock)
 {
@@ -26,6 +27,7 @@ public class UsuarioService(
     public async Task<ResendTemporaryPasswordResponse> ResendTemporaryPasswordAsync(int usuarioId, CancellationToken cancellationToken)
     {
         var usuario = await LoadAsync(usuarioId, cancellationToken);
+        usuario.EnsureCanBeChanged(currentUser);
         if (!usuario.Activo)
         {
             throw new BusinessRuleException("RN-29", "La cuenta está desactivada y no puede recibir contraseñas temporales. Reactívela primero.");
@@ -47,6 +49,7 @@ public class UsuarioService(
     public async Task DeactivateAsync(int usuarioId, CancellationToken cancellationToken)
     {
         var usuario = await LoadAsync(usuarioId, cancellationToken);
+        usuario.EnsureCanBeChanged(currentUser);
         if (!usuario.Activo)
         {
             return;
@@ -102,6 +105,7 @@ public class UsuarioService(
     public async Task ReactivateAsync(int usuarioId, CancellationToken cancellationToken)
     {
         var usuario = await LoadAsync(usuarioId, cancellationToken);
+        usuario.EnsureCanBeChanged(currentUser);
         if (usuario.Activo)
         {
             return;

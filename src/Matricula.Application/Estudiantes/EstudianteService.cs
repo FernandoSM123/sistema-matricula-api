@@ -123,6 +123,7 @@ public class EstudianteService(
             .Include(e => e.Usuario)
             .SingleOrDefaultAsync(e => e.Id == id, cancellationToken)
             ?? throw new NotFoundException($"No existe el estudiante {id}.");
+        estudiante.Usuario.EnsureCanBeChanged(currentUser);
 
         var cedula = request.Cedula.Trim();
         if (cedula != estudiante.Cedula
@@ -158,8 +159,11 @@ public class EstudianteService(
         var estudianteId = currentUser.EstudianteId
             ?? throw new ForbiddenException("Su sesión no identifica a un estudiante. Inicie sesión de nuevo.");
 
-        var estudiante = await db.Estudiantes.SingleOrDefaultAsync(e => e.Id == estudianteId, cancellationToken)
+        var estudiante = await db.Estudiantes
+            .Include(e => e.Usuario)
+            .SingleOrDefaultAsync(e => e.Id == estudianteId, cancellationToken)
             ?? throw new NotFoundException("El estudiante ya no existe.");
+        estudiante.Usuario.EnsureCanBeChanged(currentUser); // RN-53: el estudiante de demostración no edita sus datos.
 
         estudiante.UpdateContacto(request.Telefono, request.Direccion);
         await db.SaveChangesAsync(cancellationToken);
@@ -183,6 +187,7 @@ public class EstudianteService(
             .Include(e => e.Usuario)
             .SingleOrDefaultAsync(e => e.Id == id, cancellationToken)
             ?? throw new NotFoundException($"No existe el estudiante {id}.");
+        estudiante.Usuario.EnsureCanBeChanged(currentUser);
 
         if (await db.Matriculas.AnyAsync(m => m.EstudianteId == id, cancellationToken))
         {

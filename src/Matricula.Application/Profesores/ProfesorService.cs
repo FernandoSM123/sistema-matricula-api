@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Matricula.Application.Profesores;
 
-public class ProfesorService(IAppDbContext db, CuentaService cuentaService, UsuarioService usuarioService)
+public class ProfesorService(IAppDbContext db, CuentaService cuentaService, UsuarioService usuarioService, ICurrentUser currentUser)
 {
     /// <summary>
     /// RF-03 y RF-22: crea la cuenta (rol Profesor, temporal de 72 horas) y el registro del profesor en un solo
@@ -80,6 +80,7 @@ public class ProfesorService(IAppDbContext db, CuentaService cuentaService, Usua
             .Include(p => p.Usuario)
             .SingleOrDefaultAsync(p => p.Id == id, cancellationToken)
             ?? throw new NotFoundException($"No existe el profesor {id}.");
+        profesor.Usuario.EnsureCanBeChanged(currentUser);
 
         var cedula = request.Cedula.Trim();
         if (cedula != profesor.Cedula
@@ -127,6 +128,7 @@ public class ProfesorService(IAppDbContext db, CuentaService cuentaService, Usua
             .Include(p => p.Usuario)
             .SingleOrDefaultAsync(p => p.Id == id, cancellationToken)
             ?? throw new NotFoundException($"No existe el profesor {id}.");
+        profesor.Usuario.EnsureCanBeChanged(currentUser);
 
         if (await db.Grupos.AnyAsync(g => g.ProfesorId == id, cancellationToken))
         {

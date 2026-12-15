@@ -20,6 +20,7 @@ Módulo `datos-prueba` del [mapa de módulos](mapa-modulos.md). Siembra datos de
 - 2026-11-16: T5 (matrículas y estados finales) completada, con el cambio del administrador inicial. Se cumplió la verificación de RF-47 pendiente de T4. Ajuste menor: `profesor1` da el primer grupo de los periodos pasado y vigente, para garantizar la tabla de cuentas fijas del punto 6.
 - 2026-11-16: T6 (cierre) completada: README y AGENTS.md al día, tabla de verificación y criterios de éxito cumplidos. **Módulo completado.** La BD de desarrollo queda sembrada.
 - 2026-12-09: corrección posterior al cierre ([COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md)): los periodos se llaman `<año> - <romano> ciclo` (punto 5). También siembra errores de prueba marcados como tales (punto 9, nuevo; deja de estar fuera del alcance) con la cantidad en `TestData:Errores`.
+- 2026-12-14: el módulo [`modo-demo`](SPEC-15-modo-demo.md) cambia dos puntos, a pedido del usuario: la siembra ya no exige `Development` (solo `TestData:Enabled` y una BD sin datos de negocio, para que la demo publicada también tenga datos), y ya no asigna la contraseña de prueba al administrador inicial, que conserva la de `AdminSeed:Password`.
 
 ## Objetivo
 

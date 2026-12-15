@@ -60,7 +60,7 @@ Para que un estudiante se pueda matricular en un grupo, se deben cumplir dos con
 | Estudiante | El propio estudiante, mediante el registro público | La define el estudiante al registrarse |
 | Estudiante | Un administrador, por ejemplo si el estudiante no sabe usar el sistema | Temporal, generada por el sistema y **enviada al correo** de la persona; se debe cambiar en el primer ingreso |
 | Profesor | Solo un administrador | Temporal, generada por el sistema y **enviada al correo** de la persona; se debe cambiar en el primer ingreso |
-| Administrador | Solo otro administrador. El primero se crea automáticamente al instalar el sistema, con datos personales genéricos que luego se actualizan | Temporal, generada por el sistema y **enviada al correo** de la persona; se debe cambiar en el primer ingreso. La del primer administrador se define en la configuración inicial |
+| Administrador | Solo otro administrador. El primero se crea automáticamente al instalar el sistema, con datos personales genéricos que luego se actualizan | Temporal, generada por el sistema y **enviada al correo** de la persona; se debe cambiar en el primer ingreso. El primer administrador recibe en cambio una contraseña definitiva, que se define en la configuración inicial |
 
 > El administrador **nunca ve ni conoce** la contraseña de otra persona. Las contraseñas temporales solo se envían al correo del usuario.
 
@@ -114,7 +114,7 @@ Para que un estudiante se pueda matricular en un grupo, se deben cumplir dos con
 - **RF-04 Registro de administradores por otro administrador:**
   - El administrador proporciona los datos personales del nuevo administrador (cédula, nombre, apellidos, teléfono y correo).
   - El sistema crea a la vez la cuenta y el registro del administrador, con rol Administrador, y genera una contraseña temporal (RF-05).
-  - El primer administrador se crea automáticamente al instalar el sistema, también con una contraseña temporal y con datos personales genéricos (por ejemplo, "John Doe"), que después se actualizan con RF-55.
+  - El primer administrador se crea automáticamente al instalar el sistema, con la contraseña definitiva que se define en la configuración inicial y con datos personales genéricos (por ejemplo, "John Doe"), que después se actualizan con RF-55. Es la cuenta del **propietario** del sistema (RN-53).
 - **RF-05 Generar y enviar una contraseña temporal:**
   - El sistema genera una contraseña aleatoria y la **envía al correo** registrado de la persona.
   - Nadie más la ve; tampoco el administrador.
@@ -179,6 +179,7 @@ Sesión iniciada ─► Vence el token de acceso (15 min) ─► Renovar con el 
   - El listado permite buscar por nombre, cédula o correo y filtrar por estado (activo o inactivo).
   - Se pueden modificar los datos personales y el correo de cualquier administrador, incluido el propio. El nuevo correo no puede pertenecer a otra cuenta (RN-13).
   - Los administradores no se eliminan: se desactivan con RF-14 (RN-30, RN-35).
+- **RF-62 Cuentas de demostración:** el sistema puede incluir una cuenta fija por rol (administrador, profesor y estudiante), con una contraseña conocida, para que cualquier persona lo pruebe. Se habilita en la configuración. Estas cuentas no se pueden modificar (RN-53), y cerrar sesión en ellas termina solo la sesión actual (RN-52).
 
 ### 3.4 Estudiantes
 - **RF-15 Registrar un estudiante:** se hace mediante el registro público (RF-01) o por un administrador (RF-02).
@@ -342,7 +343,9 @@ Sesión iniciada ─► Vence el token de acceso (15 min) ─► Renovar con el 
 | RN-33 | Cada vez que cambia la contraseña de una cuenta, el sistema envía un correo de aviso al usuario. |
 | RN-50 | El token de acceso vence a los **15 minutos**. La sesión dura como máximo **8 horas** desde el inicio de sesión; renovarla no la extiende. Después hay que iniciar sesión de nuevo. |
 | RN-51 | Cada renovación reemplaza el token de renovación por uno nuevo, y el anterior deja de servir. Si alguien usa uno ya reemplazado, el sistema termina esa sesión. |
-| RN-52 | Una sesión no se puede renovar si la cuenta se desactivó, cambió su contraseña o cerró sesión, ni si se inició con una contraseña temporal. Cerrar sesión termina todas las sesiones de la cuenta. |
+| RN-52 | Una sesión no se puede renovar si la cuenta se desactivó, cambió su contraseña o cerró sesión, ni si se inició con una contraseña temporal. Cerrar sesión termina todas las sesiones de la cuenta; en una cuenta de demostración (RF-62), solo la sesión actual. |
+| RN-53 | Las cuentas de demostración (RF-62) no se pueden modificar, desactivar, reactivar ni eliminar, y no pueden cambiar su contraseña ni recibir contraseñas temporales; nadie puede hacerlo, ni siquiera desde la propia cuenta. La cuenta del propietario (el administrador inicial) solo la puede modificar, desactivar o reactivar, o recibir una temporal reenviada, ella misma. |
+| RN-54 | El sistema envía como máximo una cantidad configurable de correos al día (50 por defecto) y al mismo destinatario (3 por defecto). Los que pasan el tope no se envían, y la operación que los pidió se completa igual. |
 
 ### 4.2 Política de eliminación y desactivación
 
@@ -417,6 +420,7 @@ Los registros de auditoría **no cuentan como datos relacionados**: no impiden e
 | Fecha de creación | Fecha en que se creó la cuenta | Sí |
 | Último ingreso | Fecha y hora del último inicio de sesión | No |
 | Fecha del último cambio de contraseña | | No |
+| Protección | Ninguna, Propietario (el administrador inicial) o Demostración (RF-62). Se asigna al crear la cuenta y no se cambia desde el sistema (RN-53) | Sí |
 
 ### 5.2 Estudiante
 | Dato | Descripción | Obligatorio |
@@ -621,6 +625,7 @@ Todos los listados deben permitir búsqueda y filtrado, y deben mostrarse por p�
   - El olvido de contraseña.
   - Los reenvíos del administrador.
   - Los avisos de cambio de contraseña.
+  - Con un tope diario de envíos, en total y por destinatario (RN-54), para que un sistema abierto al público no se use para enviar correos sin límite.
 - **Integridad:**
   - No se pierde información histórica: las matrículas retiradas y los registros inactivos se conservan.
   - No se eliminan datos en cascada ni quedan datos huérfanos. Un registro con datos relacionados no se puede eliminar (ver la sección 4.2).
@@ -629,7 +634,7 @@ Todos los listados deben permitir búsqueda y filtrado, y deben mostrarse por p�
 - **Validación:** el sistema debe rechazar los datos incompletos o inválidos con mensajes claros que indiquen qué dato o qué regla se incumplió.
 - **Concurrencia:** si dos estudiantes intentan tomar el último cupo de un grupo al mismo tiempo, solo uno debe lograrlo.
 - **Usabilidad:** los mensajes de error y de confirmación deben ser comprensibles para el usuario final.
-- **Datos iniciales:** el sistema debe incluir una cuenta de administrador inicial para poder empezar a usarse. Esa cuenta tiene una contraseña temporal que se debe cambiar en el primer ingreso, y datos personales genéricos (por ejemplo, "John Doe") que se actualizan después (RF-55).
+- **Datos iniciales:** el sistema debe incluir una cuenta de administrador inicial para poder empezar a usarse. Esa cuenta, la del propietario (RN-53), tiene la contraseña definitiva que se define en la configuración, y datos personales genéricos (por ejemplo, "John Doe") que se actualizan después (RF-55). Opcionalmente, también incluye las cuentas de demostración (RF-62).
 
 ---
 

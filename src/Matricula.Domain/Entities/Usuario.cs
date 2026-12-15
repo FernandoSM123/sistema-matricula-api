@@ -43,6 +43,7 @@ public class Usuario : EntidadBase
     public int? CreadoPorId { get; init; }
     public DateTimeOffset? UltimoIngreso { get; private set; }
     public DateTimeOffset? FechaCambioContrasena { get; private set; }
+    public ProteccionCuenta Proteccion { get; private set; } = ProteccionCuenta.Ninguna;
 
     /// <summary>
     /// Único punto de normalización del correo: login, olvido, registro y edición comparan con este valor.
@@ -108,6 +109,21 @@ public class Usuario : EntidadBase
     public void RecordTemporaryPasswordLogin(DateTimeOffset ahora) => UltimoIngreso = ahora;
 
     public void ChangeCorreo(string correo) => Correo = NormalizeCorreo(correo);
+
+    /// <summary>
+    /// RN-53: la asignan solo las siembras (administrador inicial y cuentas de demostración).
+    /// </summary>
+    public void Protect(ProteccionCuenta proteccion) => Proteccion = proteccion;
+
+    /// <summary>
+    /// RN-53: una cuenta de demostración no la cambia nadie; la del propietario, solo ella misma.
+    /// </summary>
+    public bool CanBeChangedBy(int? usuarioActualId) => Proteccion switch
+    {
+        ProteccionCuenta.Ninguna => true,
+        ProteccionCuenta.Propietario => usuarioActualId == Id,
+        _ => false,
+    };
 
     public void Deactivate()
     {

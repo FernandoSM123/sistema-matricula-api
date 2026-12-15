@@ -30,10 +30,15 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
     public DateOnly Today => factory.Services.GetRequiredService<ILocalClock>().Today();
 
     public async Task<Administrador> CreateAdministradorAsync(
-        bool activo = true, string? correo = null, string? nombre = null, string apellidos = "Prueba", string? cedula = null)
+        bool activo = true,
+        string? correo = null,
+        string? nombre = null,
+        string apellidos = "Prueba",
+        string? cedula = null,
+        ProteccionCuenta proteccion = ProteccionCuenta.Ninguna)
     {
         var n = Next();
-        var usuario = await NewUsuarioAsync(correo ?? $"admin{n}@pruebas.local", Rol.Administrador, activo);
+        var usuario = await NewUsuarioAsync(correo ?? $"admin{n}@pruebas.local", Rol.Administrador, activo, proteccion);
         var administrador = new Administrador(usuario, cedula ?? $"A{n}", nombre ?? $"Admin{n}", apellidos, "88880000");
         await SaveAsync(db => db.Administradores.Add(administrador));
         return administrador;
@@ -45,20 +50,26 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
         string? especialidad = "Programación",
         string? nombre = null,
         string apellidos = "Prueba",
-        string? cedula = null)
+        string? cedula = null,
+        ProteccionCuenta proteccion = ProteccionCuenta.Ninguna)
     {
         var n = Next();
-        var usuario = await NewUsuarioAsync(correo ?? $"profesor{n}@pruebas.local", Rol.Profesor, activo);
+        var usuario = await NewUsuarioAsync(correo ?? $"profesor{n}@pruebas.local", Rol.Profesor, activo, proteccion);
         var profesor = new Profesor(usuario, cedula ?? $"P{n}", nombre ?? $"Profesor{n}", apellidos, "88880000", especialidad, null);
         await SaveAsync(db => db.Profesores.Add(profesor));
         return profesor;
     }
 
     public async Task<Estudiante> CreateEstudianteAsync(
-        bool activo = true, string? correo = null, string? nombre = null, string apellidos = "Prueba", string? cedula = null)
+        bool activo = true,
+        string? correo = null,
+        string? nombre = null,
+        string apellidos = "Prueba",
+        string? cedula = null,
+        ProteccionCuenta proteccion = ProteccionCuenta.Ninguna)
     {
         var n = Next();
-        var usuario = await NewUsuarioAsync(correo ?? $"estudiante{n}@pruebas.local", Rol.Estudiante, activo);
+        var usuario = await NewUsuarioAsync(correo ?? $"estudiante{n}@pruebas.local", Rol.Estudiante, activo, proteccion);
         var estudiante = new Estudiante(usuario, cedula ?? $"E{n}", nombre ?? $"Estudiante{n}", apellidos, "88880000", null, null, Today);
         await SaveAsync(db => db.Estudiantes.Add(estudiante));
         return estudiante;
@@ -277,10 +288,11 @@ public sealed class TestDataBuilder(MatriculaApiFactory factory)
         }
     }
 
-    private async Task<Usuario> NewUsuarioAsync(string correo, Rol rol, bool activo)
+    private async Task<Usuario> NewUsuarioAsync(string correo, Rol rol, bool activo, ProteccionCuenta proteccion)
     {
         var usuario = new Usuario(correo, rol, OrigenRegistro.Administrador);
         usuario.SetPassword(await PasswordHashAsync(), factory.Clock.GetUtcNow());
+        usuario.Protect(proteccion);
         if (!activo)
         {
             usuario.Deactivate();

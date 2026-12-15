@@ -64,7 +64,7 @@ Este documento fija las pautas de arquitectura y las buenas prácticas para la A
 - `Persistence/Audit/`: la captura de los cambios para la auditoría (RF-56), que usa `AppDbContext.SaveChangesAsync` (ver §5.1).
 - `Persistence/ErrorLog/`: el registro de los errores inesperados (RF-58), con un `AppDbContext` de un scope aparte, y la depuración de los antiguos (RN-49) (ver §5.2).
 - `Email/`: `SmtpEmailSender` (MailKit), que implementa `IEmailSender`.
-- `Security/` (generador de contraseñas temporales y hash), `Time/` (fecha local), `Seed/` (administrador inicial) y `Seed/TestData/` (datos de prueba).
+- `Security/` (generador de contraseñas temporales y hash), `Time/` (fecha local), `Seed/` (administrador inicial y cuentas de demostración) y `Seed/TestData/` (datos de prueba).
 - `DependencyInjection.cs`: `AddInfrastructure()` registra el `DbContext`, el correo y las opciones.
 
 **Matricula.Api**: entrada HTTP. Depende de Application, y de Infrastructure solo para el registro en `Program.cs`.
@@ -137,7 +137,7 @@ Son dos piezas distintas que trabajan juntas.
 ## 4. Buenas prácticas de .NET
 - `<Nullable>enable</Nullable>`, `ImplicitUsings`, y advertencias como errores en un `Directory.Build.props` común. Añade un `.editorconfig`.
 - **Async en todo** y propaga `CancellationToken` desde el controller hasta EF.
-- **Options pattern** para la configuración tipada: `JwtOptions`, `SmtpOptions`, `AdminSeedOptions`, `InstituteOptions`, `ErrorLogOptions`, `TestDataOptions`. Los secretos van en **user-secrets** o en variables de entorno, nunca en `appsettings.json`.
+- **Options pattern** para la configuración tipada: `JwtOptions`, `SmtpOptions`, `AdminSeedOptions`, `InstituteOptions`, `ErrorLogOptions`, `TestDataOptions`, `DemoOptions`, `EmailLimitOptions`. Los secretos van en **user-secrets** o en variables de entorno, nunca en `appsettings.json`.
 - **Manejo global de errores** con `IExceptionHandler` + `AddProblemDetails()`. Excepciones propias y pocas: `NotFoundException`, `BusinessRuleException(code, mensaje)`, `ConflictException` y `ForbiddenException`. Cada una se mapea a un status. *(Alternativa: un `Result<T>`. Las excepciones son más simples para este tamaño.)*
 - **Validación en dos niveles:**
   - FluentValidation revisa el formato del DTO: obligatorios, longitudes, política de contraseña RN-26, `HoraFin > HoraInicio` RN-15 y fechas RN-16.
@@ -266,6 +266,13 @@ Así las reglas puras se prueban con tests unitarios sin BD, y los servicios orq
   - `RefreshToken` no hereda de `EntidadBase`: no se audita (RN-46). Las vencidas de una cuenta se borran al iniciar sesión y todas al eliminar a su estudiante o profesor, con el change tracker, sin `BackgroundService` ni `ExecuteDelete`.
 - Contraseñas temporales con `RandomNumberGenerator` que cumplan RN-26. Los correos se envían **después** de un `SaveChanges` exitoso.
 - RN-28: el endpoint de olvido de contraseña siempre responde `200` con el mismo mensaje.
+- **Cuentas protegidas (RN-53, RF-62; módulo `modo-demo`):** `Usuario.Proteccion` (`ProteccionCuenta`: `Ninguna`, `Propietario`, `Demo`) se asigna solo en las siembras y no existe endpoint para cambiarla.
+  - `Usuario.CanBeChangedBy(usuarioActualId)` decide: `Ninguna` lo permite a cualquiera, `Propietario` solo a la propia cuenta y `Demo` a nadie. Los servicios lo aplican con `CuentaGuards.EnsureCanBeChanged(usuario, currentUser)` justo después de cargar la cuenta, antes de cualquier retorno idempotente, y responde `409` con `code: "RN-53"`.
+  - Lo usan las operaciones de cuenta (desactivar, reactivar, reenviar la temporal), las modificaciones y eliminaciones de administradores, estudiantes y profesores, `cambiar-contrasena` y `datos-contacto`. El olvido de contraseña no hace nada en una cuenta `Demo` y responde lo mismo (RN-28).
+  - Las respuestas de administrador, estudiante, profesor y perfil incluyen `proteccion`, para que el SPA oculte las acciones bloqueadas.
+  - El propietario es el administrador inicial (`AdminSeed:Password`, contraseña definitiva que solo se usa al crearlo). Las cuentas `Demo` las crea `DemoSeedService` con `Demo:Password`, después de los datos de prueba.
+- **Logout por sesión en las cuentas `Demo` (RN-52):** el token de acceso lleva el claim `sid` con la `FamilyId` de su refresh token (`ICurrentUser.SessionId`). En una cuenta `Demo`, el logout anula solo esa familia y no regenera el stamp, para no cerrar las sesiones de los demás visitantes; su token de acceso sirve hasta que vence. En las demás cuentas, el logout sigue cerrando todas las sesiones.
+- **Topes de correo (RN-54):** `EmailDispatcher` consulta `IEmailQuota` antes de cada envío. `MemoryEmailQuota` (singleton, en memoria) cuenta por día local en total y por destinatario, con `EmailLimits:DailyTotal` (50) y `EmailLimits:DailyPerRecipient` (3), validados al arrancar. Sin cupo, no envía, escribe un `LogWarning` y devuelve `false`, sin `RegistroError`. Un envío fallido consume cupo; uno rechazado por el tope, no.
 
 ## 8. Convenciones
 

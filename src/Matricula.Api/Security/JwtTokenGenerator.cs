@@ -68,6 +68,10 @@ public class JwtTokenGenerator(IOptions<JwtOptions> options, TimeProvider timePr
         {
             claims[TokenClaims.ProfesorId] = profesorId.ToString(CultureInfo.InvariantCulture);
         }
+        if (datos.SessionId is { } sessionId)
+        {
+            claims[TokenClaims.SessionId] = sessionId.ToString();
+        }
 
         var descriptor = new SecurityTokenDescriptor
         {

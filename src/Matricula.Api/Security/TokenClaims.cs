@@ -16,4 +16,8 @@ public static class TokenClaims
     // Los añaden los módulos estudiantes y profesores al login.
     public const string EstudianteId = "estudiante_id";
     public const string ProfesorId = "profesor_id";
+
+    // Familia del refresh token emitido con el token (RF-60). El logout de una cuenta de demostración anula solo
+    // esa sesión (RN-52). No existe en los tokens de un ingreso con temporal.
+    public const string SessionId = "sid";
 }

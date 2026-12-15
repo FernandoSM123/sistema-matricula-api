@@ -53,12 +53,24 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
 
+        // RN-54: una sola cuota para toda la API, por eso singleton.
+        services.AddOptions<EmailLimitOptions>()
+            .Bind(configuration.GetSection(EmailLimitOptions.SectionName))
+            .Validate(o => o.IsValid(), EmailLimitOptions.ValidationMessage)
+            .ValidateOnStart();
+        services.AddSingleton<MemoryEmailQuota>();
+        services.AddSingleton<IEmailQuota>(sp => sp.GetRequiredService<MemoryEmailQuota>());
+
         services.AddOptions<AdminSeedOptions>().Bind(configuration.GetSection(AdminSeedOptions.SectionName));
         services.AddScoped<AdminSeedService>();
 
         // Sin ValidateOnStart: las opciones se validan solo cuando la siembra va a ejecutarse (spec datos-prueba).
         services.AddOptions<TestDataOptions>().Bind(configuration.GetSection(TestDataOptions.SectionName));
         services.AddScoped<TestDataSeedService>();
+
+        // Igual que los datos de prueba: Demo:Password se valida solo si Demo:Enabled está activo (SPEC-15, RF-62).
+        services.AddOptions<DemoOptions>().Bind(configuration.GetSection(DemoOptions.SectionName));
+        services.AddScoped<DemoSeedService>();
 
         return services;
     }

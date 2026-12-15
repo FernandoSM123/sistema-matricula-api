@@ -1,3 +1,5 @@
+using Matricula.Domain.Enums;
+
 namespace Matricula.Application.Administradores;
 
 /// <summary>
@@ -12,5 +14,6 @@ public record AdministradorResponse(
     string Telefono,
     string Correo,
     bool Activo,
+    ProteccionCuenta Proteccion,
     DateTimeOffset FechaCreacion,
     DateTimeOffset? UltimoIngreso);

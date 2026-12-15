@@ -13,4 +13,5 @@ internal sealed class NoCurrentUser : ICurrentUser
     public int? ProfesorId => null;
     public bool IsAuthenticated => false;
     public bool DebeCambiarContrasena => false;
+    public Guid? SessionId => null;
 }

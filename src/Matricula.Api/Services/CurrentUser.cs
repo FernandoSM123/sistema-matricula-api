@@ -14,6 +14,7 @@ public class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUse
     public int? EstudianteId => ReadInt(TokenClaims.EstudianteId);
     public int? ProfesorId => ReadInt(TokenClaims.ProfesorId);
     public bool DebeCambiarContrasena => User?.HasClaim(c => c.Type == TokenClaims.DebeCambiarContrasena) ?? false;
+    public Guid? SessionId => Guid.TryParse(User?.FindFirstValue(TokenClaims.SessionId), out var valor) ? valor : null;
 
     private int? ReadInt(string claim) =>
         int.TryParse(User?.FindFirstValue(claim), out var valor) ? valor : null;

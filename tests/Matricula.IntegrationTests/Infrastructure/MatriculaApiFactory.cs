@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 
 using Matricula.Application.Abstractions;
+using Matricula.Infrastructure.Email;
 using Matricula.Infrastructure.Persistence.ErrorLog;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -19,8 +20,11 @@ namespace Matricula.IntegrationTests.Infrastructure;
 /// </summary>
 public sealed class MatriculaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    /// <summary>Contraseña temporal del administrador inicial que siembra la API al arrancar; no es un secreto real.</summary>
-    public const string AdminSeedTemporaryPassword = "Semilla2026";
+    /// <summary>Contraseña del administrador inicial (propietario) que siembra la API al arrancar; no es un secreto real.</summary>
+    public const string AdminSeedPassword = "Semilla2026";
+
+    /// <summary>Contraseña de las cuentas de demostración. La siembra de arranque no las crea (Demo:Enabled = false).</summary>
+    public const string DemoPassword = "Demostracion2026";
 
     public TestDatabase Database { get; } = new();
 
@@ -39,6 +43,7 @@ public sealed class MatriculaApiFactory : WebApplicationFactory<Program>, IAsync
         await Database.ResetAsync();
         Email.Reset();
         Clock.Reset();
+        Services.GetRequiredService<MemoryEmailQuota>().Reset();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -51,7 +56,12 @@ public sealed class MatriculaApiFactory : WebApplicationFactory<Program>, IAsync
         // al registrar los servicios (supuesto 3 de la spec; lo confirma InfrastructureTests).
         builder.UseSetting("ConnectionStrings:Matricula", Database.ConnectionString);
         builder.UseSetting("Jwt:Key", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
-        builder.UseSetting("AdminSeed:TemporaryPassword", AdminSeedTemporaryPassword);
+        builder.UseSetting("AdminSeed:Password", AdminSeedPassword);
+        builder.UseSetting("Demo:Enabled", "false");
+        builder.UseSetting("Demo:Password", DemoPassword);
+        // Topes altos: la suite manda muchos correos. Los topes bajos se prueban en Correo/EmailQuotaTests (RN-54).
+        builder.UseSetting("EmailLimits:DailyTotal", "100000");
+        builder.UseSetting("EmailLimits:DailyPerRecipient", "100000");
         builder.UseSetting("Smtp:Host", "smtp.pruebas.invalid");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
 

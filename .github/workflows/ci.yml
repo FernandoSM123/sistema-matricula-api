@@ -132,10 +132,13 @@ jobs:
           test "$status" = "200"
           grep -q '"accessToken"' login.json
 
+      # Sin token, cualquier ruta que no existe responde 401 por la política de respaldo (Policies.cs); con el token
+      # del login, 404. En Development, Scalar y el OpenAPI son anónimos y responden 200.
       - name: Scalar y OpenAPI apagados en Production
         run: |
+          token=$(sed -E 's/.*"accessToken":"([^"]+)".*/\1/' login.json)
           for path in /scalar /openapi/v1.json; do
-            status=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$path")
+            status=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" "http://localhost:8080$path")
             echo "$path: $status"
             test "$status" = "404"
           done

@@ -35,3 +35,4 @@ Si un ajuste cambia el alcance de un módulo, también se anota en el historial 
 | [COR-09](COR-09-content-type-validacion.md) | Los 400 de validación salen como `application/json` (detectado en SPEC-14-pruebas-integracion T3) | 2026-12-09 | Cerrado | 1 completado |
 | [COR-10](COR-10-documentacion-desfasada.md) | Frases desfasadas en la documentación viva (dentro de SPEC-16-despliegue) | 2026-12-15 | Cerrado | 3 completados |
 | [COR-11](COR-11-paquetes-vulnerables.md) | Paquetes NuGet con vulnerabilidades conocidas y una regla nueva del analizador (detectado por la CI en SPEC-16-despliegue T3) | 2026-12-15 | Cerrado | 4 completados |
+| [COR-12](COR-12-fallos-de-correo.md) | Fallos de correo que no se registran y un tope que parece un fallo (detectado en SPEC-16-despliegue T5) | 2026-12-15 | Abierto | 2 propuestos, sin aprobar |

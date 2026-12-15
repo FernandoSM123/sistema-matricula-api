@@ -2,7 +2,7 @@
 
 | Estado | Fecha | Origen | Módulos afectados |
 |---|---|---|---|
-| **Abierto** (plan aprobado, sin implementar) | 2026-12-15 | El primer despliegue en Render ([SPEC-16-despliegue](../specs/SPEC-16-despliegue.md), T5) | `acceso` (correo), `modo-demo` (RN-54), `estudiantes`, `profesores`, `errores` |
+| **Abierto** (implementado; falta la verificación en Render) | 2026-12-15 | El primer despliegue en Render ([SPEC-16-despliegue](../specs/SPEC-16-despliegue.md), T5) | `acceso` (correo), `modo-demo` (RN-54), `estudiantes`, `profesores`, `errores` |
 
 ## Contexto
 
@@ -13,10 +13,10 @@ En el primer despliegue, los correos de las contraseñas temporales no llegaban.
 
 El usuario pidió redactar el plan de esta corrección sin implementarlo todavía.
 
-| Punto | Tema | Decisión propuesta | Estado |
+| Punto | Tema | Decisión | Estado |
 |---|---|---|---|
-| C-01 | Un servidor SMTP que no responde deja la petición colgada y el fallo no se registra | Tiempo de espera propio en `SmtpEmailSender` (`Smtp:TimeoutSeconds`, 15 s) | Pendiente |
-| C-02 | El tope de correos no se distingue de un fallo de envío | Campo nuevo `topeCorreoAlcanzado` en las respuestas que ya traen `correoEnviado` | Pendiente |
+| C-01 | Un servidor SMTP que no responde deja la petición colgada y el fallo no se registra | Tiempo de espera propio en `SmtpEmailSender` (`Smtp:TimeoutSeconds`, 15 s) | Implementado |
+| C-02 | El tope de correos no se distingue de un fallo de envío | Campo nuevo `topeCorreoAlcanzado` en las respuestas que ya traen `correoEnviado` | Implementado |
 
 ---
 
@@ -46,7 +46,7 @@ El usuario pidió redactar el plan de esta corrección sin implementarlo todaví
 **Pruebas.** En `tests/Matricula.IntegrationTests`, una clase nueva para el envío real con un servidor que no responde:
 - Un `TcpListener` en `127.0.0.1`, con un puerto libre, que acepta la conexión y nunca envía el saludo SMTP. No usa Docker ni servicios externos.
 - La factory reemplaza el `FakeEmailSender` por el `SmtpEmailSender` real apuntando a ese puerto, con `Smtp:TimeoutSeconds = 1`.
-- Crear un profesor: responde `201` con `correoEnviado: false`, en menos de unos segundos, y queda un `RegistroError` de origen `Correo` con el destinatario en la descripción y sin el contenido del correo (RN-47).
+- Crear un estudiante: responde `201` con `correoEnviado: false` en segundos (MailKit aplica `Timeout` también a las operaciones asíncronas), y queda un `RegistroError` de origen `Correo` con el destinatario en la descripción y sin el contenido del correo (RN-47).
 - Una prueba de la validación: `Smtp:TimeoutSeconds = 0` impide arrancar.
 
 **Documentos afectados.** `README.md` (tabla de claves: `Smtp:TimeoutSeconds`), `docs/arquitectura.md` (la sección del correo), `tasks/14-pruebas-integracion/cobertura.md` y el historial de `specs/SPEC-16-despliegue.md`.
@@ -97,3 +97,5 @@ No hace falta ningún paquete NuGet nuevo ni cambiar el esquema de la BD.
 
 - 2026-12-15: redactada a partir de lo encontrado en el primer despliegue (SPEC-16, T5). Plan en revisión; el usuario pidió no implementarla todavía.
 - 2026-12-15: el usuario aprobó el plan y eligió la opción A para C-02 (campo nuevo `topeCorreoAlcanzado`). Puntos en Pendiente.
+- 2026-12-15: C-01 implementado (`6bcf5c8`): `Smtp:TimeoutSeconds` (15, validado entre 1 y 300) en `SmtpOptions` y `SmtpClient.Timeout`; `Correo/SmtpTimeoutTests` con un `TcpListener` local que no responde (falla en ~1 s con el plazo de 1 s y deja el `RegistroError`) y la validación al arrancar. No hizo falta un `CancellationTokenSource`: MailKit respeta `Timeout` en las operaciones asíncronas.
+- 2026-12-15: C-02 implementado (`30c8254`): `EmailSendResult` (`Sent`, `Failed`, `QuotaExceeded`) en `EmailDispatcher` y `topeCorreoAlcanzado` en las cuatro respuestas. Prueba nueva en `Correo/EmailQuotaTests` (creación con el tope total agotado) y las pruebas existentes de creación y reenvío comprueban `topeCorreoAlcanzado: false`. Build sin advertencias; 1193 unitarias y 1162 de integración en verde. Falta la verificación en Render.

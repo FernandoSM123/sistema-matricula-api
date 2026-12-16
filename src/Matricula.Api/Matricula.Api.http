@@ -1,4 +1,7 @@
 @host = http://localhost:5022
+# API publicada (README, § Despliegue): @host = https://sistema-matricula-api.onrender.com
+# Allí Scalar está apagado, la primera petición tras 15 minutos sin uso tarda en despertar la API y el login usa las
+# cuentas de demostración (Demo:Password) o la del propietario (AdminSeed:Correo).
 
 # Recorrido de los módulos acceso, sesiones, estudiantes, profesores, catalogos, grupos, matriculas, auditoria y errores. Ejecuta primero el login con tus credenciales: las demás peticiones usan
 # {{token}}. Primer ingreso: login con la contraseña de AdminSeed:Password (definitiva, sin cambio obligatorio).

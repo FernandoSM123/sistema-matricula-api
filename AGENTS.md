@@ -28,7 +28,9 @@ dotnet ef database update --project src/Matricula.Infrastructure --startup-proje
 
 Datos de prueba (en cualquier entorno): `TestData:Enabled` y `TestData:Password` en user-secrets o variables de entorno; solo siembran sobre una BD sin datos de negocio. Detalle en `README.md` y `specs/SPEC-10-datos-prueba.md`. Modo demo: `AdminSeed:Password` (propietario), `Demo:Enabled` y `Demo:Password` (cuentas de demostración) y `EmailLimits:*` (topes de correo); detalle en `README.md` y `specs/SPEC-15-modo-demo.md`.
 
-Entorno: PostgreSQL y smtp4dev instalados localmente; **no se usa Docker** (el `docker-compose.yml` es solo una alternativa opcional).
+Entorno: PostgreSQL y smtp4dev instalados localmente; **no se usa Docker** (el `docker-compose.yml` es solo una alternativa opcional, y el `Dockerfile` solo construye la imagen que se publica en Render).
+
+CI/CD (`.github/workflows/ci.yml`, `specs/SPEC-16-despliegue.md`): en cada pull request hacia `main` corre lo mismo que `dotnet build` y las dos suites (en Linux, `-c Release`) y prueba la imagen Docker; al mezclar a `main`, despliega en Render. Detalle en `README.md` § Despliegue.
 
 ## Estructura
 `src/Matricula.Domain` → entidades, enums, reglas puras · `src/Matricula.Application` → servicios por funcionalidad, DTOs, validadores · `src/Matricula.Infrastructure` → EF Core, correo, seed (`Seed/`: administrador inicial; `Seed/TestData/`: datos de prueba con Bogus) · `src/Matricula.Api` → controllers, middleware. Dependencias: `Api → Application → Domain`, `Infrastructure → Application`.
@@ -46,6 +48,7 @@ Entorno: PostgreSQL y smtp4dev instalados localmente; **no se usa Docker** (el `
 - `async` + `CancellationToken` de punta a punta; `TimeProvider` en lugar de `DateTime.Now`; `ILocalClock.Today()` para la fecha de hoy (zona de `Institute:TimeZone`), nunca la fecha UTC.
 - Tests, en dos suites:
   - `tests/Matricula.UnitTests`: las reglas puras del dominio, sin BD.
+- `main` está protegida: los cambios llegan por pull request, con los checks `build-test` y `docker` en verde. Una mezcla a `main` se despliega sola en la API publicada.
   - `tests/Matricula.IntegrationTests`: los endpoints por HTTP con `WebApplicationFactory` sobre PostgreSQL real (`matricula_tests`), con correo y reloj falsos. Cada endpoint nuevo o regla nueva se agrega a la matriz `tasks/14-pruebas-integracion/cobertura.md` y a su clase de prueba, siguiendo la lista de verificación de `tests/Matricula.IntegrationTests/README.md`.
 - `dotnet build` sin warnings y las dos suites en verde antes de dar una tarea por terminada.
 
@@ -63,7 +66,7 @@ Entorno: PostgreSQL y smtp4dev instalados localmente; **no se usa Docker** (el `
 - Escribir con `ExecuteUpdate`, `ExecuteDelete`, SQL manual o el `SaveChanges` síncrono: se saltan la auditoría (RN-42). Toda escritura pasa por el change tracker y `SaveChangesAsync`. **Única excepción:** `ExecuteDeleteAsync` en `ErrorLogPurgeService`, para depurar `registro_error` (RN-49), que no se audita. No se extiende a ninguna otra tabla ni operación. **En las pruebas**, el `TRUNCATE` de `tests/Matricula.IntegrationTests/Infrastructure/TestDatabase.cs` vacía la BD de pruebas antes de cada prueba; es el único SQL manual del repositorio y no se usa fuera de esa clase.
 - Registrar la auditoría a mano desde un servicio, o modificar o eliminar registros de auditoría (RN-43): la captura es automática en `AppDbContext.SaveChangesAsync`.
 - Guardar en el registro de errores el body, los headers (en especial `Authorization`) o el query string de una petición (RN-47); registrar errores con el `AppDbContext` de la petición, en lugar de uno de un scope aparte; o dejar que una excepción del registro o de la depuración llegue al usuario o detenga la API (RN-48). Los errores se registran solo con `IErrorRecorder`, desde `GlobalExceptionHandler` y `EmailDispatcher`; la única excepción son los errores de prueba de la siembra (`RegistroErrorSeeder`, solo en la siembra de datos de prueba, COR-07).
-- Guardar o registrar en logs contraseñas o temporales; poner secretos en `appsettings*.json` (usar user-secrets).
+- Guardar o registrar en logs contraseñas o temporales; poner secretos en `appsettings*.json` (usar user-secrets). Los secretos de producción viven solo en las variables de entorno de Render y en los secretos de GitHub: el repositorio es público.
 
 ## Flujo de trabajo
 Usar la skill **spec-driven-development**: mapa de capacidades → `specs/SPEC-<nn>-<modulo>.md` → `tasks/<nn>-<modulo>/plan.md` → `tasks/<nn>-<modulo>/todo.md` → implementación tarea por tarea, con aprobación en cada fase. Commits pequeños que citen RF/RN cuando aplique.

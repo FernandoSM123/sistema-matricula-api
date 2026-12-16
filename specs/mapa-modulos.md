@@ -40,7 +40,7 @@
 | `cambios-estado` | [Aprobada](SPEC-13-cambios-estado.md) | [Aprobado](../tasks/13-cambios-estado/plan.md) | [Aprobadas](../tasks/13-cambios-estado/todo.md) | 4/4 | Completado |
 | `pruebas-integracion` | [Aprobada](SPEC-14-pruebas-integracion.md) | [Aprobado](../tasks/14-pruebas-integracion/plan.md) | [Aprobadas](../tasks/14-pruebas-integracion/todo.md) | 13/13 | Completado |
 | `modo-demo` | [Aprobada](SPEC-15-modo-demo.md) | [Aprobado](../tasks/15-modo-demo/plan.md) | [Aprobadas](../tasks/15-modo-demo/todo.md) | 8/8 | Completado |
-| `despliegue` | [Aprobada](SPEC-16-despliegue.md) | [Aprobado](../tasks/16-despliegue/plan.md) | [Aprobadas](../tasks/16-despliegue/todo.md) | 5/7 | En implementación |
+| `despliegue` | [Aprobada](SPEC-16-despliegue.md) | [Aprobado](../tasks/16-despliegue/plan.md) | [Aprobadas](../tasks/16-despliegue/todo.md) | 7/7 | Completado |
 
 **Correcciones transversales** (no son módulos: cambian una regla de la arquitectura y renombran lo construido):
 
@@ -151,3 +151,9 @@ Verificaciones que un módulo no pudo hacer por falta de datos o endpoints. Se c
     - **El propietario** se crea con la contraseña definitiva de `AdminSeed:Password` (antes una temporal); la puede cambiar desde la API, y vuelve al valor de la clave si se reinicia la BD.
     - **Topes de correo** configurables (50 al día y 3 por destinatario), para todas las cuentas.
     - **Los datos de prueba ya no exigen `Development`** (ajuste de la decisión 13).
+20. **Despliegue** (2026-12-15, módulo [`despliegue`](SPEC-16-despliegue.md)). Publicar la API gratis y automatizar su verificación y su despliegue:
+    - **CI en GitHub Actions** en cada PR hacia `main` (compilación sin warnings, las dos suites con PostgreSQL como *service container* del runner y una prueba de humo de la imagen) y **CD** en cada push a `main` con todo en verde. `main` está protegida.
+    - **Render** (API, en Docker), **Neon** (PostgreSQL) y **Brevo** (SMTP por el puerto 2525, porque Render gratis bloquea 25, 465 y 587). Las migraciones las aplica un EF bundle al arrancar el contenedor.
+    - **Scalar y el OpenAPI siguen solo en `Development`.** La demo publicada siembra los datos de prueba y las cuentas de demostración.
+    - **Encabezados reenviados** con la variable integrada de ASP.NET Core, y la IP del cliente desde `CF-Connecting-IP`, porque delante de Render está Cloudflare.
+    - Docker solo construye la imagen publicada: el desarrollo y las pruebas siguen sin Docker.

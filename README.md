@@ -311,7 +311,7 @@ Todo endpoint exige un token, salvo estos, que tienen un límite de peticiones p
 | `POST /api/v1/auth/olvido-contrasena` | 5 cada 15 minutos |
 | `POST /api/v1/estudiantes/registro` (registro público de estudiantes) | 10 cada 15 minutos |
 
-También están abiertos, sin límite, las consultas públicas de solo lectura `GET /api/v1/oferta-academica` y `GET /api/v1/periodos/vigente` (COR-01), además de `/health`, OpenAPI y Scalar.
+También están abiertos, sin límite, las consultas públicas de solo lectura `GET /api/v1/oferta-academica` y `GET /api/v1/periodos/vigente` (COR-01), además de `/health`, y en `Development` OpenAPI y Scalar (en `Production` están apagados).
 
 ## Migraciones
 
@@ -344,3 +344,88 @@ Las dos suites deben quedar en verde antes de cerrar una tarea. Para revisar a m
 ## Docker (opcional)
 
 `docker-compose.yml` levanta PostgreSQL (:5432) y smtp4dev (:2525, web :5080) con `docker compose up -d`, como alternativa a instalarlos localmente. No es necesario para desarrollar.
+
+El `Dockerfile` de la raíz no es para desarrollar: construye la imagen que se publica en Render (ver *Despliegue*).
+
+## Despliegue
+
+La API está publicada en **https://sistema-matricula-api.onrender.com** con planes gratuitos. El detalle y las decisiones están en [`specs/SPEC-16-despliegue.md`](specs/SPEC-16-despliegue.md).
+
+```
+GitHub (PR → main) ──► GitHub Actions: build-test ─► docker ─► deploy
+                                                                │ deploy hook + API de Render
+                                                                ▼
+                    Cloudflare ─► Render (contenedor: EF bundle, luego la API) ─► Neon (PostgreSQL)
+                                                                              └─► Brevo (SMTP, puerto 2525)
+```
+
+### Qué hace la CI/CD (`.github/workflows/ci.yml`)
+
+| Job | Cuándo | Qué hace |
+|---|---|---|
+| `build-test` | Cada PR hacia `main` y cada push a `main` | `dotnet build -c Release` (warnings = errores) y las dos suites, con PostgreSQL 17 como *service container* del runner. Sube los `.trx` como artefacto `test-results` |
+| `docker` | Después de `build-test` | Construye la imagen y la prueba de punta a punta con un PostgreSQL desechable: migraciones con el bundle, arranque en `Production`, `/health`, login del administrador inicial, y `/scalar` y `/openapi/v1.json` en `404` |
+| `deploy` | Solo en un push a `main`, con los dos anteriores en verde | Llama al deploy hook de Render con `ref=<commit>`, sigue el despliegue con la API de Render hasta `live` (máximo 20 min) y verifica `/health` en la URL publicada |
+
+`main` está protegida (ruleset `proteger-main`): solo se cambia con un pull request, y `build-test` y `docker` deben pasar. Los cambios se trabajan en una rama, se abre el PR, se espera la CI en verde y se mezcla: el despliegue es automático.
+
+**Secretos y variables de GitHub** (*Settings → Secrets and variables → Actions*):
+
+| Nombre | Tipo | Valor |
+|---|---|---|
+| `RENDER_DEPLOY_HOOK_URL` | Secreto | Render → el servicio → *Settings → Deploy Hook* (`https://api.render.com/deploy/srv-…?key=…`) |
+| `RENDER_API_KEY` | Secreto | Render → *Account Settings → API Keys* (`rnd_…`) |
+| `RENDER_SERVICE_ID` | Secreto | El id del servicio con su prefijo, `srv-…` (está en la URL del panel) |
+| `RENDER_SERVICE_URL` | Variable | `https://sistema-matricula-api.onrender.com`, sin barra al final |
+
+### La imagen (`Dockerfile`)
+
+Dos etapas: la primera publica la API y genera un **EF bundle** (`efbundle`, un ejecutable con las migraciones); la final (`aspnet:10.0`, usuario sin privilegios, puerto 8080) ejecuta al arrancar `./efbundle` contra `ConnectionStrings__Matricula` y después la API. Así **cada despliegue aplica solo las migraciones pendientes** antes de atender peticiones; si una migración falla, el contenedor no arranca y Render mantiene la versión anterior. Las siembras (administrador inicial, cuentas de demostración, datos de prueba) las hace la API al arrancar, como en desarrollo.
+
+### Montar el despliegue desde cero
+
+1. **Neon** (neon.tech): un proyecto propio para esta API, región AWS `us-east-1`, con una BD `matricula`. Copiar la cadena del endpoint **directo** (no el *pooler*) y pasarla al formato de Npgsql:
+   ```
+   Host=<endpoint>.neon.tech;Port=5432;Database=matricula;Username=<usuario>;Password=<contraseña>;SSL Mode=VerifyFull;Channel Binding=Require;Connection Idle Lifetime=60
+   ```
+2. **Brevo** (brevo.com): una cuenta gratuita, un remitente verificado y una clave SMTP (*Configuración → SMTP y API*). El servidor es `smtp-relay.brevo.com`, **puerto 2525**: el plan gratuito de Render bloquea la salida a los puertos 25, 465 y 587.
+3. **Render** (render.com): *New Web Service* → este repositorio → runtime **Docker**, región Virginia, plan Free, rama `main`, *Health Check Path* `/health` y **Auto-Deploy en Off** (despliega la CI). Variables de entorno:
+
+   | Variable | Valor |
+   |---|---|
+   | `ASPNETCORE_ENVIRONMENT` | `Production` (Scalar y el OpenAPI quedan apagados) |
+   | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true`: Render y Cloudflare están delante de la API |
+   | `ForwardedHeaders__ClientIpHeader` | `CF-Connecting-IP`: la IP real del cliente, para el rate limiting |
+   | `PORT` | `8080` |
+   | `ConnectionStrings__Matricula` | **Secreto.** La cadena de Neon del paso 1 |
+   | `Jwt__Key` | **Secreto.** Una clave aleatoria nueva (`openssl rand -base64 48`), distinta de la de desarrollo |
+   | `AdminSeed__Correo`, `AdminSeed__Password` | Un correo real del propietario (para poder usar el olvido de contraseña) y su contraseña (**secreto**) |
+   | `Smtp__Host`, `Smtp__Port`, `Smtp__UseSsl` | `smtp-relay.brevo.com`, `2525`, `true` (STARTTLS) |
+   | `Smtp__User`, `Smtp__Password`, `Smtp__SenderEmail` | El usuario SMTP de Brevo, la clave SMTP (**secreto**) y el remitente verificado |
+   | `Demo__Enabled`, `Demo__Password` | `true` y la contraseña pública de las cuentas de demostración (RN-26) |
+   | `TestData__Enabled`, `TestData__Password` | `true` y la contraseña de las cuentas sembradas (RN-26) |
+   | `Cors__AllowedOrigins__0` | El origen del SPA. Hoy, `http://localhost:5173`, para probar el SPA local contra la API publicada; cambiarlo cuando el SPA se publique |
+
+4. **GitHub:** los secretos y la variable de la tabla anterior, y el ruleset de `main` (PR obligatorio con 0 aprobaciones, checks `build-test` y `docker`; no exigir `deploy`, que en los PR queda *skipped*).
+5. El primer despliegue: un push a `main` (o *Manual Deploy* en Render). Comprobar `/health` y el login del propietario.
+
+**Nunca** se ponen estos valores en `appsettings*.json` ni en el repositorio, que es público.
+
+### Operación
+
+- **Logs:** Render → el servicio → *Logs*. Ahí salen los avisos que no van al registro de errores, como el tope de correos (RN-54). Los errores inesperados también se consultan en `GET /api/v1/errores`.
+- **Relanzar un despliegue:** en GitHub, la corrida de `main` → *Re-run jobs*; o en Render, *Manual Deploy → Deploy latest commit*.
+- **Reiniciar la BD publicada** (borra todo; vuelven el propietario, las cuentas de demostración y los datos de prueba): en Neon, borrar la BD `matricula` y crearla de nuevo con el mismo nombre y dueño, y después redesplegar en Render. El bundle crea las tablas y la API siembra los datos al arrancar.
+- **Probar contra la API publicada:** en `src/Matricula.Api/Matricula.Api.http`, cambiar `@host` por la URL publicada.
+
+### Límites de los planes gratuitos (diciembre de 2026)
+
+- **Render:** la API se duerme tras 15 minutos sin tráfico y la primera petición tarda cerca de un minuto en despertarla; 750 horas de instancia al mes y 512 MB de memoria; sin salida a los puertos SMTP 25, 465 y 587. Los contadores en memoria (rate limiting, topes de correo) se reinician al dormirse o redesplegar.
+- **Neon:** 0,5 GB por proyecto; el cómputo se suspende sin uso y la primera conexión tarda un poco más.
+- **Brevo:** 300 correos al día, por debajo de lo que permiten los topes de la API (50). Con un remitente de dominio gratuito (Gmail, Outlook) algunos correos pueden llegar a spam.
+
+### Detalles a tener en cuenta
+
+- **Rutas que no existen:** sin token responden `401` y no `404`, porque la política de respaldo de la autorización exige sesión en toda ruta sin `[AllowAnonymous]` (también en `/scalar` en `Production`). Con token, `404`.
+- **IP del cliente:** delante de Render está Cloudflare; la última IP de `X-Forwarded-For` es la de un nodo de Cloudflare y cambia en cada petición. Por eso la IP sale de `CF-Connecting-IP`, que Cloudflare llena y no deja falsificar. Si el servicio dejara de estar detrás de Cloudflare, ese encabezado faltaría y todos los clientes compartirían un contador (se notaría como `429` frecuentes).
+- **Correo:** si Brevo no registra nada, el problema está antes de Brevo (puerto, credenciales). Con `Smtp:TimeoutSeconds` (15 s) un servidor que no responde queda en el registro de errores con origen `Correo` (COR-12).

@@ -19,8 +19,8 @@ Cada tarea termina con:
 | T3. CI: compilación y pruebas en GitHub Actions | Completada | ✅ | ➖ | ➖ | ✅ | ✅ |
 | T4. Imagen Docker con migraciones y prueba de humo | Completada | ✅ | ➖ | ➖ | ✅ | ✅ |
 | T5. Primer despliegue en Render, Neon y Brevo | Completada | ✅ | ➖ | ✅ | ✅ | ✅ |
-| T6. CD: despliegue automático desde `main` | En progreso | ⬜ | ➖ | ➖ | ⬜ | ⬜ |
-| T7. Cierre del módulo | Pendiente | ⬜ | ➖ | ➖ | ⬜ | ⬜ |
+| T6. CD: despliegue automático desde `main` | Completada | ✅ | ➖ | ➖ | ✅ | ✅ |
+| T7. Cierre del módulo | Completada | ✅ | ➖ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.

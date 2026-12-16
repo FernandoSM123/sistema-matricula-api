@@ -16,6 +16,7 @@ Este documento fija las pautas de arquitectura y las buenas prácticas para la A
 | Auth | **JWT Bearer** + `PasswordHasher<T>` de Identity, **sin** ASP.NET Identity completo | El flujo de contraseñas temporales (RN-22 a RN-33) es propio y no encaja bien con Identity |
 | Correo | Interfaz `IEmailSender` + **MailKit**; en desarrollo **smtp4dev** instalado como dotnet tool | Se puede cambiar de proveedor sin tocar la lógica |
 | Pruebas | xUnit en dos suites: **unitarias** de las reglas puras del dominio, sin BD (`tests/Matricula.UnitTests`), y de **integración** de todos los endpoints con `WebApplicationFactory` sobre una BD **PostgreSQL local de pruebas** (`matricula_tests`), recreada con las migraciones en cada corrida y vaciada con `TRUNCATE` antes de cada prueba, con correo y reloj falsos (`tests/Matricula.IntegrationTests`, módulo `pruebas-integracion`) | Unitarias: rápidas y sin configuración. Integración: el mismo motor que producción, sin Docker. **No** se usa InMemory ni SQLite: no validan índices filtrados, FK, transacciones ni `xmin` |
+| Despliegue | **GitHub Actions** (CI en cada PR y CD en cada push a `main`), imagen **Docker** con un EF bundle que migra al arrancar, **Render** (API), **Neon** (PostgreSQL) y **Brevo** (SMTP), todo en planes gratuitos (módulo `despliegue`) | Gratis para un proyecto de aprendizaje; la CI corre lo mismo que en local y nada se despliega sin pasar las dos suites. Docker solo construye la imagen publicada: el desarrollo y las pruebas no lo usan |
 
 **Lo que NO usaría (para mantenerlo simple):** MediatR/CQRS, AutoMapper, un repositorio genérico encima de EF, Clean Architecture completa ni DDD con agregados estrictos. `DbContext` ya cumple el papel de repositorio y de Unit of Work.
 
@@ -147,6 +148,7 @@ Son dos piezas distintas que trabajan juntas.
 - Logging con `ILogger<T>` y mensajes estructurados. Serilog es opcional. **Nunca registres contraseñas ni temporales.** El log sigue siendo el respaldo del registro de errores (§5.2): todo error inesperado se escribe primero en el log y después en la tabla.
 - Ciclos de vida en la inyección de dependencias: el `DbContext` y los servicios son `Scoped`; `TimeProvider` y el generador de contraseñas, `Singleton`.
 - Health check (`/health`), CORS configurado para el front y **rate limiting** integrado en `login`, `olvido-contrasena`, el registro público y `refresh`. La política CORS expone `Retry-After` (del `429`) y `Location` (del `201`), porque el navegador no deja leerlos desde otro origen si no se declaran (COR-02).
+- **Detrás de un proxy** (Render, con Cloudflare delante), `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` activa los encabezados reenviados: `X-Forwarded-Proto` hace que el `Location` de un `201` use `https`, y la IP del cliente para el rate limiting sale de `ForwardedHeaders:ClientIpHeader` (`CF-Connecting-IP` en Render), porque la última IP de `X-Forwarded-For` es la de Cloudflare. Vacíos por defecto: en desarrollo y en las pruebas no cambia nada (SPEC-16-despliegue).
 
 ## 5. Buenas prácticas de EF Core
 - **Fluent API** en una clase `IEntityTypeConfiguration<T>` por entidad, cargadas con `ApplyConfigurationsFromAssembly`. No uses data annotations en el dominio.
@@ -310,7 +312,7 @@ Las columnas que ya mezclan idiomas (`TempPasswordExpira`, `TempPasswordMotivo` 
 ### 8.2 Otras convenciones
 - Rutas en minúscula y JSON en camelCase (el valor por defecto).
 - Un archivo por clase. Pocos comentarios: solo para explicar *por qué* se hace algo.
-- Usa Git desde el día uno, con commits pequeños, y añade un `README` con los pasos para levantar el proyecto. En desarrollo, PostgreSQL y smtp4dev se instalan localmente; el `docker-compose.yml` queda como alternativa opcional (por ejemplo, para el despliegue futuro).
+- Usa Git desde el día uno, con commits pequeños, y añade un `README` con los pasos para levantar el proyecto. En desarrollo, PostgreSQL y smtp4dev se instalan localmente; el `docker-compose.yml` queda como alternativa opcional. El `Dockerfile` es solo para publicar (módulo `despliegue`).
 
 ## 9. Orden sugerido de implementación
 1. Esqueleto de la solución, `Directory.Build.props`, `.editorconfig`, BD local de desarrollo, smtp4dev y la BD de pruebas `matricula_tests` (la crea la propia suite de integración; ver `tests/Matricula.IntegrationTests/README.md`).
@@ -323,4 +325,5 @@ Las columnas que ya mezclan idiomas (`TempPasswordExpira`, `TempPasswordMotivo` 
 8. Consultas y listados de la sección 6.
 9. Auditoría de cambios (§5.1): captura en `SaveChangesAsync` y consulta para el administrador.
 10. Registro de errores (§5.2): captura en el manejador global y en el envío de correos, depuración y consulta para el administrador.
+11. Despliegue: CI en GitHub Actions, imagen Docker con migraciones al arrancar y CD a Render con Neon y Brevo (módulo `despliegue`, `README.md` § Despliegue).
 

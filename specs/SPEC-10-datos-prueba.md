@@ -21,6 +21,7 @@ Módulo `datos-prueba` del [mapa de módulos](mapa-modulos.md). Siembra datos de
 - 2026-11-16: T6 (cierre) completada: README y AGENTS.md al día, tabla de verificación y criterios de éxito cumplidos. **Módulo completado.** La BD de desarrollo queda sembrada.
 - 2026-12-09: corrección posterior al cierre ([COR-07](../correcciones/COR-07-filtro-estado-y-datos-prueba.md)): los periodos se llaman `<año> - <romano> ciclo` (punto 5). También siembra errores de prueba marcados como tales (punto 9, nuevo; deja de estar fuera del alcance) con la cantidad en `TestData:Errores`.
 - 2026-12-14: el módulo [`modo-demo`](SPEC-15-modo-demo.md) cambia dos puntos, a pedido del usuario: la siembra ya no exige `Development` (solo `TestData:Enabled` y una BD sin datos de negocio, para que la demo publicada también tenga datos), y ya no asigna la contraseña de prueba al administrador inicial, que conserva la de `AdminSeed:Password`.
+- 2026-12-18: el cuerpo de la spec se alinea con el cambio de `modo-demo` (puntos 1 y 9, fuera de alcance, verificación, límites y criterio 6): el seed corre en cualquier entorno. Solo documentación, sin cambio de alcance. El README ya no lo explica como decisión de despliegue: solo dice que corre en cualquier entorno.
 
 ## Objetivo
 
@@ -35,7 +36,7 @@ No cubre ningún RF ni RN nuevo. Es una herramienta de desarrollo que **respeta*
 1. **Activación** (supuesto 1):
    - `DatosPruebaOptions` (sección `DatosPrueba`) en `Infrastructure/Seed/DatosPrueba/`.
    - `Program.cs` llama a `SembrarDatosPruebaAsync` **después** de `SembrarAdministradorInicialAsync`.
-   - Solo se ejecuta si `DatosPrueba:Habilitado = true` **y** el entorno es `Development`. Si el flag está activo en otro entorno, escribe un `LogWarning` y no hace nada.
+   - Se ejecuta en **cualquier entorno** si `TestData:Enabled = true` y la BD no tiene datos de negocio (punto 3). Hasta `modo-demo` también exigía `Development`; ese requisito se quitó para que la API publicada tenga datos (mapa, decisión 19; SPEC-16, decisión 5).
    - `Habilitado` es `false` por defecto en `appsettings.json`. Se activa en `appsettings.Development.json` o en user-secrets.
 
 2. **Configuración** (`appsettings.json`, con estos valores por defecto):
@@ -174,7 +175,7 @@ No cubre ningún RF ni RN nuevo. Es una herramienta de desarrollo que **respeta*
    - La descripción y el mensaje empiezan con `[DATO DE PRUEBA]`, y la descripción aclara que no es un error real.
    - Origen `Peticion` (unos dos tercios, con método y ruta reales de la API, sin query string) y `Correo` (sin método ni ruta); usuario de una cuenta de profesor o estudiante de la siembra, o anónimos; excepciones de varios tipos, lanzadas y capturadas para que el detalle traiga un stack trace; `traceId` generado con el `Faker`.
    - Los vigentes caen en los últimos 85 días; si hay alguno, se agregan 3 con más de 90 días, que la depuración borra al arrancar (RN-49).
-   - Es la única forma de crear un `RegistroError` fuera de `IErrorRecorder`, y solo con la siembra (Development y el flag activo). `registro_error` no cuenta como dato de negocio en la guarda del punto 3.
+   - Es la única forma de crear un `RegistroError` fuera de `IErrorRecorder`, y solo con la siembra (flag activo, en cualquier entorno desde `modo-demo`). `registro_error` no cuenta como dato de negocio en la guarda del punto 3.
 
 ### Fuera de alcance
 
@@ -182,7 +183,7 @@ No cubre ningún RF ni RN nuevo. Es una herramienta de desarrollo que **respeta*
 - Administradores adicionales: solo existe el administrador inicial.
 - Grupos `EnCurso`: el periodo vigente aún no empezó clases. Se puede probar avanzando un grupo `Cerrado` desde la API.
 - Un endpoint o comando para borrar los datos: se reinicia la BD (ver Commands).
-- Sembrar en `Production` o en la BD de pruebas `matricula_tests`.
+- Sembrar en la BD de pruebas `matricula_tests`. (Hasta `modo-demo` tampoco se sembraba en `Production`.)
 - Pruebas de integración.
 
 ## Tech Stack
@@ -266,7 +267,7 @@ public async Task EjecutarAsync(CancellationToken cancellationToken)
 | Reiniciar la API sin borrar la BD | "La BD ya tiene datos"; las cantidades no cambian |
 | `Habilitado = false` (por defecto) en una BD vacía | Solo se crea el administrador inicial |
 | `Habilitado = true` sin `Contrasena`, con una que no cumple RN-26 o con `Estudiantes = -1` | La API no arranca, con un mensaje que nombra la clave |
-| `Habilitado = true` con `ASPNETCORE_ENVIRONMENT=Production` | `LogWarning` y no siembra |
+| `Habilitado = true` con `ASPNETCORE_ENVIRONMENT=Production` | Desde `modo-demo`, siembra igual que en `Development` (antes: `LogWarning` y no siembra) |
 | Dos siembras con la misma `Semilla` (con drop en medio) | Los mismos nombres, cédulas y correos. Con `Semilla = null`, distintos |
 | `SELECT g.id FROM grupo g WHERE g.cupos_ocupados <> (SELECT count(*) FROM matricula m WHERE m.grupo_id = g.id AND m.estado = 'Activa')` | Sin filas |
 | Consultas de traslapes por profesor, aula y estudiante en el mismo periodo (RN-06 a RN-08) y de grupos con cupo mayor que la capacidad del aula (RN-09) | Sin filas |
@@ -287,7 +288,7 @@ public async Task EjecutarAsync(CancellationToken cancellationToken)
   - Crear las entidades con su dominio y escribir con el change tracker y `SaveChangesAsync` en una transacción.
   - Fechas relativas a `IFechaLocal.Hoy()`.
   - La contraseña solo en user-secrets y nunca en el log.
-  - Sembrar solo en `Development` y en una BD sin datos de negocio.
+  - Sembrar solo en una BD sin datos de negocio (en cualquier entorno desde `modo-demo`).
 - **Preguntar antes:**
   - Cambiar la versión de Bogus o agregar otros paquetes.
   - Cambiar el esquema de la BD (este módulo no lo cambia).
@@ -307,7 +308,7 @@ public async Task EjecutarAsync(CancellationToken cancellationToken)
 3. Los tres periodos cubren los estados principales: grupos `Finalizado`, `Abierto` (uno lleno), `Cerrado`, `Cancelado` y `Planificado`, y matrículas `Activa` y `Retirada` por los tres motivos cuando la cantidad de grupos lo permite.
 4. Se puede iniciar sesión de inmediato con las cuentas fijas y con el administrador inicial, y operar sobre el periodo vigente (matricular, retirar, cambiar de grupo).
 5. La misma semilla reproduce los mismos datos, y sin semilla cada siembra es distinta.
-6. Con el flag desactivado, con datos existentes o fuera de `Development`, la siembra no hace nada.
+6. Con el flag desactivado o con datos existentes, la siembra no hace nada (hasta `modo-demo`, tampoco fuera de `Development`).
 7. Ningún correo enviado y ninguna contraseña en el log ni en `appsettings*.json`.
 
 ## Supuestos

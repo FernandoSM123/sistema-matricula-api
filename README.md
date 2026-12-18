@@ -2,7 +2,7 @@
 
 API REST en .NET 10 + EF Core para el sistema de matrícula. Los requerimientos están en `docs/requerimientos.md` y las pautas de arquitectura en `docs/arquitectura.md`.
 
-## Estructura
+## 1. Estructura
 
 ```
 src/
@@ -17,14 +17,14 @@ tests/
 
 Dependencias: `Api → Application → Domain`, `Infrastructure → Application`. `Api` referencia `Infrastructure` solo para registrar dependencias.
 
-## Requisitos
+## 2. Requisitos
 
 - .NET SDK 10
 - PostgreSQL 17 instalado localmente (puerto 5432)
 - Herramienta de EF: `dotnet tool install --global dotnet-ef`
 - smtp4dev para ver los correos en desarrollo: `dotnet tool install --global Rnwood.Smtp4dev`
 
-## Levantar el entorno
+## 3. Levantar el entorno
 
 En Windows, `dev.cmd` (en la raíz de `API`) abre dos ventanas: una con smtp4dev y otra con la API en `dotnet watch`, que muestra las URLs disponibles. Puedes ejecutarlo con doble clic o con `.\dev.cmd` desde la terminal. Con `dotnet watch`, los cambios se aplican al guardar. Si un cambio necesita reiniciar la API, se reinicia sola, y con `Ctrl+R` puedes forzar el reinicio.
 
@@ -41,7 +41,7 @@ dotnet run --project src/Matricula.Api
 - Documentación interactiva (Scalar): http://localhost:5022/scalar
 - Health check: http://localhost:5022/health
 
-## Configuración y credenciales
+## 4. Configuración y credenciales
 
 Los archivos `appsettings.json` y `appsettings.Development.json` solo guardan la **estructura** de la configuración, con valores por defecto para desarrollo (`Username=postgres;Password=postgres`, los mismos del `docker-compose.yml`). Si tu PostgreSQL usa esas credenciales, no necesitas configurar nada más. Las credenciales reales nunca se suben al repositorio:
 
@@ -50,7 +50,7 @@ Los archivos `appsettings.json` y `appsettings.Development.json` solo guardan la
 
 En Development, los user-secrets se cargan después de los `appsettings*.json`, así que sobrescriben los valores por defecto sin cambiar el código.
 
-### Configurar user-secrets (una sola vez por equipo)
+### 4.1. Configurar user-secrets (una sola vez por equipo)
 
 1. Desde la carpeta `API`, inicializa los secrets del proyecto (si el `.csproj` ya tiene un `<UserSecretsId>`, omite este paso):
 
@@ -90,20 +90,9 @@ Para quitar un valor, usa `dotnet user-secrets remove "<clave>" --project src/Ma
 
 > El `secrets.json` se guarda en texto plano, sin cifrar. Solo sirve para que las credenciales no terminen en el repositorio. No usar en producción.
 
-### Todas las claves
+### 4.2. Todas las claves
 
 Como variable de entorno, cada clave usa `__` en lugar de `:` (por ejemplo `Jwt__Key`). Las marcadas como **secreto** van solo en user-secrets o en variables de entorno, nunca en `appsettings*.json`.
-
-> **Si ya tenías user-secrets de antes de la corrección `nombres`**, renombra las claves en tu `secrets.json` (`%APPDATA%\Microsoft\UserSecrets\<id>\secrets.json`, o *Manage User Secrets* en Visual Studio): `Jwt:Clave` → `Jwt:Key`, `AdminSeed:ContrasenaTemporal` → `AdminSeed:TemporaryPassword`, `Smtp:Usuario`/`Contrasena` → `Smtp:User`/`Password` y `DatosPrueba:Habilitado`/`Contrasena`/`Semilla` → `TestData:Enabled`/`Password`/`Seed`. Sin `Jwt:Key` la API no arranca y el error lo dice; en cambio, las claves viejas de `DatosPrueba` se ignoran **sin aviso** y la siembra no se ejecuta.
-
-> **Si ya tenías user-secrets de antes del módulo `modo-demo`**, renombra `AdminSeed:TemporaryPassword` → `AdminSeed:Password`:
->
-> ```powershell
-> dotnet user-secrets remove "AdminSeed:TemporaryPassword" --project src/Matricula.Api
-> dotnet user-secrets set "AdminSeed:Password" "<tu contraseña>" --project src/Matricula.Api
-> ```
->
-> En una BD que ya tiene administradores, la clave vieja ya no se usa: al arrancar, el administrador inicial queda marcado como propietario y conserva su contraseña.
 
 | Clave | Secreto | Por defecto | Para qué |
 |---|---|---|---|
@@ -122,23 +111,23 @@ Como variable de entorno, cada clave usa `__` en lugar de `:` (por ejemplo `Jwt_
 | `ForwardedHeaders:ClientIpHeader` | No | Vacío (`X-Forwarded-For`) | Solo detrás de un proxy (`ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`): el encabezado con la IP del cliente. En Render, `CF-Connecting-IP` (SPEC-16-despliegue) |
 | `Institute:TimeZone` | No | `America/Costa_Rica` | Zona de la fecha de hoy |
 | `ErrorLog:RetentionDays` | No | `90` | Días que se guarda el registro de errores |
-| `TestData:Enabled` | No | `false` | Activa la siembra de datos de prueba, en cualquier entorno |
+| `TestData:Enabled` | No | `false` | Activa el seed de datos de prueba, en cualquier entorno |
 | `TestData:Password` | **Sí** | — | Contraseña de las cuentas de prueba (no la del administrador inicial) |
-| `TestData:Seed`, `Cursos`, `Aulas`, `Profesores`, `Estudiantes`, `GruposPerPeriodo`, `MaxMatriculasPerEstudiante`, `Errores` | No | Ver "Datos de prueba" | Cantidades de la siembra |
+| `TestData:Seed`, `Cursos`, `Aulas`, `Profesores`, `Estudiantes`, `GruposPerPeriodo`, `MaxMatriculasPerEstudiante`, `Errores` | No | Ver § 4.7 | Cantidades del seed |
 | `Demo:Enabled` | No | `false` | Crea las cuentas de demostración (RF-62) |
 | `Demo:Password` | **Sí** | — | Contraseña común de las cuentas de demostración. Obligatoria con `Demo:Enabled`; se publica para los visitantes |
 | `Demo:Administrador`, `Demo:Profesor`, `Demo:Estudiante` (`Correo`, `Cedula`, `Nombre`, `Apellidos`, `Telefono`) | No | `admin.demo@demo.local`, `profesor.demo@demo.local`, `estudiante.demo@demo.local` | Datos de cada cuenta de demostración |
 | `EmailLimits:DailyTotal`, `EmailLimits:DailyPerRecipient` | No | `50`, `3` | Topes diarios de correos, en total y por destinatario (RN-54). Mayores que cero, y el segundo no mayor que el primero |
 | `ASPNETCORE_ENVIRONMENT` | No | `Development` con `dotnet run` | Entorno. Los user-secrets y Scalar solo funcionan en `Development` |
 
-### CORS
+### 4.3. CORS
 
 La sección `Cors:AllowedOrigins` indica desde qué orígenes (URL del frontend) el navegador puede llamar a la API:
 
 | Archivo | Valor |
 |---|---|
 | `appsettings.json` | `[]`: no se permite ningún origen (valor seguro por defecto) |
-| `appsettings.Development.json` | `["http://localhost:5173"]` (provisional, hasta definir el puerto del frontend) |
+| `appsettings.Development.json` | `["http://localhost:5173"]`: el frontend en desarrollo |
 
 Para cambiarlo en desarrollo, edita `appsettings.Development.json`. En otros entornos, usa variables de entorno con un índice por origen:
 
@@ -155,7 +144,7 @@ La política también expone dos encabezados de respuesta que el navegador no de
 
 Ver [COR-02](correcciones/COR-02-encabezados-cors.md).
 
-### Institute (zona horaria)
+### 4.4. Institute (zona horaria)
 
 La opción `Institute:TimeZone` define qué día es "hoy" para el sistema. Está en `appsettings.json` con el valor `America/Costa_Rica`. Es un identificador [IANA](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) y no es un secreto.
 
@@ -177,7 +166,7 @@ $env:Institute__TimeZone = "America/Costa_Rica"
 
 Si la opción falta o no es una zona válida, **la API no arranca** y lo indica en el error. Esto también ocurre si el entorno no tiene datos de zonas horarias, como algunas imágenes mínimas de Docker: hay que instalarlos (`tzdata`) y no activar la globalización invariante.
 
-### Jwt
+### 4.5. Jwt
 
 La API emite tokens JWT firmados con una clave simétrica (HS256), y junto a ellos un refresh token para renovar la sesión (`POST /api/v1/auth/refresh`). `Issuer`, `Audience`, `AccessTokenMinutes` (15) y `RefreshTokenMinutes` (480) están en `appsettings.json`; para probar los vencimientos se pueden bajar en user-secrets (por ejemplo, 1 y 3). la **clave** va solo en user-secrets o en la variable de entorno `Jwt__Key`. Sin una clave de al menos 32 caracteres, **la API no arranca** y lo indica en el error.
 
@@ -195,7 +184,7 @@ y agrégala a tu `secrets.json`:
 
 Cambiar la clave invalida todos los tokens emitidos (hay que volver a iniciar sesión).
 
-### AdminSeed (primer administrador)
+### 4.6. AdminSeed (primer administrador)
 
 Al arrancar, si no existe ningún administrador, la API crea uno con los datos genéricos de `appsettings.json` (`admin@instituto.local`, John Doe, cédula `000000000`) y la contraseña definitiva de `AdminSeed:Password`, que va solo en user-secrets o en `AdminSeed__Password`. Es la cuenta del **propietario** (RN-53): solo ella misma puede modificarla, desactivarla o reenviarse una temporal.
 
@@ -207,19 +196,18 @@ Al arrancar, si no existe ningún administrador, la API crea uno con los datos g
 - No se envía por correo: es la que configuras. Entra directo, sin cambio obligatorio.
 - Si no hay administradores y falta la clave, la API no arranca y lo indica.
 - Solo se usa al crear la cuenta. Después se cambia desde la API (`POST /api/v1/auth/cambiar-contrasena`) o se recupera con el olvido de contraseña; si reinicias la BD, vuelve al valor de la clave.
-- En una BD de antes del módulo `modo-demo`, el arranque marca como propietario al primer administrador sin creador, sin cambiar su contraseña.
 
 **Primer ingreso:**
 
-1. Aplica las migraciones y arranca la API (ver arriba).
+1. Aplica las migraciones y arranca la API (ver § 3).
 2. `POST /api/v1/auth/login` con `admin@instituto.local` y la contraseña de `AdminSeed:Password`.
 3. Con ese token, `PUT /api/v1/administradores/1` reemplaza los datos genéricos por los reales.
 
 En Scalar, pega el `accessToken` en la autenticación Bearer. `src/Matricula.Api/Matricula.Api.http` tiene el recorrido completo.
 
-### Datos de prueba
+### 4.7. Datos de prueba
 
-Para no crear datos a mano, la API puede sembrar al arrancar cursos, aulas, tres periodos (pasado, vigente y futuro), profesores, estudiantes, grupos con horarios y matrículas. Los datos se generan con [Bogus](https://github.com/bchavez/Bogus) y cumplen las reglas del sistema: sin traslapes, con cupos consistentes y con grupos y matrículas en todos sus estados. El detalle está en `specs/SPEC-10-datos-prueba.md`.
+Para no crear datos a mano, la API puede generar al arrancar (seed) cursos, aulas, tres periodos (pasado, vigente y futuro), profesores, estudiantes, grupos con horarios y matrículas. Los datos se generan con [Bogus](https://github.com/bchavez/Bogus) y cumplen las reglas del sistema: sin traslapes, con cupos consistentes y con grupos y matrículas en todos sus estados. El detalle está en `specs/SPEC-10-datos-prueba.md`.
 
 **Activarlo** en user-secrets. La contraseña de las cuentas de prueba debe cumplir la política (8 caracteres, una mayúscula y un número):
 
@@ -227,12 +215,12 @@ Para no crear datos a mano, la API puede sembrar al arrancar cursos, aulas, tres
 "TestData": { "Enabled": true, "Password": "TuPrueba123" }
 ```
 
-La siembra se ejecuta en cualquier entorno (también en la demo publicada) si se cumplen las dos condiciones:
+El seed se ejecuta en cualquier entorno si se cumplen las dos condiciones:
 
 - `TestData:Enabled` es `true`;
 - la BD no tiene datos de negocio (con datos, escribe "La BD ya tiene datos" y no hace nada).
 
-Si la configuración no es válida, por ejemplo sin `Password` o con una cantidad fuera de rango, la API no arranca y el error nombra la clave. La siembra no envía correos y nunca escribe la contraseña en el log.
+Si la configuración no es válida, por ejemplo sin `Password` o con una cantidad fuera de rango, la API no arranca y el error nombra la clave. El seed no envía correos y nunca escribe la contraseña en el log.
 
 **Empezar de cero** (borra todos los datos de la BD de desarrollo):
 
@@ -242,11 +230,11 @@ dotnet ef database update --project src/Matricula.Infrastructure --startup-proje
 dotnet run --project src/Matricula.Api
 ```
 
-Al arrancar, el log muestra un resumen con la semilla usada, los totales y los grupos y matrículas por estado.
+Al arrancar, el log muestra un resumen con el `Seed` usado, los totales y los grupos y matrículas por estado.
 
 Fuera de desarrollo, los datos de prueba también crean los errores de prueba de `registro_error`. Para no crearlos, configura `TestData__Errores=0`.
 
-Los periodos se llaman `<año> - <romano> ciclo` (por ejemplo, `2026 - II ciclo`) según el cuatrimestre de su inicio de clases. La siembra también crea errores de prueba en `registro_error` para el listado de errores (`GET /api/v1/errores`): su descripción y su mensaje empiezan con `[DATO DE PRUEBA]` y no son errores reales.
+Los periodos se llaman `<año> - <romano> ciclo` (por ejemplo, `2026 - II ciclo`) según el cuatrimestre de su inicio de clases. El seed también crea errores de prueba en `registro_error` para el listado de errores (`GET /api/v1/errores`): su descripción y su mensaje empiezan con `[DATO DE PRUEBA]` y no son errores reales.
 
 **Cuentas** (con `TestData:Password`, salvo el administrador inicial):
 
@@ -255,14 +243,14 @@ Los periodos se llaman `<año> - <romano> ciclo` (por ejemplo, `2026 - II ciclo`
 | `admin@instituto.local` | El administrador inicial. No es una cuenta de prueba: conserva la contraseña de `AdminSeed:Password` |
 | `profesor1@prueba.test` | Profesor con grupos en los periodos pasado y vigente |
 | `estudiante1@prueba.test` | Estudiante con matrículas en los periodos pasado y vigente |
-| `profesor2@prueba.test`, `estudiante2@prueba.test` | Con cambio obligatorio pendiente: la contraseña es una temporal que vence a las 72 horas. Para renovarla, se vuelve a sembrar |
+| `profesor2@prueba.test`, `estudiante2@prueba.test` | Con cambio obligatorio pendiente: la contraseña es una temporal que vence a las 72 horas. Para renovarla, se vuelve a ejecutar el seed |
 | `nombre.apellido.N@prueba.test` | El resto. Alrededor de un 10 % de los estudiantes y un profesor están desactivados |
 
 **Cantidades** (en `appsettings.json`, se cambian en user-secrets o en `appsettings.Development.json`):
 
 | Clave | Por defecto | Rango |
 |---|---|---|
-| `Seed` | `null` (datos distintos en cada siembra) | Un número reproduce siempre los mismos datos |
+| `Seed` | `null` (datos distintos en cada ejecución) | Un número reproduce siempre los mismos datos |
 | `Cursos` | 8 | 1–200 |
 | `Aulas` | 5 | 1–100 |
 | `Profesores` | 6 | 1–200 |
@@ -271,9 +259,9 @@ Los periodos se llaman `<año> - <romano> ciclo` (por ejemplo, `2026 - II ciclo`
 | `MaxMatriculasPerEstudiante` | 2 | 0–6 |
 | `Errores` | 40 | 0–500. Errores de prueba para el listado de errores; con alguno, se agregan 3 vencidos que la depuración borra al arrancar |
 
-Si los profesores o las aulas no alcanzan para todos los grupos sin traslapes, se crean menos grupos y el log lo advierte. Con los valores por defecto, la siembra tarda alrededor de 1 segundo.
+Si los profesores o las aulas no alcanzan para todos los grupos sin traslapes, se crean menos grupos y el log lo advierte. Con los valores por defecto, el seed tarda alrededor de 1 segundo.
 
-### Modo demo (publicar la API para que otros la prueben)
+### 4.8. Modo demo (publicar la API para que otros la prueben)
 
 Para una demo pública, la API puede crear una cuenta fija por rol con una contraseña conocida (RF-62). Nadie puede modificar, desactivar ni eliminar esas cuentas, ni cambiarles la contraseña, ni siquiera desde la propia cuenta (RN-53). Cerrar sesión en ellas termina solo la sesión actual, para no sacar a los demás visitantes (RN-52). El detalle está en `specs/SPEC-15-modo-demo.md`.
 
@@ -290,7 +278,7 @@ Para una demo pública, la API puede crear una cuenta fija por rol con una contr
 - Se crean al arrancar, después de los datos de prueba. En cada arranque, si ya existen, solo se vuelve a aplicar la contraseña si cambiaste `Demo:Password`.
 - Si alguien ya registró uno de esos correos, esa cuenta no se toca y el log lo advierte.
 - Las respuestas de administrador, estudiante, profesor y perfil traen `proteccion` (`Ninguna`, `Propietario` o `Demo`), para que el frontend oculte las acciones bloqueadas. Intentarlas responde `409` con `code: "RN-53"`.
-- Los datos que los visitantes crean se conservan. Para limpiar, reinicia la BD (ver "Empezar de cero").
+- Los datos que los visitantes crean se conservan. Para limpiar, reinicia la BD (ver "Empezar de cero" en § 4.7).
 
 **Topes de correo (RN-54).** Aplican siempre, con o sin demo: como máximo `EmailLimits:DailyTotal` correos al día (50) y `EmailLimits:DailyPerRecipient` al mismo destinatario (3). Los que pasan el tope no se envían: la operación se completa igual (con `correoEnviado: false` y `topeCorreoAlcanzado: true` donde existe, COR-12) y el log lo advierte. Los contadores están en memoria y se reinician al reiniciar la API.
 
@@ -301,7 +289,7 @@ AdminSeed__Password=...  Demo__Enabled=true  Demo__Password=...  TestData__Enabl
 EmailLimits__DailyTotal=50  EmailLimits__DailyPerRecipient=3
 ```
 
-## Endpoints sin sesión y límites de peticiones
+## 5. Endpoints sin sesión y límites de peticiones
 
 Todo endpoint exige un token, salvo estos, que tienen un límite de peticiones por IP. Al superarlo responden `429` con `Retry-After`. Los contadores viven en memoria y se reinician al reiniciar la API.
 
@@ -313,14 +301,14 @@ Todo endpoint exige un token, salvo estos, que tienen un límite de peticiones p
 
 También están abiertos, sin límite, las consultas públicas de solo lectura `GET /api/v1/oferta-academica` y `GET /api/v1/periodos/vigente` (COR-01), además de `/health`, y en `Development` OpenAPI y Scalar (en `Production` están apagados).
 
-## Migraciones
+## 6. Migraciones
 
 ```bash
 dotnet ef migrations add <Nombre> --project src/Matricula.Infrastructure --startup-project src/Matricula.Api --output-dir Persistence/Migrations
 dotnet ef database update --project src/Matricula.Infrastructure --startup-project src/Matricula.Api
 ```
 
-## Pruebas
+## 7. Pruebas
 
 ```bash
 dotnet test tests/Matricula.UnitTests          # unitarias: reglas puras del dominio, sin BD ni configuración
@@ -341,13 +329,13 @@ Cómo filtrar por regla, endpoint o tipo de caso, cómo está organizada la suit
 
 Las dos suites deben quedar en verde antes de cerrar una tarea. Para revisar a mano siguen disponibles Scalar (http://localhost:5022/scalar), `src/Matricula.Api/Matricula.Api.http` y smtp4dev (http://localhost:5080).
 
-## Docker (opcional)
+## 8. Docker (opcional)
 
 `docker-compose.yml` levanta PostgreSQL (:5432) y smtp4dev (:2525, web :5080) con `docker compose up -d`, como alternativa a instalarlos localmente. No es necesario para desarrollar.
 
-El `Dockerfile` de la raíz no es para desarrollar: construye la imagen que se publica en Render (ver *Despliegue*).
+El `Dockerfile` de la raíz no es para desarrollar: construye la imagen que se publica en Render (ver § 9).
 
-## Despliegue
+## 9. Despliegue
 
 La API está publicada en **https://sistema-matricula-api.onrender.com** con planes gratuitos. El detalle y las decisiones están en [`specs/SPEC-16-despliegue.md`](specs/SPEC-16-despliegue.md).
 
@@ -359,7 +347,7 @@ GitHub (PR → main) ──► GitHub Actions: build-test ─► docker ─► d
                                                                               └─► Brevo (SMTP, puerto 2525)
 ```
 
-### Qué hace la CI/CD (`.github/workflows/ci.yml`)
+### 9.1. Qué hace la CI/CD (`.github/workflows/ci.yml`)
 
 | Job | Cuándo | Qué hace |
 |---|---|---|
@@ -378,11 +366,11 @@ GitHub (PR → main) ──► GitHub Actions: build-test ─► docker ─► d
 | `RENDER_SERVICE_ID` | Secreto | El id del servicio con su prefijo, `srv-…` (está en la URL del panel) |
 | `RENDER_SERVICE_URL` | Variable | `https://sistema-matricula-api.onrender.com`, sin barra al final |
 
-### La imagen (`Dockerfile`)
+### 9.2. La imagen (`Dockerfile`)
 
-Dos etapas: la primera publica la API y genera un **EF bundle** (`efbundle`, un ejecutable con las migraciones); la final (`aspnet:10.0`, usuario sin privilegios, puerto 8080) ejecuta al arrancar `./efbundle` contra `ConnectionStrings__Matricula` y después la API. Así **cada despliegue aplica solo las migraciones pendientes** antes de atender peticiones; si una migración falla, el contenedor no arranca y Render mantiene la versión anterior. Las siembras (administrador inicial, cuentas de demostración, datos de prueba) las hace la API al arrancar, como en desarrollo.
+Dos etapas: la primera publica la API y genera un **EF bundle** (`efbundle`, un ejecutable con las migraciones); la final (`aspnet:10.0`, usuario sin privilegios, puerto 8080) ejecuta al arrancar `./efbundle` contra `ConnectionStrings__Matricula` y después la API. Así **cada despliegue aplica solo las migraciones pendientes** antes de atender peticiones; si una migración falla, el contenedor no arranca y Render mantiene la versión anterior. Los seeds (administrador inicial, cuentas de demostración, datos de prueba) los ejecuta la API al arrancar, como en desarrollo.
 
-### Montar el despliegue desde cero
+### 9.3. Montar el despliegue desde cero
 
 1. **Neon** (neon.tech): un proyecto propio para esta API, región AWS `us-east-1`, con una BD `matricula`. Copiar la cadena del endpoint **directo** (no el *pooler*) y pasarla al formato de Npgsql:
    ```
@@ -403,28 +391,28 @@ Dos etapas: la primera publica la API y genera un **EF bundle** (`efbundle`, un 
    | `Smtp__Host`, `Smtp__Port`, `Smtp__UseSsl` | `smtp-relay.brevo.com`, `2525`, `true` (STARTTLS) |
    | `Smtp__User`, `Smtp__Password`, `Smtp__SenderEmail` | El usuario SMTP de Brevo, la clave SMTP (**secreto**) y el remitente verificado |
    | `Demo__Enabled`, `Demo__Password` | `true` y la contraseña pública de las cuentas de demostración (RN-26) |
-   | `TestData__Enabled`, `TestData__Password` | `true` y la contraseña de las cuentas sembradas (RN-26) |
-   | `Cors__AllowedOrigins__0` | El origen del SPA. Hoy, `http://localhost:5173`, para probar el SPA local contra la API publicada; cambiarlo cuando el SPA se publique |
+   | `TestData__Enabled`, `TestData__Password` | `true` y la contraseña de las cuentas de prueba (RN-26) |
+   | `Cors__AllowedOrigins__0` | El origen del frontend que llama a la API publicada (por ejemplo, `http://localhost:5173` para usar un frontend local). Uno por índice (`__0`, `__1`, …) |
 
 4. **GitHub:** los secretos y la variable de la tabla anterior, y el ruleset de `main` (PR obligatorio con 0 aprobaciones, checks `build-test` y `docker`; no exigir `deploy`, que en los PR queda *skipped*).
 5. El primer despliegue: un push a `main` (o *Manual Deploy* en Render). Comprobar `/health` y el login del propietario.
 
 **Nunca** se ponen estos valores en `appsettings*.json` ni en el repositorio, que es público.
 
-### Operación
+### 9.4. Operación
 
 - **Logs:** Render → el servicio → *Logs*. Ahí salen los avisos que no van al registro de errores, como el tope de correos (RN-54). Los errores inesperados también se consultan en `GET /api/v1/errores`.
 - **Relanzar un despliegue:** en GitHub, la corrida de `main` → *Re-run jobs*; o en Render, *Manual Deploy → Deploy latest commit*.
-- **Reiniciar la BD publicada** (borra todo; vuelven el propietario, las cuentas de demostración y los datos de prueba): en Neon, borrar la BD `matricula` y crearla de nuevo con el mismo nombre y dueño, y después redesplegar en Render. El bundle crea las tablas y la API siembra los datos al arrancar.
+- **Reiniciar la BD publicada** (borra todo; vuelven el propietario, las cuentas de demostración y los datos de prueba): en Neon, borrar la BD `matricula` y crearla de nuevo con el mismo nombre y dueño, y después redesplegar en Render. El bundle crea las tablas y la API ejecuta el seed al arrancar.
 - **Probar contra la API publicada:** en `src/Matricula.Api/Matricula.Api.http`, cambiar `@host` por la URL publicada.
 
-### Límites de los planes gratuitos (diciembre de 2026)
+### 9.5. Límites de los planes gratuitos (diciembre de 2026)
 
 - **Render:** la API se duerme tras 15 minutos sin tráfico y la primera petición tarda cerca de un minuto en despertarla; 750 horas de instancia al mes y 512 MB de memoria; sin salida a los puertos SMTP 25, 465 y 587. Los contadores en memoria (rate limiting, topes de correo) se reinician al dormirse o redesplegar.
 - **Neon:** 0,5 GB por proyecto; el cómputo se suspende sin uso y la primera conexión tarda un poco más.
 - **Brevo:** 300 correos al día, por debajo de lo que permiten los topes de la API (50). Con un remitente de dominio gratuito (Gmail, Outlook) algunos correos pueden llegar a spam.
 
-### Detalles a tener en cuenta
+### 9.6. Detalles a tener en cuenta
 
 - **Rutas que no existen:** sin token responden `401` y no `404`, porque la política de respaldo de la autorización exige sesión en toda ruta sin `[AllowAnonymous]` (también en `/scalar` en `Production`). Con token, `404`.
 - **IP del cliente:** delante de Render está Cloudflare; la última IP de `X-Forwarded-For` es la de un nodo de Cloudflare y cambia en cada petición. Por eso la IP sale de `CF-Connecting-IP`, que Cloudflare llena y no deja falsificar. Si el servicio dejara de estar detrás de Cloudflare, ese encabezado faltaría y todos los clientes compartirían un contador (se notaría como `429` frecuentes).

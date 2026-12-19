@@ -417,3 +417,7 @@ Dos etapas: la primera publica la API y genera un **EF bundle** (`efbundle`, un 
 - **Rutas que no existen:** sin token responden `401` y no `404`, porque la política de respaldo de la autorización exige sesión en toda ruta sin `[AllowAnonymous]` (también en `/scalar` en `Production`). Con token, `404`.
 - **IP del cliente:** delante de Render está Cloudflare; la última IP de `X-Forwarded-For` es la de un nodo de Cloudflare y cambia en cada petición. Por eso la IP sale de `CF-Connecting-IP`, que Cloudflare llena y no deja falsificar. Si el servicio dejara de estar detrás de Cloudflare, ese encabezado faltaría y todos los clientes compartirían un contador (se notaría como `429` frecuentes).
 - **Correo:** si Brevo no registra nada, el problema está antes de Brevo (puerto, credenciales). Con `Smtp:TimeoutSeconds` (15 s) un servidor que no responde queda en el registro de errores con origen `Correo` (COR-12).
+
+## 10. Licencia
+
+Copyright (c) 2026 Fernando Sánchez Monge. Este proyecto se distribuye bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md): se puede ver, estudiar, modificar y usar con fines no comerciales. Cualquier uso comercial requiere el permiso previo y por escrito del autor.
